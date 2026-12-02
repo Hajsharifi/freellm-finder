@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:freellm_finder/data/catalog_repository.dart';
 import 'package:freellm_finder/data/db/app_database.dart' hide Provider;
 import 'package:freellm_finder/data/models/free_model.dart';
+import 'package:freellm_finder/data/sources/model_detail_source.dart';
 import 'package:freellm_finder/features/home/model_filter.dart';
 
 /// On-device SQLite cache. Opened lazily on first use.
@@ -43,4 +45,36 @@ final filteredModelsProvider = Provider<List<FreeModel>>((ref) {
   final snapshot = ref.watch(catalogProvider).valueOrNull;
   if (snapshot == null) return const <FreeModel>[];
   return ref.watch(filterProvider).apply(snapshot.models);
+});
+
+/// Loads the raw HTML of a freellm model detail page.
+typedef DetailHtmlLoader = Future<String> Function(String url);
+
+/// Opens an external URL. Injectable so widget tests never launch a browser.
+typedef ExternalUrlLauncher = Future<bool> Function(Uri url);
+
+/// Default [DetailHtmlLoader] backed by the shared HTTP client.
+final detailHtmlLoaderProvider = Provider<DetailHtmlLoader>((ref) {
+  final client = ref.watch(httpClientProvider);
+  return (url) async {
+    final response =
+        await client.get(Uri.parse(url)).timeout(const Duration(seconds: 20));
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception('Failed to load $url (${response.statusCode})');
+    }
+    return response.body;
+  };
+});
+
+/// Default [ExternalUrlLauncher] backed by `url_launcher`.
+final externalUrlLauncherProvider = Provider<ExternalUrlLauncher>((ref) {
+  return (url) => launchUrl(url, mode: LaunchMode.externalApplication);
+});
+
+/// Parsed API details for a freellm model detail page URL.
+final modelDetailProvider =
+    FutureProvider.family<ModelDetail, String>((ref, url) async {
+  final loader = ref.watch(detailHtmlLoaderProvider);
+  final html = await loader(url);
+  return ModelDetailSource.parse(html);
 });

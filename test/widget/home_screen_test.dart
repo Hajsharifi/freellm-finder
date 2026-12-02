@@ -13,6 +13,25 @@ import 'package:freellm_finder/providers.dart';
 const _longName =
     'A very long model name that should never overflow the model tile layout';
 
+const _detailHtml = '''
+<section class="api-details">
+  <div class="api-details-grid">
+    <div class="api-detail">
+      <span>Base URL</span>
+      <div class="api-detail-value"><code>https://example.com/v1</code></div>
+    </div>
+    <div class="api-detail">
+      <span>Model ID</span>
+      <div class="api-detail-value"><code>gemini-2-flash</code></div>
+    </div>
+    <div class="api-detail">
+      <span>API format</span>
+      <strong>OpenAI Chat Completions</strong>
+    </div>
+  </div>
+</section>
+''';
+
 FreeModel _model({
   required String rowId,
   required String providerSlug,
@@ -107,6 +126,8 @@ Widget _app(CatalogSnapshot snapshot) {
   return ProviderScope(
     overrides: [
       catalogProvider.overrideWith((ref) => Stream.value(snapshot)),
+      detailHtmlLoaderProvider.overrideWithValue((_) async => _detailHtml),
+      externalUrlLauncherProvider.overrideWithValue((_) async => true),
     ],
     child: const FreeLlmFinderApp(),
   );
@@ -183,7 +204,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(StringsFa.modelDetail), findsOneWidget);
-    expect(find.text('/models/gemini/gemini-2-flash'), findsOneWidget);
+    expect(find.text('Gemini 2.0 Flash'), findsOneWidget);
+    expect(find.text('gemini-2-flash'), findsOneWidget);
   });
 
   testWidgets('shows the stale-data banner with reason and last update',

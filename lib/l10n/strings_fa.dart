@@ -35,6 +35,27 @@ class StringsFa {
   static const comingSoon = 'این بخش در نسخه‌های بعدی ساخته می‌شود.';
   static const noModels = 'هنوز مدلی در کاتالوگ نیست';
   static const noModelsHint = 'برای دریافت کاتالوگ، صفحه را به پایین بکشید.';
+  static const modelNotFound = 'مدل پیدا نشد';
+  static const modelNotFoundHint = 'این مدل در کاتالوگ ذخیره‌شده نیست.';
+  static const getApiKey = 'دریافت کلید';
+  static const test = 'تست';
+  static const freellmPage = 'صفحهٔ freellm';
+  static const apiDetails = 'جزئیات API';
+  static const apiDetailsUnavailable = 'جزئیات API در دسترس نیست';
+  static const baseUrl = 'آدرس پایه';
+  static const modelId = 'شناسهٔ مدل';
+  static const apiFormat = 'قالب API';
+  static const rateLimit = 'محدودیت نرخ';
+  static const status = 'وضعیت';
+  static const releasedAt = 'تاریخ انتشار';
+  static const modalities = 'مودالیتی‌ها';
+  static const testComingSoon = 'تست در نسخهٔ بعدی فعال می‌شود.';
+  static const testUnavailableCloudflare =
+      'تست برای Cloudflare Workers AI در دسترس نیست؛ این پرووایدر به '
+      'شناسهٔ حساب نیاز دارد.';
+  static const testUnavailableAion =
+      'تست برای Aion Labs در دسترس نیست؛ API آن با OpenAI سازگار نیست.';
+  static const openLinkError = 'باز کردن پیوند ممکن نشد';
 
   static const Map<String, String> modalityLabels = {
     'text': 'متن',

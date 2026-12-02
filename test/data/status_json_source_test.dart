@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/data/sources/status_json_source.dart';
 
 void main() {
