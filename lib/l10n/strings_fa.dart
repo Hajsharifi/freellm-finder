@@ -104,6 +104,16 @@ class StringsFa {
       'آدرس پایهٔ این پرووایدر در کاتالوگ نیست؛ کاتالوگ را به‌روزرسانی کن';
 
   static const settings = 'تنظیمات';
+  static const backup = 'پشتیبان‌گیری';
+  static const exportHistory = 'خروجی تاریخچهٔ تست';
+  static const exportKeys = 'خروجی کلیدها + تاریخچه';
+  static const exportKeysWarning =
+      'این فایل شامل کلیدهای API شماست. آن را در جای امن نگه دارید.';
+  static const importBackup = 'ورود از فایل';
+  static const backupError = 'عملیات پشتیبان‌گیری ناموفق بود';
+  static const cancel = 'انصراف';
+  static const continueLabel = 'ادامه';
+  static String backupImported(int count) => '$count تست وارد شد';
   static const about = 'درباره';
   static const version = 'نسخه';
   static const githubRepo = 'مخزن گیت‌هاب';

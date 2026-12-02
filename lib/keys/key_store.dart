@@ -77,4 +77,17 @@ class KeyStore {
         .where((slug) => slug.isNotEmpty)
         .toSet();
   }
+
+  /// Returns every stored key as `{providerSlug: key}`.
+  ///
+  /// Used only for an explicit, user-initiated backup export.
+  Future<Map<String, String>> exportAll() async {
+    final all = await _storage.readAll();
+    return {
+      for (final entry in all.entries)
+        if (entry.key.startsWith(keyPrefix) &&
+            entry.key.length > keyPrefix.length)
+          entry.key.substring(keyPrefix.length): entry.value,
+    };
+  }
 }

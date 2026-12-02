@@ -33,6 +33,9 @@ class FakeKeyStore implements KeyStore {
 
   @override
   Future<Set<String>> savedProviderSlugs() async => keys.keys.toSet();
+
+  @override
+  Future<Map<String, String>> exportAll() async => Map.of(keys);
 }
 
 CatalogSnapshot _snapshot() {

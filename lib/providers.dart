@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:freellm_finder/backup/backup_service.dart';
 import 'package:freellm_finder/data/catalog_repository.dart';
 import 'package:freellm_finder/data/db/app_database.dart' hide Provider;
 import 'package:freellm_finder/data/models/free_model.dart';
@@ -186,6 +187,14 @@ final latestProbesProvider = StreamProvider<Map<String, ProbeRow>>((ref) {
     }
     return latest;
   });
+});
+
+/// Exports and imports probe history and API keys.
+final backupServiceProvider = Provider<BackupService>((ref) {
+  return BackupService(
+    db: ref.watch(databaseProvider),
+    keys: ref.watch(keyStoreProvider),
+  );
 });
 
 /// Installed app version metadata.
