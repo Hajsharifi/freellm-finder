@@ -10,6 +10,7 @@ import 'package:freellm_finder/data/sources/model_detail_source.dart';
 import 'package:freellm_finder/features/home/model_filter.dart';
 import 'package:freellm_finder/keys/key_store.dart';
 import 'package:freellm_finder/probe/probe_service.dart';
+import 'package:freellm_finder/probe/provider_probe_service.dart';
 
 /// On-device SQLite cache. Opened lazily on first use.
 final databaseProvider = Provider<AppDatabase>((ref) {
@@ -110,5 +111,13 @@ final probeServiceProvider = Provider<ProbeRunner>((ref) {
     dio: ref.watch(dioProvider),
     db: ref.watch(databaseProvider),
     keys: ref.watch(keyStoreProvider),
+  );
+});
+
+/// Probes a sample of a provider's models in one batch.
+final providerProbeServiceProvider = Provider<ProviderProbeRunner>((ref) {
+  return ProviderProbeService(
+    probeRunner: ref.watch(probeServiceProvider),
+    detailLoader: ref.watch(detailHtmlLoaderProvider),
   );
 });

@@ -1,14 +1,506 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-import 'package:freellm_finder/features/common/placeholder_screen.dart';
+import 'package:freellm_finder/data/models/free_model.dart';
+import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
+import 'package:freellm_finder/probe/provider_probe_service.dart';
+import 'package:freellm_finder/providers.dart';
+import 'package:freellm_finder/utils/formatters.dart';
 
-/// Providers list placeholder.
-class ProvidersScreen extends StatelessWidget {
+/// Lists every provider and lets the user test a sample of its models with the
+/// stored API key.
+class ProvidersScreen extends ConsumerWidget {
   const ProvidersScreen({super.key});
 
   @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final snapshotAsync = ref.watch(catalogProvider);
+    final savedAsync = ref.watch(savedKeysProvider);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text(StringsFa.providers)),
+      body: snapshotAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stackTrace) => _ErrorState(
+          onRetry: () => ref.read(catalogRepositoryProvider).refresh(),
+        ),
+        data: (snapshot) {
+          if (snapshot.providers.isEmpty) {
+            return const _EmptyState();
+          }
+          final saved = savedAsync.valueOrNull ?? const <String>{};
+          return ListView.builder(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
+            itemCount: snapshot.providers.length,
+            itemBuilder: (context, index) {
+              final provider = snapshot.providers[index];
+              return _ProviderCard(
+                key: ValueKey(provider.slug),
+                provider: provider,
+                models: snapshot.models,
+                hasSavedKey: saved.contains(provider.slug),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ProviderCard extends ConsumerStatefulWidget {
+  const _ProviderCard({
+    super.key,
+    required this.provider,
+    required this.models,
+    required this.hasSavedKey,
+  });
+
+  final ProviderInfo provider;
+  final List<FreeModel> models;
+  final bool hasSavedKey;
+
+  @override
+  ConsumerState<_ProviderCard> createState() => _ProviderCardState();
+}
+
+class _ProviderCardState extends ConsumerState<_ProviderCard> {
+  bool _running = false;
+  int _done = 0;
+  int _total = 0;
+  ProviderProbeSummary? _summary;
+
+  Future<void> _run() async {
+    if (_running) return;
+
+    setState(() {
+      _running = true;
+      _summary = null;
+      _done = 0;
+      _total = 0;
+    });
+
+    try {
+      final summary =
+          await ref.read(providerProbeServiceProvider).runProviderProbe(
+                provider: widget.provider,
+                models: widget.models,
+                onProgress: (done, total) {
+                  if (!mounted) return;
+                  setState(() {
+                    _done = done;
+                    _total = total;
+                  });
+                },
+              );
+      if (!mounted) return;
+      setState(() {
+        _running = false;
+        _summary = summary;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _running = false);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text(StringsFa.probeUnknownError)),
+        );
+    }
+  }
+
+  Future<void> _openKeyPage(String url) async {
+    final launcher = ref.read(externalUrlLauncherProvider);
+    var opened = false;
+    try {
+      opened = await launcher(Uri.parse(url));
+    } catch (_) {
+      opened = false;
+    }
+    if (opened) return;
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text(StringsFa.openLinkError)));
+  }
+
+  String get _progressLabel {
+    if (_total == 0) return StringsFa.testingProvider;
+    return StringsFa.providerTestProgress(_done, _total);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return const PlaceholderScreen(title: StringsFa.providers);
+    final theme = Theme.of(context);
+    final provider = widget.provider;
+    final blockedReason = _blockedReason(provider.slug);
+    final canTest = blockedReason == null && widget.hasSavedKey && !_running;
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    provider.name,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                if (widget.hasSavedKey) const _SavedBadge(),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                _StatusChip(status: provider.status),
+                Text(
+                  StringsFa.freeModelsCount(provider.freeModelsCount),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+            if (provider.baseUrl != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                provider.baseUrl!,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontFamily: 'monospace',
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                OutlinedButton(
+                  onPressed: canTest ? _run : null,
+                  child: _running
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(_progressLabel),
+                          ],
+                        )
+                      : const Text(StringsFa.testProvider),
+                ),
+                if (provider.apiKeyUrl != null)
+                  TextButton.icon(
+                    onPressed: () => _openKeyPage(provider.apiKeyUrl!),
+                    icon: const Icon(Icons.open_in_new, size: 18),
+                    label: const Text(StringsFa.getApiKey),
+                  ),
+              ],
+            ),
+            if (blockedReason != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                blockedReason,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ] else if (!widget.hasSavedKey) ...[
+              const SizedBox(height: 6),
+              Text(
+                StringsFa.providerTestNeedsKey,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: () => context.push('/keys'),
+                  icon: const Icon(Icons.vpn_key_outlined, size: 18),
+                  label: const Text(StringsFa.manageKeys),
+                ),
+              ),
+            ],
+            if (_summary != null) ...[
+              const SizedBox(height: 10),
+              _SummaryView(summary: _summary!),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String? _blockedReason(String slug) {
+    switch (slug) {
+      case 'cloudflare-workers-ai':
+        return StringsFa.testUnavailableCloudflare;
+      case 'aion-labs':
+        return StringsFa.testUnavailableAion;
+      default:
+        return null;
+    }
+  }
+}
+
+class _SummaryView extends StatelessWidget {
+  const _SummaryView({required this.summary});
+
+  final ProviderProbeSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    if (summary.total == 0) {
+      return Text(
+        StringsFa.providerTestEmpty,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      );
+    }
+
+    final allFailed = summary.succeeded == 0;
+    final headline = allFailed
+        ? StringsFa.providerTestNone
+        : StringsFa.providerTestSummary(summary.succeeded, summary.total);
+    final color =
+        allFailed ? theme.colorScheme.error : theme.colorScheme.primary;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              allFailed ? Icons.error_outline : Icons.check_circle,
+              size: 18,
+              color: color,
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                headline,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+        if (summary.stoppedEarly) ...[
+          const SizedBox(height: 4),
+          Text(
+            StringsFa.providerTestRateLimited,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.error,
+            ),
+          ),
+        ],
+        const SizedBox(height: 8),
+        for (final outcome in summary.outcomes) _OutcomeRow(outcome: outcome),
+      ],
+    );
+  }
+}
+
+class _OutcomeRow extends StatelessWidget {
+  const _OutcomeRow({required this.outcome});
+
+  final ProviderProbeOutcome outcome;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final result = outcome.result;
+    final color =
+        result.ok ? theme.colorScheme.primary : theme.colorScheme.error;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            result.ok ? Icons.check_circle : Icons.cancel,
+            size: 16,
+            color: color,
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  outcome.model.displayName,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                Text(
+                  '${result.message} — ${formatLatency(result.latency)}',
+                  style: theme.textTheme.bodySmall?.copyWith(color: color),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatusChip extends StatelessWidget {
+  const _StatusChip({required this.status});
+
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        status,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+}
+
+class _SavedBadge extends StatelessWidget {
+  const _SavedBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.check_circle,
+            size: 16,
+            color: scheme.onSecondaryContainer,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            StringsFa.saved,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: scheme.onSecondaryContainer,
+                  fontWeight: FontWeight.w600,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.dns_outlined,
+              size: 56,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              StringsFa.noModels,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              StringsFa.noModelsHint,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ErrorState extends StatelessWidget {
+  const _ErrorState({required this.onRetry});
+
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.error_outline,
+              size: 56,
+              color: theme.colorScheme.error,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              StringsFa.loadError,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh),
+              label: const Text(StringsFa.retry),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

@@ -81,6 +81,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             icon: const Icon(Icons.vpn_key_outlined),
           ),
           IconButton(
+            tooltip: StringsFa.providers,
+            onPressed: () => context.push('/providers'),
+            icon: const Icon(Icons.dns_outlined),
+          ),
+          IconButton(
             tooltip: StringsFa.filter,
             onPressed: _openFilters,
             icon: Badge(

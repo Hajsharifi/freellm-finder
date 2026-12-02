@@ -98,9 +98,26 @@ class StringsFa {
   static const probeStageResponse = 'پاسخ پرووایدر';
   static const testNeedsKey =
       'برای تست، ابتدا کلید این پرووایدر را در تنظیمات وارد کن';
-  static const detailFetchFailed = 'دریافت جزئیات API از freellm.net ناموفق بود';
+  static const detailFetchFailed =
+      'دریافت جزئیات API از freellm.net ناموفق بود';
   static const baseUrlMissing =
       'آدرس پایهٔ این پرووایدر در کاتالوگ نیست؛ کاتالوگ را به‌روزرسانی کن';
+
+  static const testProvider = 'تست پرووایدر';
+  static const testingProvider = 'در حال تست';
+  static const providerTestNone = '✗ هیچ مدلی پاسخ نداد';
+  static const providerTestRateLimited = 'به دلیل محدودیت نرخ (429) متوقف شد';
+  static const providerTestNeedsKey =
+      'برای تست، ابتدا کلید این پرووایدر را در تنظیمات وارد کن';
+  static const providerTestEmpty = 'مدلی برای تست این پرووایدر نیست';
+
+  static String providerTestSummary(int ok, int total) =>
+      '✓ $ok از $total مدل پاسخ دادند';
+
+  static String providerTestProgress(int done, int total) =>
+      'در حال تست $done از $total…';
+
+  static String freeModelsCount(int count) => '$count مدل رایگان';
 
   static String probeStatusError(int statusCode) =>
       'خطا در پاسخ پرووایدر (کد $statusCode)';
