@@ -1,26 +1,21 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 
+import 'package:freellm_finder/app_version.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/providers.dart';
 import 'package:freellm_finder/theme/theme_mode.dart';
 
 const String _repoUrl = 'https://github.com/Hajsharifi/freellm-finder';
 
-/// App settings: currently the light/dark/system appearance choice.
+/// App settings: appearance, backup, and about.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
-    final packageInfo = ref.watch(packageInfoProvider).valueOrNull;
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -71,7 +66,7 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               children: [
                 ListTile(
-                  leading: const Icon(Icons.upload_file),
+                  leading: const Icon(Icons.copy),
                   title: const Text(StringsFa.exportHistory),
                   onTap: () => _export(context, ref, includeKeys: false),
                 ),
@@ -82,7 +77,7 @@ class SettingsScreen extends ConsumerWidget {
                   onTap: () => _confirmExportKeys(context, ref),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.download),
+                  leading: const Icon(Icons.paste),
                   title: const Text(StringsFa.importBackup),
                   onTap: () => _import(context, ref),
                 ),
@@ -100,10 +95,10 @@ class SettingsScreen extends ConsumerWidget {
           Card(
             child: Column(
               children: [
-                ListTile(
-                  leading: const Icon(Icons.info_outline),
-                  title: const Text(StringsFa.version),
-                  subtitle: Text(packageInfo?.version ?? '—'),
+                const ListTile(
+                  leading: Icon(Icons.info_outline),
+                  title: Text(StringsFa.version),
+                  subtitle: Text(appVersion),
                 ),
                 ListTile(
                   leading: const Icon(Icons.code),
@@ -128,15 +123,12 @@ class SettingsScreen extends ConsumerWidget {
       final json = await ref
           .read(backupServiceProvider)
           .export(includeKeys: includeKeys);
-      final directory = await getTemporaryDirectory();
-      final file = File('${directory.path}/freellm-backup.json');
-      await file.writeAsString(json);
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(file.path)],
-          subject: 'FreeLLM Finder backup',
-        ),
-      );
+      await Clipboard.setData(ClipboardData(text: json));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text(StringsFa.backupCopied)),
+        );
+      }
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -173,17 +165,33 @@ class SettingsScreen extends ConsumerWidget {
   }
 
   static Future<void> _import(BuildContext context, WidgetRef ref) async {
+    final controller = TextEditingController();
+    final json = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text(StringsFa.importBackup),
+        content: TextField(
+          controller: controller,
+          maxLines: 8,
+          decoration: const InputDecoration(hintText: StringsFa.importHint),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text(StringsFa.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
+            child: const Text(StringsFa.continueLabel),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (json == null || json.trim().isEmpty) return;
+
     try {
-      final result = await FilePicker.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: const ['json'],
-        withData: true,
-      );
-      final bytes = result?.files.single.bytes;
-      if (bytes == null) return;
-      final count = await ref
-          .read(backupServiceProvider)
-          .import(utf8.decode(bytes));
+      final count = await ref.read(backupServiceProvider).import(json);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(StringsFa.backupImported(count))),

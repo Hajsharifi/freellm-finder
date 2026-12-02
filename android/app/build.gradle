@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.freellm.finder"
-    compileSdk = flutter.compileSdkVersion
+    compileSdkVersion 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

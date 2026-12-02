@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:freellm_finder/app_version.dart';
 import 'package:freellm_finder/backup/backup_service.dart';
 import 'package:freellm_finder/data/catalog_repository.dart';
 import 'package:freellm_finder/data/db/app_database.dart' hide Provider;
@@ -197,16 +197,10 @@ final backupServiceProvider = Provider<BackupService>((ref) {
   );
 });
 
-/// Installed app version metadata.
-final packageInfoProvider = FutureProvider<PackageInfo>((ref) {
-  return PackageInfo.fromPlatform();
-});
-
 /// Latest GitHub release compared with the installed version.
 final updateInfoProvider = FutureProvider<UpdateInfo?>((ref) async {
-  final info = await ref.watch(packageInfoProvider.future);
   return checkForUpdate(
-    currentVersion: info.version,
+    currentVersion: appVersion,
     client: ref.watch(httpClientProvider),
   );
 });

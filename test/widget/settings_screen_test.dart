@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:freellm_finder/app_version.dart';
 import 'package:freellm_finder/features/settings/settings_screen.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/theme/theme_mode.dart';
@@ -35,14 +35,6 @@ void main() {
   });
 
   testWidgets('shows the app version in the about section', (tester) async {
-    PackageInfo.setMockInitialValues(
-      appName: 'FreeLLM Finder',
-      packageName: 'com.freellm.finder',
-      version: '1.0.0',
-      buildNumber: '1',
-      buildSignature: '',
-    );
-
     await tester.pumpWidget(
       const ProviderScope(
         child: MaterialApp(home: SettingsScreen()),
@@ -51,6 +43,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(StringsFa.about), findsOneWidget);
-    expect(find.text('1.0.0'), findsOneWidget);
+    expect(find.text(appVersion), findsOneWidget);
   });
 }
