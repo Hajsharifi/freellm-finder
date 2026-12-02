@@ -103,6 +103,13 @@ class StringsFa {
   static const baseUrlMissing =
       'آدرس پایهٔ این پرووایدر در کاتالوگ نیست؛ کاتالوگ را به‌روزرسانی کن';
 
+  static const lastTested = 'آخرین تست';
+  static const needsRetest = 'نیاز به تست مجدد';
+  static const neverTested = 'تست نشده';
+  static const copy = 'کپی';
+  static const copied = 'کپی شد';
+  static const copyCurl = 'کپی دستور curl';
+
   static const testProvider = 'تست پرووایدر';
   static const testingProvider = 'در حال تست';
   static const providerTestNone = '✗ هیچ مدلی پاسخ نداد';

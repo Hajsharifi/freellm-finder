@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -140,9 +141,23 @@ Widget _app(
   );
 }
 
+/// Captures platform-channel calls so clipboard writes can be asserted.
+List<MethodCall> _captureClipboard(WidgetTester tester) {
+  final calls = <MethodCall>[];
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+    calls.add(call);
+    return null;
+  });
+  addTearDown(() {
+    messenger.setMockMethodCallHandler(SystemChannels.platform, null);
+  });
+  return calls;
+}
+
 void main() {
-  testWidgets('shows catalog data and parsed API details', (tester) async {
-    await tester.pumpWidget(_app(_snapshot(), rowId: _openRouterRowId));
+  testWidgets('shows catalog data and parsed API details', (tester) async {    await tester.pumpWidget(_app(_snapshot(), rowId: _openRouterRowId));
     await tester.pumpAndSettle();
 
     expect(
@@ -264,5 +279,56 @@ void main() {
       find.widgetWithText(OutlinedButton, StringsFa.freellmPage),
       findsOneWidget,
     );
+  });
+
+  testWidgets('copy button next to Model ID copies the exact model ID',
+      (tester) async {
+    final calls = _captureClipboard(tester);
+    await tester.pumpWidget(_app(_snapshot(), rowId: _openRouterRowId));
+    await tester.pumpAndSettle();
+
+    final row = find
+        .ancestor(
+          of: find.text('baidu/ernie-5.5-flash-preview:free'),
+          matching: find.byType(Row),
+        )
+        .first;
+    final copyButton =
+        find.descendant(of: row, matching: find.byIcon(Icons.copy));
+    await tester.ensureVisible(copyButton);
+    await tester.tap(copyButton);
+    await tester.pumpAndSettle();
+
+    final setData =
+        calls.where((call) => call.method == 'Clipboard.setData').toList();
+    expect(setData, hasLength(1));
+    expect(
+      (setData.single.arguments as Map)['text'],
+      'baidu/ernie-5.5-flash-preview:free',
+    );
+    expect(find.text(StringsFa.copied), findsOneWidget);
+  });
+
+  testWidgets('copy curl button copies a command with the API key placeholder',
+      (tester) async {
+    final calls = _captureClipboard(tester);
+    await tester.pumpWidget(_app(_snapshot(), rowId: _openRouterRowId));
+    await tester.pumpAndSettle();
+
+    final button = find.text(StringsFa.copyCurl);
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    final setData =
+        calls.where((call) => call.method == 'Clipboard.setData').toList();
+    expect(setData, hasLength(1));
+    final command = (setData.single.arguments as Map)['text'] as String;
+
+    expect(command, contains(r'$API_KEY'));
+    expect(command, contains('baidu/ernie-5.5-flash-preview:free'));
+    expect(command, contains('https://openrouter.ai/api/v1'));
+    expect(command, contains('/chat/completions'));
+    expect(command, isNot(contains('sk-')));
   });
 }

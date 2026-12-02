@@ -1,20 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:freellm_finder/data/db/app_database.dart' show ProbeRow;
 import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
+import 'package:freellm_finder/providers.dart';
 import 'package:freellm_finder/utils/formatters.dart';
 
 /// A single model row in the home catalog list.
-class ModelTile extends StatelessWidget {
+class ModelTile extends ConsumerWidget {
   const ModelTile({super.key, required this.model});
 
   final FreeModel model;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final score = model.score;
+    final probe = ref.watch(latestProbesProvider).valueOrNull?[model.rowId];
 
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 4),
@@ -67,6 +71,7 @@ class ModelTile extends StatelessWidget {
                 runSpacing: 6,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
+                  if (probe != null) _ProbeBadge(probe: probe),
                   if (model.contextTokens != null)
                     _MetaChip(
                       icon: Icons.memory,
@@ -104,6 +109,58 @@ class ModelTile extends StatelessWidget {
         .toList()
       ..sort();
     return [...ordered, ...extras];
+  }
+}
+
+class _ProbeBadge extends StatelessWidget {
+  const _ProbeBadge({required this.probe});
+
+  final ProbeRow probe;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final stale = isProbeStale(probe.probedAt);
+    final foreground = probe.ok
+        ? theme.colorScheme.onPrimaryContainer
+        : theme.colorScheme.onErrorContainer;
+    final background = probe.ok
+        ? theme.colorScheme.primaryContainer
+        : theme.colorScheme.errorContainer;
+
+    return Tooltip(
+      message: '${StringsFa.lastTested}: ${formatDateTime(probe.probedAt)}',
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              probe.ok ? Icons.check_circle : Icons.cancel,
+              size: 14,
+              color: foreground,
+            ),
+            const SizedBox(width: 4),
+            if (stale) ...[
+              Icon(Icons.schedule, size: 12, color: foreground),
+              const SizedBox(width: 4),
+              Text(
+                StringsFa.needsRetest,
+                style: theme.textTheme.labelSmall?.copyWith(color: foreground),
+              ),
+            ] else
+              Text(
+                formatProbeDate(probe.probedAt),
+                style: theme.textTheme.labelSmall?.copyWith(color: foreground),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

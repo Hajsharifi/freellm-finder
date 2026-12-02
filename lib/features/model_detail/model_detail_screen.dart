@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,6 +9,7 @@ import 'package:freellm_finder/data/sources/model_detail_source.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/probe/probe_adapter.dart';
 import 'package:freellm_finder/providers.dart';
+import 'package:freellm_finder/utils/curl_command.dart';
 import 'package:freellm_finder/utils/formatters.dart';
 
 const String _freellmBaseUrl = 'https://freellm.net';
@@ -299,12 +301,34 @@ class _ApiDetailsCard extends StatelessWidget {
                         value: value.apiFormat,
                       ),
                     ],
+                    const SizedBox(height: 4),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: OutlinedButton.icon(
+                        onPressed: () => _copyCurl(context, value),
+                        icon: const Icon(Icons.terminal, size: 18),
+                        label: const Text(StringsFa.copyCurl),
+                      ),
+                    ),
                   ],
                 ),
               ),
           ],
         ),
       ),
+    );
+  }
+
+  Future<void> _copyCurl(BuildContext context, ModelDetail detail) async {
+    final command = buildCurlCommand(
+      baseUrl: detail.baseUrl,
+      modelId: detail.modelId,
+      apiFormat: detail.apiFormat,
+    );
+    await Clipboard.setData(ClipboardData(text: command));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text(StringsFa.copied)),
     );
   }
 }
@@ -778,23 +802,44 @@ class _ApiValueRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                value,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontFamily: 'monospace',
+                ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 2),
-        Text(
-          value,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontFamily: 'monospace',
-          ),
+        IconButton(
+          tooltip: StringsFa.copy,
+          visualDensity: VisualDensity.compact,
+          onPressed: () => _copy(context),
+          icon: const Icon(Icons.copy, size: 18),
         ),
       ],
+    );
+  }
+
+  Future<void> _copy(BuildContext context) async {
+    await Clipboard.setData(ClipboardData(text: value));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text(StringsFa.copied)),
     );
   }
 }

@@ -37,6 +37,16 @@ String formatDateTime(DateTime? value) {
   return '$date $time';
 }
 
+/// Probes older than this are considered stale and should be re-run.
+const Duration probeStaleAfter = Duration(days: 7);
+
+/// Whether [probedAt] is older than [probeStaleAfter].
+bool isProbeStale(DateTime probedAt, {DateTime? now}) =>
+    (now ?? DateTime.now()).difference(probedAt) > probeStaleAfter;
+
+/// Formats a probe timestamp as a short local calendar date, e.g. `2026/12/02`.
+String formatProbeDate(DateTime value) => formatDate(value.toLocal());
+
 /// Formats a probe latency for display, e.g. `۲ ثانیه` or `۴۵۰ میلی‌ثانیه`.
 String formatLatency(Duration latency) {
   final milliseconds = latency.inMilliseconds;

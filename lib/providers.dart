@@ -121,3 +121,18 @@ final providerProbeServiceProvider = Provider<ProviderProbeRunner>((ref) {
     detailLoader: ref.watch(detailHtmlLoaderProvider),
   );
 });
+
+/// Latest probe per model rowId, keyed by rowId.
+final latestProbesProvider = StreamProvider<Map<String, ProbeRow>>((ref) {
+  final db = ref.watch(databaseProvider);
+  return db.select(db.probes).watch().map((rows) {
+    final latest = <String, ProbeRow>{};
+    for (final row in rows) {
+      final existing = latest[row.rowId];
+      if (existing == null || row.probedAt.isAfter(existing.probedAt)) {
+        latest[row.rowId] = row;
+      }
+    }
+    return latest;
+  });
+});

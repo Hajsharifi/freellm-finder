@@ -4,11 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:freellm_finder/app.dart';
 import 'package:freellm_finder/data/catalog_repository.dart';
+import 'package:freellm_finder/data/db/app_database.dart' show ProbeRow;
 import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/features/home/home_screen.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/providers.dart';
+import 'package:freellm_finder/utils/formatters.dart';
 
 const _longName =
     'A very long model name that should never overflow the model tile layout';
@@ -122,14 +124,33 @@ CatalogSnapshot _snapshot() {
   );
 }
 
-Widget _app(CatalogSnapshot snapshot) {
+Widget _app(
+  CatalogSnapshot snapshot, {
+  Map<String, ProbeRow> probes = const {},
+}) {
   return ProviderScope(
     overrides: [
       catalogProvider.overrideWith((ref) => Stream.value(snapshot)),
+      latestProbesProvider.overrideWith((ref) => Stream.value(probes)),
       detailHtmlLoaderProvider.overrideWithValue((_) async => _detailHtml),
       externalUrlLauncherProvider.overrideWithValue((_) async => true),
     ],
     child: const FreeLlmFinderApp(),
+  );
+}
+
+ProbeRow _probe({
+  required String rowId,
+  required bool ok,
+  required DateTime probedAt,
+}) {
+  return ProbeRow(
+    id: 1,
+    rowId: rowId,
+    ok: ok,
+    message: ok ? StringsFa.probeSuccess : StringsFa.probeInvalidKey,
+    latencyMs: 120,
+    probedAt: probedAt,
   );
 }
 
@@ -225,5 +246,63 @@ void main() {
     expect(find.text(StringsFa.staleData), findsOneWidget);
     expect(find.text('network unavailable'), findsOneWidget);
     expect(find.textContaining(StringsFa.lastUpdated), findsOneWidget);
+  });
+
+  testWidgets('shows the latest successful probe date on the tile',
+      (tester) async {
+    const rowId = '/models/gemini/gemini-2-flash';
+    final probedAt = DateTime.now().subtract(const Duration(days: 1));
+
+    await tester.pumpWidget(
+      _app(
+        _snapshot(),
+        probes: {
+          rowId: _probe(rowId: rowId, ok: true, probedAt: probedAt),
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    expect(find.text(formatProbeDate(probedAt)), findsOneWidget);
+    expect(find.text(StringsFa.needsRetest), findsNothing);
+  });
+
+  testWidgets('marks a probe older than seven days as needing a retest',
+      (tester) async {
+    const rowId = '/models/gemini/gemini-2-flash';
+    final probedAt = DateTime.now().subtract(const Duration(days: 10));
+
+    await tester.pumpWidget(
+      _app(
+        _snapshot(),
+        probes: {
+          rowId: _probe(rowId: rowId, ok: true, probedAt: probedAt),
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(StringsFa.needsRetest), findsOneWidget);
+    expect(find.text(formatProbeDate(probedAt)), findsNothing);
+  });
+
+  testWidgets('shows a failure icon for the latest failed probe',
+      (tester) async {
+    const rowId = '/models/gemini/gemini-2-flash';
+    final probedAt = DateTime.now().subtract(const Duration(days: 1));
+
+    await tester.pumpWidget(
+      _app(
+        _snapshot(),
+        probes: {
+          rowId: _probe(rowId: rowId, ok: false, probedAt: probedAt),
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.cancel), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle), findsNothing);
   });
 }
