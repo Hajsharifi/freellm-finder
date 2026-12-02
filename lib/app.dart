@@ -1,0 +1,113 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:freellm_finder/features/history/history_screen.dart';
+import 'package:freellm_finder/features/home/home_screen.dart';
+import 'package:freellm_finder/features/keys/keys_screen.dart';
+import 'package:freellm_finder/features/model_detail/model_detail_screen.dart';
+import 'package:freellm_finder/features/providers/providers_screen.dart';
+import 'package:freellm_finder/l10n/strings_fa.dart';
+
+/// Application router. Kept in a provider so it is created once and disposed
+/// with the app's provider container.
+final routerProvider = Provider<GoRouter>((ref) {
+  final router = GoRouter(
+    initialLocation: '/',
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const HomeScreen(),
+      ),
+      GoRoute(
+        path: '/model/:rowId',
+        builder: (context, state) => ModelDetailScreen(
+          rowId: Uri.decodeComponent(state.pathParameters['rowId'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: '/providers',
+        builder: (context, state) => const ProvidersScreen(),
+      ),
+      GoRoute(
+        path: '/keys',
+        builder: (context, state) => const KeysScreen(),
+      ),
+      GoRoute(
+        path: '/history',
+        builder: (context, state) => const HistoryScreen(),
+      ),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});
+
+/// Root widget: Persian RTL Material 3 app with go_router navigation.
+class FreeLlmFinderApp extends ConsumerWidget {
+  const FreeLlmFinderApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
+
+    return MaterialApp.router(
+      title: StringsFa.appName,
+      debugShowCheckedModeBanner: false,
+      theme: buildAppTheme(),
+      locale: const Locale('fa'),
+      supportedLocales: const [Locale('fa')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      routerConfig: router,
+      builder: (context, child) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: child ?? const SizedBox.shrink(),
+      ),
+    );
+  }
+}
+
+/// Material 3 theme tuned for the Persian RTL catalog UI.
+ThemeData buildAppTheme() {
+  final scheme = ColorScheme.fromSeed(seedColor: const Color(0xFF0F766E));
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme,
+    appBarTheme: AppBarTheme(
+      centerTitle: false,
+      backgroundColor: scheme.surface,
+      surfaceTintColor: Colors.transparent,
+      scrolledUnderElevation: 1,
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: scheme.surfaceContainerHighest.withOpacity(0.45),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide.none,
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide.none,
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(color: scheme.primary, width: 1.5),
+      ),
+    ),
+    cardTheme: CardTheme(
+      elevation: 0,
+      color: scheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    ),
+    chipTheme: ChipThemeData(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+    ),
+  );
+}

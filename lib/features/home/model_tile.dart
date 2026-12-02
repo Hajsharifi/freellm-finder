@@ -1,0 +1,180 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:freellm_finder/data/models/free_model.dart';
+import 'package:freellm_finder/l10n/strings_fa.dart';
+import 'package:freellm_finder/utils/formatters.dart';
+
+/// A single model row in the home catalog list.
+class ModelTile extends StatelessWidget {
+  const ModelTile({super.key, required this.model});
+
+  final FreeModel model;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final score = model.score;
+
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push(
+          '/model/${Uri.encodeComponent(model.rowId)}',
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          model.displayName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          model.providerName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (score != null) ...[
+                    const SizedBox(width: 8),
+                    _ScoreBadge(score: score),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (model.contextTokens != null)
+                    _MetaChip(
+                      icon: Icons.memory,
+                      label: formatContextTokens(model.contextTokens),
+                    ),
+                  for (final modality in _orderedModalities())
+                    _MetaChip(label: StringsFa.modalityLabel(modality)),
+                  if (model.verified)
+                    const _MetaChip(
+                      icon: Icons.verified,
+                      label: StringsFa.verified,
+                      highlighted: true,
+                    ),
+                  if (model.noCreditCard)
+                    const _MetaChip(
+                      icon: Icons.credit_card_off,
+                      label: StringsFa.noCreditCardShort,
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<String> _orderedModalities() {
+    final ordered = <String>[];
+    for (final modality in StringsFa.modalityOrder) {
+      if (model.modalities.contains(modality)) ordered.add(modality);
+    }
+    final extras = model.modalities
+        .where((modality) => !StringsFa.modalityOrder.contains(modality))
+        .toList()
+      ..sort();
+    return [...ordered, ...extras];
+  }
+}
+
+class _ScoreBadge extends StatelessWidget {
+  const _ScoreBadge({required this.score});
+
+  final int score;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Tooltip(
+      message: '${StringsFa.score}: $score',
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.primaryContainer,
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Text(
+          '$score',
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: theme.colorScheme.onPrimaryContainer,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MetaChip extends StatelessWidget {
+  const _MetaChip({
+    required this.label,
+    this.icon,
+    this.highlighted = false,
+  });
+
+  final String label;
+  final IconData? icon;
+  final bool highlighted;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final foreground = highlighted
+        ? theme.colorScheme.onSecondaryContainer
+        : theme.colorScheme.onSurfaceVariant;
+    final background = highlighted
+        ? theme.colorScheme.secondaryContainer
+        : theme.colorScheme.surfaceContainerHighest;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 14, color: foreground),
+            const SizedBox(width: 4),
+          ],
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(color: foreground),
+          ),
+        ],
+      ),
+    );
+  }
+}
