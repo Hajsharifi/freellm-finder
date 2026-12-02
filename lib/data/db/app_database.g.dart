@@ -2232,6 +2232,403 @@ class FavoritesCompanion extends UpdateCompanion<FavoriteRow> {
   }
 }
 
+class $LiveModelsTable extends LiveModels
+    with TableInfo<$LiveModelsTable, LiveModelRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LiveModelsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _providerSlugMeta =
+      const VerificationMeta('providerSlug');
+  @override
+  late final GeneratedColumn<String> providerSlug = GeneratedColumn<String>(
+      'provider_slug', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _modelIdMeta =
+      const VerificationMeta('modelId');
+  @override
+  late final GeneratedColumn<String> modelId = GeneratedColumn<String>(
+      'model_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _okMeta = const VerificationMeta('ok');
+  @override
+  late final GeneratedColumn<bool> ok = GeneratedColumn<bool>(
+      'ok', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: true,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("ok" IN (0, 1))'));
+  static const VerificationMeta _latencyMsMeta =
+      const VerificationMeta('latencyMs');
+  @override
+  late final GeneratedColumn<int> latencyMs = GeneratedColumn<int>(
+      'latency_ms', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _probedAtMeta =
+      const VerificationMeta('probedAt');
+  @override
+  late final GeneratedColumn<DateTime> probedAt = GeneratedColumn<DateTime>(
+      'probed_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _codingRankMeta =
+      const VerificationMeta('codingRank');
+  @override
+  late final GeneratedColumn<int> codingRank = GeneratedColumn<int>(
+      'coding_rank', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _rankSourceMeta =
+      const VerificationMeta('rankSource');
+  @override
+  late final GeneratedColumn<String> rankSource = GeneratedColumn<String>(
+      'rank_source', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [providerSlug, modelId, ok, latencyMs, probedAt, codingRank, rankSource];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'live_models';
+  @override
+  VerificationContext validateIntegrity(Insertable<LiveModelRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('provider_slug')) {
+      context.handle(
+          _providerSlugMeta,
+          providerSlug.isAcceptableOrUnknown(
+              data['provider_slug']!, _providerSlugMeta));
+    } else if (isInserting) {
+      context.missing(_providerSlugMeta);
+    }
+    if (data.containsKey('model_id')) {
+      context.handle(_modelIdMeta,
+          modelId.isAcceptableOrUnknown(data['model_id']!, _modelIdMeta));
+    } else if (isInserting) {
+      context.missing(_modelIdMeta);
+    }
+    if (data.containsKey('ok')) {
+      context.handle(_okMeta, ok.isAcceptableOrUnknown(data['ok']!, _okMeta));
+    } else if (isInserting) {
+      context.missing(_okMeta);
+    }
+    if (data.containsKey('latency_ms')) {
+      context.handle(_latencyMsMeta,
+          latencyMs.isAcceptableOrUnknown(data['latency_ms']!, _latencyMsMeta));
+    } else if (isInserting) {
+      context.missing(_latencyMsMeta);
+    }
+    if (data.containsKey('probed_at')) {
+      context.handle(_probedAtMeta,
+          probedAt.isAcceptableOrUnknown(data['probed_at']!, _probedAtMeta));
+    } else if (isInserting) {
+      context.missing(_probedAtMeta);
+    }
+    if (data.containsKey('coding_rank')) {
+      context.handle(
+          _codingRankMeta,
+          codingRank.isAcceptableOrUnknown(
+              data['coding_rank']!, _codingRankMeta));
+    } else if (isInserting) {
+      context.missing(_codingRankMeta);
+    }
+    if (data.containsKey('rank_source')) {
+      context.handle(
+          _rankSourceMeta,
+          rankSource.isAcceptableOrUnknown(
+              data['rank_source']!, _rankSourceMeta));
+    } else if (isInserting) {
+      context.missing(_rankSourceMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {providerSlug, modelId};
+  @override
+  LiveModelRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LiveModelRow(
+      providerSlug: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}provider_slug'])!,
+      modelId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}model_id'])!,
+      ok: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}ok'])!,
+      latencyMs: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}latency_ms'])!,
+      probedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}probed_at'])!,
+      codingRank: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}coding_rank'])!,
+      rankSource: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}rank_source'])!,
+    );
+  }
+
+  @override
+  $LiveModelsTable createAlias(String alias) {
+    return $LiveModelsTable(attachedDatabase, alias);
+  }
+}
+
+class LiveModelRow extends DataClass implements Insertable<LiveModelRow> {
+  final String providerSlug;
+  final String modelId;
+  final bool ok;
+  final int latencyMs;
+  final DateTime probedAt;
+  final int codingRank;
+  final String rankSource;
+  const LiveModelRow(
+      {required this.providerSlug,
+      required this.modelId,
+      required this.ok,
+      required this.latencyMs,
+      required this.probedAt,
+      required this.codingRank,
+      required this.rankSource});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['provider_slug'] = Variable<String>(providerSlug);
+    map['model_id'] = Variable<String>(modelId);
+    map['ok'] = Variable<bool>(ok);
+    map['latency_ms'] = Variable<int>(latencyMs);
+    map['probed_at'] = Variable<DateTime>(probedAt);
+    map['coding_rank'] = Variable<int>(codingRank);
+    map['rank_source'] = Variable<String>(rankSource);
+    return map;
+  }
+
+  LiveModelsCompanion toCompanion(bool nullToAbsent) {
+    return LiveModelsCompanion(
+      providerSlug: Value(providerSlug),
+      modelId: Value(modelId),
+      ok: Value(ok),
+      latencyMs: Value(latencyMs),
+      probedAt: Value(probedAt),
+      codingRank: Value(codingRank),
+      rankSource: Value(rankSource),
+    );
+  }
+
+  factory LiveModelRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LiveModelRow(
+      providerSlug: serializer.fromJson<String>(json['providerSlug']),
+      modelId: serializer.fromJson<String>(json['modelId']),
+      ok: serializer.fromJson<bool>(json['ok']),
+      latencyMs: serializer.fromJson<int>(json['latencyMs']),
+      probedAt: serializer.fromJson<DateTime>(json['probedAt']),
+      codingRank: serializer.fromJson<int>(json['codingRank']),
+      rankSource: serializer.fromJson<String>(json['rankSource']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'providerSlug': serializer.toJson<String>(providerSlug),
+      'modelId': serializer.toJson<String>(modelId),
+      'ok': serializer.toJson<bool>(ok),
+      'latencyMs': serializer.toJson<int>(latencyMs),
+      'probedAt': serializer.toJson<DateTime>(probedAt),
+      'codingRank': serializer.toJson<int>(codingRank),
+      'rankSource': serializer.toJson<String>(rankSource),
+    };
+  }
+
+  LiveModelRow copyWith(
+          {String? providerSlug,
+          String? modelId,
+          bool? ok,
+          int? latencyMs,
+          DateTime? probedAt,
+          int? codingRank,
+          String? rankSource}) =>
+      LiveModelRow(
+        providerSlug: providerSlug ?? this.providerSlug,
+        modelId: modelId ?? this.modelId,
+        ok: ok ?? this.ok,
+        latencyMs: latencyMs ?? this.latencyMs,
+        probedAt: probedAt ?? this.probedAt,
+        codingRank: codingRank ?? this.codingRank,
+        rankSource: rankSource ?? this.rankSource,
+      );
+  LiveModelRow copyWithCompanion(LiveModelsCompanion data) {
+    return LiveModelRow(
+      providerSlug: data.providerSlug.present
+          ? data.providerSlug.value
+          : this.providerSlug,
+      modelId: data.modelId.present ? data.modelId.value : this.modelId,
+      ok: data.ok.present ? data.ok.value : this.ok,
+      latencyMs: data.latencyMs.present ? data.latencyMs.value : this.latencyMs,
+      probedAt: data.probedAt.present ? data.probedAt.value : this.probedAt,
+      codingRank:
+          data.codingRank.present ? data.codingRank.value : this.codingRank,
+      rankSource:
+          data.rankSource.present ? data.rankSource.value : this.rankSource,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LiveModelRow(')
+          ..write('providerSlug: $providerSlug, ')
+          ..write('modelId: $modelId, ')
+          ..write('ok: $ok, ')
+          ..write('latencyMs: $latencyMs, ')
+          ..write('probedAt: $probedAt, ')
+          ..write('codingRank: $codingRank, ')
+          ..write('rankSource: $rankSource')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      providerSlug, modelId, ok, latencyMs, probedAt, codingRank, rankSource);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LiveModelRow &&
+          other.providerSlug == this.providerSlug &&
+          other.modelId == this.modelId &&
+          other.ok == this.ok &&
+          other.latencyMs == this.latencyMs &&
+          other.probedAt == this.probedAt &&
+          other.codingRank == this.codingRank &&
+          other.rankSource == this.rankSource);
+}
+
+class LiveModelsCompanion extends UpdateCompanion<LiveModelRow> {
+  final Value<String> providerSlug;
+  final Value<String> modelId;
+  final Value<bool> ok;
+  final Value<int> latencyMs;
+  final Value<DateTime> probedAt;
+  final Value<int> codingRank;
+  final Value<String> rankSource;
+  final Value<int> rowid;
+  const LiveModelsCompanion({
+    this.providerSlug = const Value.absent(),
+    this.modelId = const Value.absent(),
+    this.ok = const Value.absent(),
+    this.latencyMs = const Value.absent(),
+    this.probedAt = const Value.absent(),
+    this.codingRank = const Value.absent(),
+    this.rankSource = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LiveModelsCompanion.insert({
+    required String providerSlug,
+    required String modelId,
+    required bool ok,
+    required int latencyMs,
+    required DateTime probedAt,
+    required int codingRank,
+    required String rankSource,
+    this.rowid = const Value.absent(),
+  })  : providerSlug = Value(providerSlug),
+        modelId = Value(modelId),
+        ok = Value(ok),
+        latencyMs = Value(latencyMs),
+        probedAt = Value(probedAt),
+        codingRank = Value(codingRank),
+        rankSource = Value(rankSource);
+  static Insertable<LiveModelRow> custom({
+    Expression<String>? providerSlug,
+    Expression<String>? modelId,
+    Expression<bool>? ok,
+    Expression<int>? latencyMs,
+    Expression<DateTime>? probedAt,
+    Expression<int>? codingRank,
+    Expression<String>? rankSource,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (providerSlug != null) 'provider_slug': providerSlug,
+      if (modelId != null) 'model_id': modelId,
+      if (ok != null) 'ok': ok,
+      if (latencyMs != null) 'latency_ms': latencyMs,
+      if (probedAt != null) 'probed_at': probedAt,
+      if (codingRank != null) 'coding_rank': codingRank,
+      if (rankSource != null) 'rank_source': rankSource,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LiveModelsCompanion copyWith(
+      {Value<String>? providerSlug,
+      Value<String>? modelId,
+      Value<bool>? ok,
+      Value<int>? latencyMs,
+      Value<DateTime>? probedAt,
+      Value<int>? codingRank,
+      Value<String>? rankSource,
+      Value<int>? rowid}) {
+    return LiveModelsCompanion(
+      providerSlug: providerSlug ?? this.providerSlug,
+      modelId: modelId ?? this.modelId,
+      ok: ok ?? this.ok,
+      latencyMs: latencyMs ?? this.latencyMs,
+      probedAt: probedAt ?? this.probedAt,
+      codingRank: codingRank ?? this.codingRank,
+      rankSource: rankSource ?? this.rankSource,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (providerSlug.present) {
+      map['provider_slug'] = Variable<String>(providerSlug.value);
+    }
+    if (modelId.present) {
+      map['model_id'] = Variable<String>(modelId.value);
+    }
+    if (ok.present) {
+      map['ok'] = Variable<bool>(ok.value);
+    }
+    if (latencyMs.present) {
+      map['latency_ms'] = Variable<int>(latencyMs.value);
+    }
+    if (probedAt.present) {
+      map['probed_at'] = Variable<DateTime>(probedAt.value);
+    }
+    if (codingRank.present) {
+      map['coding_rank'] = Variable<int>(codingRank.value);
+    }
+    if (rankSource.present) {
+      map['rank_source'] = Variable<String>(rankSource.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LiveModelsCompanion(')
+          ..write('providerSlug: $providerSlug, ')
+          ..write('modelId: $modelId, ')
+          ..write('ok: $ok, ')
+          ..write('latencyMs: $latencyMs, ')
+          ..write('probedAt: $probedAt, ')
+          ..write('codingRank: $codingRank, ')
+          ..write('rankSource: $rankSource, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2241,12 +2638,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $MetaTable meta = $MetaTable(this);
   late final $ModelDetailsTable modelDetails = $ModelDetailsTable(this);
   late final $FavoritesTable favorites = $FavoritesTable(this);
+  late final $LiveModelsTable liveModels = $LiveModelsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities =>
-      [providers, models, probes, meta, modelDetails, favorites];
+      [providers, models, probes, meta, modelDetails, favorites, liveModels];
 }
 
 typedef $$ProvidersTableCreateCompanionBuilder = ProvidersCompanion Function({
@@ -3370,6 +3768,208 @@ typedef $$FavoritesTableProcessedTableManager = ProcessedTableManager<
     (FavoriteRow, BaseReferences<_$AppDatabase, $FavoritesTable, FavoriteRow>),
     FavoriteRow,
     PrefetchHooks Function()>;
+typedef $$LiveModelsTableCreateCompanionBuilder = LiveModelsCompanion Function({
+  required String providerSlug,
+  required String modelId,
+  required bool ok,
+  required int latencyMs,
+  required DateTime probedAt,
+  required int codingRank,
+  required String rankSource,
+  Value<int> rowid,
+});
+typedef $$LiveModelsTableUpdateCompanionBuilder = LiveModelsCompanion Function({
+  Value<String> providerSlug,
+  Value<String> modelId,
+  Value<bool> ok,
+  Value<int> latencyMs,
+  Value<DateTime> probedAt,
+  Value<int> codingRank,
+  Value<String> rankSource,
+  Value<int> rowid,
+});
+
+class $$LiveModelsTableFilterComposer
+    extends Composer<_$AppDatabase, $LiveModelsTable> {
+  $$LiveModelsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get providerSlug => $composableBuilder(
+      column: $table.providerSlug, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get modelId => $composableBuilder(
+      column: $table.modelId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get ok => $composableBuilder(
+      column: $table.ok, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get latencyMs => $composableBuilder(
+      column: $table.latencyMs, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get probedAt => $composableBuilder(
+      column: $table.probedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get codingRank => $composableBuilder(
+      column: $table.codingRank, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get rankSource => $composableBuilder(
+      column: $table.rankSource, builder: (column) => ColumnFilters(column));
+}
+
+class $$LiveModelsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LiveModelsTable> {
+  $$LiveModelsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get providerSlug => $composableBuilder(
+      column: $table.providerSlug,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get modelId => $composableBuilder(
+      column: $table.modelId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get ok => $composableBuilder(
+      column: $table.ok, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get latencyMs => $composableBuilder(
+      column: $table.latencyMs, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get probedAt => $composableBuilder(
+      column: $table.probedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get codingRank => $composableBuilder(
+      column: $table.codingRank, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get rankSource => $composableBuilder(
+      column: $table.rankSource, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LiveModelsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LiveModelsTable> {
+  $$LiveModelsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get providerSlug => $composableBuilder(
+      column: $table.providerSlug, builder: (column) => column);
+
+  GeneratedColumn<String> get modelId =>
+      $composableBuilder(column: $table.modelId, builder: (column) => column);
+
+  GeneratedColumn<bool> get ok =>
+      $composableBuilder(column: $table.ok, builder: (column) => column);
+
+  GeneratedColumn<int> get latencyMs =>
+      $composableBuilder(column: $table.latencyMs, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get probedAt =>
+      $composableBuilder(column: $table.probedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get codingRank => $composableBuilder(
+      column: $table.codingRank, builder: (column) => column);
+
+  GeneratedColumn<String> get rankSource => $composableBuilder(
+      column: $table.rankSource, builder: (column) => column);
+}
+
+class $$LiveModelsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $LiveModelsTable,
+    LiveModelRow,
+    $$LiveModelsTableFilterComposer,
+    $$LiveModelsTableOrderingComposer,
+    $$LiveModelsTableAnnotationComposer,
+    $$LiveModelsTableCreateCompanionBuilder,
+    $$LiveModelsTableUpdateCompanionBuilder,
+    (
+      LiveModelRow,
+      BaseReferences<_$AppDatabase, $LiveModelsTable, LiveModelRow>
+    ),
+    LiveModelRow,
+    PrefetchHooks Function()> {
+  $$LiveModelsTableTableManager(_$AppDatabase db, $LiveModelsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LiveModelsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LiveModelsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LiveModelsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> providerSlug = const Value.absent(),
+            Value<String> modelId = const Value.absent(),
+            Value<bool> ok = const Value.absent(),
+            Value<int> latencyMs = const Value.absent(),
+            Value<DateTime> probedAt = const Value.absent(),
+            Value<int> codingRank = const Value.absent(),
+            Value<String> rankSource = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              LiveModelsCompanion(
+            providerSlug: providerSlug,
+            modelId: modelId,
+            ok: ok,
+            latencyMs: latencyMs,
+            probedAt: probedAt,
+            codingRank: codingRank,
+            rankSource: rankSource,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String providerSlug,
+            required String modelId,
+            required bool ok,
+            required int latencyMs,
+            required DateTime probedAt,
+            required int codingRank,
+            required String rankSource,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              LiveModelsCompanion.insert(
+            providerSlug: providerSlug,
+            modelId: modelId,
+            ok: ok,
+            latencyMs: latencyMs,
+            probedAt: probedAt,
+            codingRank: codingRank,
+            rankSource: rankSource,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$LiveModelsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $LiveModelsTable,
+    LiveModelRow,
+    $$LiveModelsTableFilterComposer,
+    $$LiveModelsTableOrderingComposer,
+    $$LiveModelsTableAnnotationComposer,
+    $$LiveModelsTableCreateCompanionBuilder,
+    $$LiveModelsTableUpdateCompanionBuilder,
+    (
+      LiveModelRow,
+      BaseReferences<_$AppDatabase, $LiveModelsTable, LiveModelRow>
+    ),
+    LiveModelRow,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3385,4 +3985,6 @@ class $AppDatabaseManager {
       $$ModelDetailsTableTableManager(_db, _db.modelDetails);
   $$FavoritesTableTableManager get favorites =>
       $$FavoritesTableTableManager(_db, _db.favorites);
+  $$LiveModelsTableTableManager get liveModels =>
+      $$LiveModelsTableTableManager(_db, _db.liveModels);
 }

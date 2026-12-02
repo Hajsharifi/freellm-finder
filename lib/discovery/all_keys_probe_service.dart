@@ -1,0 +1,163 @@
+import 'package:freellm_finder/data/models/free_model.dart';
+import 'package:freellm_finder/data/models/provider_info.dart';
+import 'package:freellm_finder/discovery/coding_rank.dart';
+import 'package:freellm_finder/discovery/model_discovery_service.dart';
+import 'package:freellm_finder/discovery/model_probe.dart';
+import 'package:freellm_finder/keys/key_store.dart';
+import 'package:freellm_finder/probe/probe_adapter.dart';
+
+/// Progress of an all-keys run.
+class AllKeysProgress {
+  const AllKeysProgress({
+    required this.providerIndex,
+    required this.providerCount,
+    required this.providerName,
+    required this.modelIndex,
+    required this.modelCount,
+    required this.modelId,
+  });
+
+  final int providerIndex;
+  final int providerCount;
+  final String providerName;
+  final int modelIndex;
+  final int modelCount;
+  final String modelId;
+}
+
+/// A discovered model and its probe result.
+class LiveModelResult {
+  const LiveModelResult({
+    required this.provider,
+    required this.modelId,
+    required this.result,
+    required this.rank,
+  });
+
+  final ProviderInfo provider;
+  final String modelId;
+  final ProbeResult result;
+  final CodingRank rank;
+}
+
+/// Discovery + probe outcome for one provider.
+class ProviderDiscoveryResult {
+  const ProviderDiscoveryResult({
+    required this.provider,
+    required this.discovery,
+    required this.models,
+    required this.stoppedEarly,
+  });
+
+  final ProviderInfo provider;
+  final DiscoveryResult discovery;
+  final List<LiveModelResult> models;
+  final bool stoppedEarly;
+}
+
+/// Aggregated result of testing every saved key.
+class AllKeysResult {
+  const AllKeysResult({required this.providers, required this.liveModels});
+
+  final List<ProviderDiscoveryResult> providers;
+
+  /// Live models across all providers, sorted by coding rank (best first).
+  final List<LiveModelResult> liveModels;
+}
+
+/// Discovers and probes every model for every provider with a saved key.
+class AllKeysProbeService {
+  AllKeysProbeService({
+    required ModelDiscoveryService discovery,
+    required ModelProbe probe,
+    required KeyStore keys,
+  })  : _discovery = discovery,
+        _probe = probe,
+        _keys = keys;
+
+  final ModelDiscoveryService _discovery;
+  final ModelProbe _probe;
+  final KeyStore _keys;
+
+  Future<AllKeysResult> run({
+    required List<ProviderInfo> providers,
+    required List<FreeModel> catalog,
+    void Function(AllKeysProgress progress)? onProgress,
+    bool Function()? isCancelled,
+  }) async {
+    final keysBySlug = <String, String>{};
+    for (final provider in providers) {
+      final key = await _keys.read(provider.slug);
+      if (key != null && key.trim().isNotEmpty) {
+        keysBySlug[provider.slug] = key.trim();
+      }
+    }
+
+    final withKeys = providers
+        .where((provider) => keysBySlug.containsKey(provider.slug))
+        .toList();
+
+    final providerResults = <ProviderDiscoveryResult>[];
+    final live = <LiveModelResult>[];
+
+    for (var p = 0; p < withKeys.length; p++) {
+      if (isCancelled?.call() ?? false) break;
+      final provider = withKeys[p];
+      final key = keysBySlug[provider.slug]!;
+      final discovery = await _discovery.discover(provider, key);
+
+      final models = <LiveModelResult>[];
+      var stoppedEarly = false;
+
+      for (var m = 0; m < discovery.models.length; m++) {
+        if (isCancelled?.call() ?? false) break;
+        final discovered = discovery.models[m];
+        onProgress?.call(
+          AllKeysProgress(
+            providerIndex: p,
+            providerCount: withKeys.length,
+            providerName: provider.name,
+            modelIndex: m,
+            modelCount: discovery.models.length,
+            modelId: discovered.id,
+          ),
+        );
+
+        final result = await _probe.probe(
+          provider: provider,
+          modelId: discovered.id,
+          apiKey: key,
+        );
+        final rank = rankModel(
+          discovered.id,
+          catalogScore: catalogScoreFor(discovered.id, catalog),
+        );
+        final liveModel = LiveModelResult(
+          provider: provider,
+          modelId: discovered.id,
+          result: result,
+          rank: rank,
+        );
+        models.add(liveModel);
+        if (result.ok) live.add(liveModel);
+
+        if (result.httpStatus == 429) {
+          stoppedEarly = true;
+          break;
+        }
+      }
+
+      providerResults.add(
+        ProviderDiscoveryResult(
+          provider: provider,
+          discovery: discovery,
+          models: models,
+          stoppedEarly: stoppedEarly,
+        ),
+      );
+    }
+
+    live.sort((a, b) => b.rank.score.compareTo(a.rank.score));
+    return AllKeysResult(providers: providerResults, liveModels: live);
+  }
+}

@@ -8,11 +8,14 @@ class GeminiNativeAdapter implements ProbeAdapter {
   GeminiNativeAdapter({
     Dio? dio,
     Duration timeout = const Duration(seconds: 20),
+    int maxOutputTokens = 16,
   })  : _dio = dio ?? Dio(),
-        _timeout = timeout;
+        _timeout = timeout,
+        _maxOutputTokens = maxOutputTokens;
 
   final Dio _dio;
   final Duration _timeout;
+  final int _maxOutputTokens;
 
   @override
   Future<ProbeResult> probe({
@@ -36,7 +39,9 @@ class GeminiNativeAdapter implements ProbeAdapter {
             ],
           },
         ],
-        'generationConfig': <String, dynamic>{'maxOutputTokens': 16},
+        'generationConfig': <String, dynamic>{
+          'maxOutputTokens': _maxOutputTokens,
+        },
       },
       timeout: _timeout,
     );

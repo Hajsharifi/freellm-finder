@@ -1,0 +1,280 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+
+import 'package:freellm_finder/data/models/provider_info.dart';
+import 'package:freellm_finder/l10n/strings_fa.dart';
+import 'package:freellm_finder/probe/probe_request.dart';
+
+/// A model ID returned by a provider's `/models` endpoint.
+class DiscoveredModel {
+  const DiscoveredModel({required this.id, this.displayName});
+
+  final String id;
+  final String? displayName;
+}
+
+/// Outcome of a model-discovery request.
+class DiscoveryResult {
+  const DiscoveryResult({
+    required this.models,
+    this.error,
+    this.httpStatus,
+    this.technicalDetail,
+  });
+
+  final List<DiscoveredModel> models;
+  final String? error;
+  final int? httpStatus;
+  final String? technicalDetail;
+
+  bool get ok => error == null;
+}
+
+enum _Protocol { openai, gemini, cohere }
+
+/// Discovers the models a provider API key can access.
+class ModelDiscoveryService {
+  ModelDiscoveryService({
+    required Dio dio,
+    Duration timeout = const Duration(seconds: 20),
+  })  : _dio = dio,
+        _timeout = timeout;
+
+  final Dio _dio;
+  final Duration _timeout;
+
+  Future<DiscoveryResult> discover(
+    ProviderInfo provider,
+    String apiKey,
+  ) async {
+    final baseUrl = provider.baseUrl;
+    if (baseUrl == null || baseUrl.trim().isEmpty) {
+      return const DiscoveryResult(
+        models: <DiscoveredModel>[],
+        error: StringsFa.discoveryNoBaseUrl,
+      );
+    }
+
+    try {
+      switch (_protocolFor(provider)) {
+        case _Protocol.gemini:
+          return await _discoverGemini(baseUrl, apiKey);
+        case _Protocol.cohere:
+          return await _discoverCohere(baseUrl, apiKey);
+        case _Protocol.openai:
+          return await _discoverOpenAi(baseUrl, apiKey);
+      }
+    } on DioException catch (error) {
+      return _errorFromDio(error);
+    } catch (error) {
+      return DiscoveryResult(
+        models: const <DiscoveredModel>[],
+        error: StringsFa.discoveryNetworkError,
+        technicalDetail: error.runtimeType.toString(),
+      );
+    }
+  }
+
+  Future<DiscoveryResult> _discoverOpenAi(
+    String baseUrl,
+    String apiKey,
+  ) async {
+    final response = await _get(
+      joinProbeUrl(baseUrl, '/models'),
+      headers: <String, String>{'Authorization': 'Bearer $apiKey'},
+    );
+    final status = response.statusCode ?? 0;
+    if (status < 200 || status >= 300) {
+      return _errorFromStatus(status, response.data);
+    }
+
+    final data = response.data;
+    final list = data is Map ? data['data'] : null;
+    if (list is! List) {
+      return DiscoveryResult(
+        models: const <DiscoveredModel>[],
+        error: StringsFa.discoveryMalformed,
+        httpStatus: status,
+        technicalDetail: _snippet(data),
+      );
+    }
+
+    final models = <DiscoveredModel>[];
+    for (final item in list) {
+      if (item is! Map) continue;
+      final id = item['id'];
+      if (id is! String || id.isEmpty || _isNonChat(id)) continue;
+      models.add(DiscoveredModel(id: id));
+    }
+    return DiscoveryResult(models: models);
+  }
+
+  Future<DiscoveryResult> _discoverGemini(
+    String baseUrl,
+    String apiKey,
+  ) async {
+    final uri = Uri.parse(joinProbeUrl(baseUrl, '/models'))
+        .replace(queryParameters: <String, String>{'key': apiKey});
+    final response = await _get(uri.toString());
+    final status = response.statusCode ?? 0;
+    if (status < 200 || status >= 300) {
+      return _errorFromStatus(status, response.data);
+    }
+
+    final data = response.data;
+    final list = data is Map ? data['models'] : null;
+    if (list is! List) {
+      return DiscoveryResult(
+        models: const <DiscoveredModel>[],
+        error: StringsFa.discoveryMalformed,
+        httpStatus: status,
+        technicalDetail: _snippet(data),
+      );
+    }
+
+    final models = <DiscoveredModel>[];
+    for (final item in list) {
+      if (item is! Map) continue;
+      final name = item['name'];
+      if (name is! String || name.isEmpty) continue;
+      final methods = item['supportedGenerationMethods'];
+      if (methods is List && !methods.contains('generateContent')) continue;
+      final id = name.replaceFirst('models/', '');
+      if (_isNonChat(id)) continue;
+      final displayName = item['displayName'];
+      models.add(
+        DiscoveredModel(
+          id: id,
+          displayName: displayName is String ? displayName : null,
+        ),
+      );
+    }
+    return DiscoveryResult(models: models);
+  }
+
+  Future<DiscoveryResult> _discoverCohere(
+    String baseUrl,
+    String apiKey,
+  ) async {
+    final response = await _get(
+      joinProbeUrl(baseUrl, '/models'),
+      headers: <String, String>{'Authorization': 'Bearer $apiKey'},
+    );
+    final status = response.statusCode ?? 0;
+    if (status < 200 || status >= 300) {
+      return _errorFromStatus(status, response.data);
+    }
+
+    final data = response.data;
+    final list = data is Map ? data['models'] : null;
+    if (list is! List) {
+      return DiscoveryResult(
+        models: const <DiscoveredModel>[],
+        error: StringsFa.discoveryMalformed,
+        httpStatus: status,
+        technicalDetail: _snippet(data),
+      );
+    }
+
+    final models = <DiscoveredModel>[];
+    for (final item in list) {
+      if (item is! Map) continue;
+      final name = item['name'];
+      if (name is! String || name.isEmpty) continue;
+      final endpoints = item['endpoints'];
+      if (endpoints is List && !endpoints.contains('chat')) continue;
+      if (_isNonChat(name)) continue;
+      models.add(DiscoveredModel(id: name));
+    }
+    return DiscoveryResult(models: models);
+  }
+
+  Future<Response<dynamic>> _get(
+    String url, {
+    Map<String, String>? headers,
+  }) {
+    return _dio.get<dynamic>(
+      url,
+      options: Options(
+        headers: headers,
+        responseType: ResponseType.json,
+        validateStatus: (_) => true,
+        receiveTimeout: _timeout,
+        sendTimeout: _timeout,
+      ),
+    );
+  }
+
+  static _Protocol _protocolFor(ProviderInfo provider) {
+    final slug = provider.slug.toLowerCase();
+    final protocols = provider.verifiedProtocols.join(' ').toLowerCase();
+    if (slug == 'google-gemini' ||
+        protocols.contains('gemini') ||
+        protocols.contains('generatecontent')) {
+      return _Protocol.gemini;
+    }
+    if (slug == 'cohere' || protocols.contains('cohere')) {
+      return _Protocol.cohere;
+    }
+    return _Protocol.openai;
+  }
+
+  static bool _isNonChat(String id) {
+    final lower = id.toLowerCase();
+    const excluded = <String>[
+      'embed',
+      'tts',
+      'whisper',
+      'dall-e',
+      'moderation',
+      'rerank',
+      'transcribe',
+      'speech',
+    ];
+    return excluded.any(lower.contains);
+  }
+
+  static DiscoveryResult _errorFromStatus(int status, Object? data) {
+    final message = switch (status) {
+      401 || 403 => StringsFa.discoveryInvalidKey,
+      404 => StringsFa.discoveryNoEndpoint,
+      429 => StringsFa.discoveryRateLimited,
+      _ => StringsFa.discoveryStatusError(status),
+    };
+    return DiscoveryResult(
+      models: const <DiscoveredModel>[],
+      error: message,
+      httpStatus: status,
+      technicalDetail: _snippet(data),
+    );
+  }
+
+  static DiscoveryResult _errorFromDio(DioException error) {
+    final status = error.response?.statusCode;
+    if (status != null) {
+      return _errorFromStatus(status, error.response?.data);
+    }
+    return DiscoveryResult(
+      models: const <DiscoveredModel>[],
+      error: StringsFa.discoveryNetworkError,
+      technicalDetail: '${error.type.name}: ${error.message ?? ''}',
+    );
+  }
+
+  static String _snippet(Object? data) {
+    if (data == null) return '';
+    String text;
+    if (data is Map || data is List) {
+      try {
+        text = jsonEncode(data);
+      } on JsonUnsupportedObjectError {
+        text = data.toString();
+      }
+    } else {
+      text = data.toString();
+    }
+    final collapsed = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+    return collapsed.length <= 300 ? collapsed : collapsed.substring(0, 300);
+  }
+}

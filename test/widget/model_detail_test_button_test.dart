@@ -1,8 +1,10 @@
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:freellm_finder/data/catalog_repository.dart';
+import 'package:freellm_finder/data/db/app_database.dart';
 import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/data/sources/model_detail_source.dart';
@@ -11,6 +13,8 @@ import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/probe/probe_adapter.dart';
 import 'package:freellm_finder/probe/probe_service.dart';
 import 'package:freellm_finder/providers.dart';
+
+import '../support/sqlite_test_config.dart';
 
 const _detailHtml = '''
 <section class="api-details">
@@ -128,9 +132,17 @@ Widget _app(
   required ProbeRunner probe,
   Set<String> savedKeys = const {'openrouter'},
   DetailHtmlLoader? loader,
+  AppDatabase? db,
 }) {
+  final database = db ?? AppDatabase(NativeDatabase.memory());
+  if (db == null) addTearDown(database.close);
   return ProviderScope(
     overrides: [
+      databaseProvider.overrideWithValue(database),
+      favoritesProvider.overrideWith((ref) => Stream.value(const <String>{})),
+      modelDetailsAssetProvider.overrideWith(
+        (ref) async => const <String, ModelDetail>{},
+      ),
       catalogProvider.overrideWith((ref) => Stream.value(snapshot)),
       detailHtmlLoaderProvider
           .overrideWithValue(loader ?? (_) async => _detailHtml),
@@ -152,6 +164,8 @@ Future<void> _tapTest(WidgetTester tester) async {
 }
 
 void main() {
+  setUpAll(configureSqliteForTests);
+
   testWidgets('tapping test shows the success message and latency',
       (tester) async {
     final fake = _FakeProbeRunner(

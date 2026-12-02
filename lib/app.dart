@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:freellm_finder/features/history/history_screen.dart';
 import 'package:freellm_finder/features/home/home_screen.dart';
 import 'package:freellm_finder/features/keys/keys_screen.dart';
+import 'package:freellm_finder/features/live/live_models_screen.dart';
 import 'package:freellm_finder/features/model_detail/model_detail_screen.dart';
 import 'package:freellm_finder/features/providers/providers_screen.dart';
 import 'package:freellm_finder/features/settings/settings_screen.dart';
@@ -43,6 +44,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/settings',
         builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: '/live',
+        builder: (context, state) => const LiveModelsScreen(),
       ),
     ],
   );

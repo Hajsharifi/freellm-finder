@@ -104,6 +104,23 @@ class StringsFa {
       'آدرس پایهٔ این پرووایدر در کاتالوگ نیست؛ کاتالوگ را به‌روزرسانی کن';
 
   static const settings = 'تنظیمات';
+  static const liveModels = 'مدل‌های زنده';
+  static const testAllKeys = 'تست همهٔ کلیدها';
+  static const testingAllKeys = 'در حال کشف مدل‌ها…';
+  static const liveModelsEmpty = 'هنوز مدل زنده‌ای کشف نشده';
+  static const liveModelsEmptyHint =
+      'کلیدهایت را ذخیره کن و «تست همهٔ کلیدها» را بزن.';
+  static const discoveryNoBaseUrl =
+      'آدرس پایهٔ این پرووایدر در کاتالوگ نیست';
+  static const discoveryInvalidKey =
+      'کلید نامعتبر است یا به این پرووایدر دسترسی ندارد';
+  static const discoveryNoEndpoint =
+      'این پرووایدر endpoint کشف مدل ندارد';
+  static const discoveryRateLimited = 'محدودیت نرخ (429)';
+  static const discoveryNetworkError = 'خطای شبکه/DNS در کشف مدل‌ها';
+  static const discoveryMalformed = 'پاسخ نامعتبر از endpoint مدل‌ها';
+  static String discoveryStatusError(int status) =>
+      'خطا در کشف مدل‌ها (کد $status)';
   static const backup = 'پشتیبان‌گیری';
   static const exportHistory = 'خروجی تاریخچهٔ تست';
   static const exportKeys = 'خروجی کلیدها + تاریخچه';

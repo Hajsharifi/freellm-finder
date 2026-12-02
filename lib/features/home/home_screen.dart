@@ -98,6 +98,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             icon: const Icon(Icons.dns_outlined),
           ),
           IconButton(
+            tooltip: StringsFa.liveModels,
+            onPressed: () => context.push('/live'),
+            icon: const Icon(Icons.bolt),
+          ),
+          IconButton(
             tooltip: StringsFa.settings,
             onPressed: () => context.push('/settings'),
             icon: const Icon(Icons.settings_outlined),

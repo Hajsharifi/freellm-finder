@@ -1,0 +1,167 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:freellm_finder/data/models/provider_info.dart';
+import 'package:freellm_finder/discovery/all_keys_probe_service.dart';
+import 'package:freellm_finder/discovery/model_discovery_service.dart';
+import 'package:freellm_finder/discovery/model_probe.dart';
+import 'package:freellm_finder/keys/key_store.dart';
+import 'package:freellm_finder/probe/probe_adapter.dart';
+
+class _FakeDiscovery implements ModelDiscoveryService {
+  _FakeDiscovery(this.results);
+
+  final Map<String, DiscoveryResult> results;
+
+  @override
+  Future<DiscoveryResult> discover(ProviderInfo provider, String apiKey) async {
+    return results[provider.slug] ?? const DiscoveryResult(models: []);
+  }
+}
+
+class _FakeProbe implements ModelProbe {
+  _FakeProbe(this.results);
+
+  final Map<String, ProbeResult> results;
+  final List<String> probed = <String>[];
+
+  @override
+  Future<ProbeResult> probe({
+    required ProviderInfo provider,
+    required String modelId,
+    required String apiKey,
+  }) async {
+    probed.add(modelId);
+    return results[modelId] ??
+        const ProbeResult(
+          ok: true,
+          message: 'ok',
+          latency: Duration(milliseconds: 10),
+        );
+  }
+}
+
+class _FakeKeys implements KeyStore {
+  _FakeKeys(this.keys);
+
+  final Map<String, String> keys;
+
+  @override
+  Future<String?> read(String providerSlug) async => keys[providerSlug];
+
+  @override
+  Future<void> save(String providerSlug, String key) async {
+    keys[providerSlug] = key;
+  }
+
+  @override
+  Future<void> delete(String providerSlug) async {
+    keys.remove(providerSlug);
+  }
+
+  @override
+  Future<Set<String>> savedProviderSlugs() async => keys.keys.toSet();
+
+  @override
+  Future<Map<String, String>> exportAll() async => Map.of(keys);
+}
+
+ProviderInfo _provider(String slug) {
+  return ProviderInfo(
+    slug: slug,
+    name: slug,
+    baseUrl: 'https://example.com/v1',
+    status: 'Operational',
+    freeModelsCount: 0,
+    verifiedProtocols: const <String>[],
+  );
+}
+
+void main() {
+  test('probes every discovered model and sorts live models by rank',
+      () async {
+    final discovery = _FakeDiscovery(<String, DiscoveryResult>{
+      'a': const DiscoveryResult(
+        models: <DiscoveredModel>[
+          DiscoveredModel(id: 'claude-3'),
+          DiscoveredModel(id: 'llama-3'),
+        ],
+      ),
+    });
+    final probe = _FakeProbe(<String, ProbeResult>{});
+    final keys = _FakeKeys(<String, String>{'a': 'sk-test'});
+    final service = AllKeysProbeService(
+      discovery: discovery,
+      probe: probe,
+      keys: keys,
+    );
+
+    final result = await service.run(
+      providers: <ProviderInfo>[_provider('a')],
+      catalog: const [],
+    );
+
+    expect(probe.probed, ['claude-3', 'llama-3']);
+    expect(result.liveModels.map((model) => model.modelId), [
+      'claude-3',
+      'llama-3',
+    ]);
+  });
+
+  test('stops a provider on 429', () async {
+    final discovery = _FakeDiscovery(<String, DiscoveryResult>{
+      'a': const DiscoveryResult(
+        models: <DiscoveredModel>[
+          DiscoveredModel(id: 'm1'),
+          DiscoveredModel(id: 'm2'),
+          DiscoveredModel(id: 'm3'),
+        ],
+      ),
+    });
+    final probe = _FakeProbe(<String, ProbeResult>{
+      'm1': const ProbeResult(
+        ok: true,
+        message: 'ok',
+        latency: Duration(milliseconds: 10),
+      ),
+      'm2': const ProbeResult(
+        ok: false,
+        message: 'rate',
+        latency: Duration(milliseconds: 10),
+        httpStatus: 429,
+      ),
+    });
+    final keys = _FakeKeys(<String, String>{'a': 'sk-test'});
+    final service = AllKeysProbeService(
+      discovery: discovery,
+      probe: probe,
+      keys: keys,
+    );
+
+    final result = await service.run(
+      providers: <ProviderInfo>[_provider('a')],
+      catalog: const [],
+    );
+
+    expect(probe.probed, ['m1', 'm2']);
+    expect(result.providers.single.stoppedEarly, isTrue);
+  });
+
+  test('skips providers without a saved key', () async {
+    final discovery = _FakeDiscovery(<String, DiscoveryResult>{});
+    final probe = _FakeProbe(<String, ProbeResult>{});
+    final keys = _FakeKeys(<String, String>{});
+    final service = AllKeysProbeService(
+      discovery: discovery,
+      probe: probe,
+      keys: keys,
+    );
+
+    final result = await service.run(
+      providers: <ProviderInfo>[_provider('a')],
+      catalog: const [],
+    );
+
+    expect(result.providers, isEmpty);
+    expect(probe.probed, isEmpty);
+  });
+}

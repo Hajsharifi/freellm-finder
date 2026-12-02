@@ -8,6 +8,7 @@ import 'package:freellm_finder/data/catalog_repository.dart';
 import 'package:freellm_finder/data/db/app_database.dart';
 import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
+import 'package:freellm_finder/data/sources/model_detail_source.dart';
 import 'package:freellm_finder/features/home/home_screen.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/providers.dart';
@@ -141,6 +142,9 @@ Widget _app(
   return ProviderScope(
     overrides: [
       databaseProvider.overrideWithValue(database),
+      modelDetailsAssetProvider.overrideWith(
+        (ref) async => const <String, ModelDetail>{},
+      ),
       catalogProvider.overrideWith((ref) => Stream.value(snapshot)),
       latestProbesProvider.overrideWith((ref) => Stream.value(probes)),
       newModelIdsProvider.overrideWith((ref) => Stream.value(newModelIds)),

@@ -1,0 +1,1465 @@
+{
+  "updated": "2026-12-02T22:46:06.367307Z",
+  "details": {
+    "/models/google-gemini/gemini-4-hydrogen": {
+      "modelId": "gemini-4-hydrogen",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+      "apiFormat": "Google Gemini native generateContent + OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/moonshotai-kimi-k3-1-pro": {
+      "modelId": "moonshotai/kimi-k3.1-pro",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/z-ai-glm-5-3-flash": {
+      "modelId": "z-ai/glm-5.3-flash",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/stepfun-ai-step-5-preview": {
+      "modelId": "stepfun-ai/step-5-preview",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/google-gemini/gemini-3-8-flash": {
+      "modelId": "gemini-3.8-flash",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+      "apiFormat": "Google Gemini native generateContent + OpenAI Chat Completions"
+    },
+    "/models/llm7-io/deepseek-v4-flash-0731": {
+      "modelId": "DeepSeek-V4-Flash-0731",
+      "baseUrl": "https://api.llm7.io/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/google-gemini/gemini-3-7-flash": {
+      "modelId": "gemini-3.7-flash",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+      "apiFormat": "Google Gemini native generateContent + OpenAI Chat Completions"
+    },
+    "/models/gonka-broker/zai-org-glm-5-3-flash": {
+      "modelId": "zai-org-glm-5-3-flash",
+      "baseUrl": "https://proxy.gonkabroker.com/v1",
+      "apiFormat": "Gonka Broker native"
+    },
+    "/models/openrouter/baidu-ernie-5-5-flash-preview": {
+      "modelId": "baidu/ernie-5.5-flash-preview:free",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/groq/qwen-qwen3-8-27b": {
+      "modelId": "qwen/qwen3.8-27b",
+      "baseUrl": "https://api.groq.com/openai/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/llm7-io/glm-5-3-flash": {
+      "modelId": "glm-5.3-flash",
+      "baseUrl": "https://api.llm7.io/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/ovhcloud-ai-endpoints/qwen3-8-27b": {
+      "modelId": "qwen3.8-27b",
+      "baseUrl": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/opencode/glm-5-3": {
+      "modelId": "glm-5.3",
+      "baseUrl": "https://opencode.ai/zen/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/gonka-broker/deepseek-ai-deepseek-v4-flash-0731": {
+      "modelId": "deepseek-ai-deepseek-v4-flash-0731",
+      "baseUrl": "https://proxy.gonkabroker.com/v1",
+      "apiFormat": "Gonka Broker native"
+    },
+    "/models/nvidia-nim/deepseek-ai-deepseek-v4-1-flash": {
+      "modelId": "deepseek-ai/deepseek-v4.1-flash",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/opencode/qwen3-8-max": {
+      "modelId": "qwen3.8-max",
+      "baseUrl": "https://opencode.ai/zen/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/modelscope/qwen-qwen3-8-flash-next": {
+      "modelId": "Qwen/Qwen3.8-Flash-Next",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/opencode/glm-5-3-flash": {
+      "modelId": "glm-5.3-flash",
+      "baseUrl": "https://opencode.ai/zen/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/minimaxai-minimax-m3-1-flash": {
+      "modelId": "minimaxai/minimax-m3.1-flash",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/google-gemini/gemini-3-6-flash": {
+      "modelId": "gemini-3.6-flash",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+      "apiFormat": "Google Gemini native generateContent + OpenAI Chat Completions"
+    },
+    "/models/ollama-cloud/deepseek-v4-pro": {
+      "modelId": "deepseek-v4-pro:0813",
+      "baseUrl": "https://ollama.com/v1",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/llm7-io/glm-5-2": {
+      "modelId": "glm-5.2",
+      "baseUrl": "https://api.llm7.io/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/modelscope/zhipuai-glm-5-2": {
+      "modelId": "ZhipuAI/GLM-5.2",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/cloudflare-workers-ai/cf-qwen-qwen3-8-27b": {
+      "modelId": "@cf/qwen/qwen3.8-27b",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
+      "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
+    },
+    "/models/modelscope/qwen-qwen3-8-27b": {
+      "modelId": "Qwen/Qwen3.8-27B",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/modelscope/deepseek-ai-deepseek-v4-pro-0813": {
+      "modelId": "deepseek-ai/DeepSeek-V4-Pro-0813",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/nvidia-nim/moonshotai-kimi-k2-6": {
+      "modelId": "moonshotai/kimi-k2.6",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/google-gemini/gemini-3-5-flash": {
+      "modelId": "gemini-3.5-flash",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+      "apiFormat": "Google Gemini native generateContent + OpenAI Chat Completions"
+    },
+    "/models/openrouter/stealth-crouton-alpha": {
+      "modelId": "stealth/crouton-alpha",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/nvidia-nim/nvidia-nemotron-3-5-super-vl-120b-a12b": {
+      "modelId": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/openrouter/particle-ai-particle-1": {
+      "modelId": "particle-ai/particle-1",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/llm7-io/deepseek-v4-pro": {
+      "modelId": "deepseek-v4-pro",
+      "baseUrl": "https://api.llm7.io/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/opencode/glm-5-2": {
+      "modelId": "glm-5.2",
+      "baseUrl": "https://opencode.ai/zen/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/opencode/deepseek-v4-1-flash": {
+      "modelId": "deepseek-v4.1-flash",
+      "baseUrl": "https://opencode.ai/zen/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/openrouter/recursive-flint-v1-0": {
+      "modelId": "recursive/flint-v1.0:free",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/cloudflare-workers-ai/cf-deepseek-ai-deepseek-v4-1-flash-1017": {
+      "modelId": "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
+      "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
+    },
+    "/models/modelscope/deepseek-ai-deepseek-v4-1-flash": {
+      "modelId": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/openrouter/xingchen-agi-xing4-0-29b-a4b": {
+      "modelId": "xingchen-agi/xing4.0-29b-a4b:free",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/ollama-cloud/minimax-m3": {
+      "modelId": "minimax-m3",
+      "baseUrl": "https://ollama.com/v1",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/openrouter/nvidia-nemotron-3-5-super-vl": {
+      "modelId": "nvidia/nemotron-3.5-super-vl:free",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/openrouter/nvidia-nemotron-3-ultra-550b-a55b": {
+      "modelId": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/kilo-code/recursive-flint-v1-0-free": {
+      "modelId": "recursive/flint-v1.0:free",
+      "baseUrl": "https://api.kilo.ai/api/gateway",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/opencode/kimi-k3": {
+      "modelId": "kimi-k3",
+      "baseUrl": "https://opencode.ai/zen/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/opencode/deepseek-v4-pro": {
+      "modelId": "deepseek-v4-pro",
+      "baseUrl": "https://opencode.ai/zen/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/kilo-code/xingchen-agi-xing4-0-29b-a4b-free": {
+      "modelId": "xingchen-agi/xing4.0-29b-a4b:free",
+      "baseUrl": "https://api.kilo.ai/api/gateway",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/kilo-code/nvidia-nemotron-3-5-super-vl-free": {
+      "modelId": "nvidia/nemotron-3.5-super-vl:free",
+      "baseUrl": "https://api.kilo.ai/api/gateway",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/modelscope/deepseek-ai-deepseek-v4-pro": {
+      "modelId": "deepseek-ai/DeepSeek-V4-Pro",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/openrouter/apodex-apodex-1-1-mini": {
+      "modelId": "apodex/apodex-1.1-mini:free",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/kilo-code/stealth-glyph-cluster": {
+      "modelId": "stealth/glyph-cluster",
+      "baseUrl": "https://api.kilo.ai/api/gateway",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/opencode/mistral-large-4": {
+      "modelId": "mistral-large-4",
+      "baseUrl": "https://opencode.ai/zen/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/kilo-code/nvidia-nemotron-3-ultra-550b-a55b-free": {
+      "modelId": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "baseUrl": "https://api.kilo.ai/api/gateway",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/perch-ai/perch-ai-deepseek-v4-1-flash-1017": {
+      "modelId": "perch-ai/deepseek-v4.1-flash-1017",
+      "baseUrl": "See provider docs",
+      "apiFormat": "Perch AI native"
+    },
+    "/models/llm7-io/minimax-m3": {
+      "modelId": "minimax-m3",
+      "baseUrl": "https://api.llm7.io/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/opencode/deepseek-v4-flash": {
+      "modelId": "deepseek-v4-flash",
+      "baseUrl": "https://opencode.ai/zen/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/openrouter/dots-studio-dots-3-note-preview": {
+      "modelId": "dots-studio/dots-3-note-preview:free",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/modelscope/deepseek-ai-deepseek-v4-flash": {
+      "modelId": "deepseek-ai/DeepSeek-V4-Flash-0731",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/agnes-ai/agnes-3-0-flash": {
+      "modelId": "agnes-3.0-flash",
+      "baseUrl": "https://apihub.agnes-ai.com/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/ovhcloud-ai-endpoints/qwen3-6-27b": {
+      "modelId": "qwen3.6-27b",
+      "baseUrl": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/google-gemini/gemini-3-5-flash-lite": {
+      "modelId": "gemini-3.5-flash-lite",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+      "apiFormat": "Google Gemini native generateContent + OpenAI Chat Completions"
+    },
+    "/models/llm7-io/minimax-m2-7": {
+      "modelId": "minimax-m2.7",
+      "baseUrl": "https://api.llm7.io/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/openrouter/liquid-lfm-3-1-7b": {
+      "modelId": "liquid/lfm-3-1.7b:free",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/opencode/qwen3-8-flash": {
+      "modelId": "qwen3.8-flash",
+      "baseUrl": "https://opencode.ai/zen/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/opencode/glm-5": {
+      "modelId": "glm-5",
+      "baseUrl": "https://opencode.ai/zen/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/kilo-code/dots-studio-dots-3-note-preview-free": {
+      "modelId": "dots-studio/dots-3-note-preview:free",
+      "baseUrl": "https://api.kilo.ai/api/gateway",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/openrouter/nvidia-nemotron-3-5-lightning": {
+      "modelId": "nvidia/nemotron-3.5-lightning:free",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/nvidia-nim/nvidia-nemotron-3-ultra-550b-a55b": {
+      "modelId": "nvidia/nemotron-3-ultra-550b-a55b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/meta-muse-glimmer-30b": {
+      "modelId": "meta/muse-glimmer-30b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/opencode/minimax-m3": {
+      "modelId": "minimax-m3",
+      "baseUrl": "https://opencode.ai/zen/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/kilo-code/nvidia-nemotron-3-5-lightning-free": {
+      "modelId": "nvidia/nemotron-3.5-lightning:free",
+      "baseUrl": "https://api.kilo.ai/api/gateway",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/kilo-code/poolside-laguna-s-2-1-free": {
+      "modelId": "poolside/laguna-s-2.1:free",
+      "baseUrl": "https://api.kilo.ai/api/gateway",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/nvidia-nim/01-ai-yi-large": {
+      "modelId": "01-ai/yi-large",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/meta-codellama-70b": {
+      "modelId": "meta/codellama-70b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/nvidia-llama3-chatqa-1-5-70b": {
+      "modelId": "nvidia/llama3-chatqa-1.5-70b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/writer-palmyra-fin-70b-32k": {
+      "modelId": "writer/palmyra-fin-70b-32k",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/writer-palmyra-med-70b": {
+      "modelId": "writer/palmyra-med-70b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/writer-palmyra-med-70b-32k": {
+      "modelId": "writer/palmyra-med-70b-32k",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/opencode/qwen3-6-plus": {
+      "modelId": "qwen3.6-plus",
+      "baseUrl": "https://opencode.ai/zen/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/opencode/kimi-k2-6": {
+      "modelId": "kimi-k2.6",
+      "baseUrl": "https://opencode.ai/zen/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/mistralai-mistral-large-4-1t-a52b": {
+      "modelId": "mistralai/mistral-large-4-1t-a52b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/agnes-ai/agnes-2-5-flash": {
+      "modelId": "agnes-2.5-flash",
+      "baseUrl": "https://apihub.agnes-ai.com/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/gonka-broker/minimaxai-minimax-m2-7": {
+      "modelId": "minimaxai-minimax-m2-7",
+      "baseUrl": "https://proxy.gonkabroker.com/v1",
+      "apiFormat": "Gonka Broker native"
+    },
+    "/models/modelscope/minimax-minimax-m3": {
+      "modelId": "MiniMax/MiniMax-M3",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/kilo-code/poolside-laguna-xs-2-1-free": {
+      "modelId": "poolside/laguna-xs-2.1:free",
+      "baseUrl": "https://api.kilo.ai/api/gateway",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/opencode/minimax-m2-5": {
+      "modelId": "minimax-m2.5",
+      "baseUrl": "https://opencode.ai/zen/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/ovhcloud-ai-endpoints/qwen3-5-397b-a17b": {
+      "modelId": "qwen3.5-397b-a17b",
+      "baseUrl": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/perch-ai/perch-ai-glm-5-3-flash": {
+      "modelId": "perch-ai/glm-5.3-flash",
+      "baseUrl": "See provider docs",
+      "apiFormat": "Perch AI native"
+    },
+    "/models/opencode/glm-5-1": {
+      "modelId": "glm-5.1",
+      "baseUrl": "https://opencode.ai/zen/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/poolside-laguna-xs-2-1": {
+      "modelId": "poolside/laguna-xs-2.1",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/openrouter/google-gemma-4-31b-it": {
+      "modelId": "google/gemma-4-31b-it:free",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/openrouter/nvidia-nemotron-3-nano-omni-30b-a3b-reasoning": {
+      "modelId": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/openrouter/cohere-north-mini-code": {
+      "modelId": "cohere/north-mini-code:free",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/openrouter/scaledown-toolcall": {
+      "modelId": "scaledown/toolcall:free",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/openrouter/liquid-lfm-2-5-2-6b": {
+      "modelId": "liquid/lfm-2.5-2.6b:free",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/openrouter/google-gemma-4-26b-a4b-it": {
+      "modelId": "google/gemma-4-26b-a4b-it:free",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/modelscope/stepfun-ai-step-3-7-flash": {
+      "modelId": "stepfun-ai/Step-3.7-Flash",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/nvidia-nim/ibm-granite-34b-code-instruct": {
+      "modelId": "ibm/granite-34b-code-instruct",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/kilo-code/nvidia-nemotron-3-nano-omni-30b-a3b-reasoning-free": {
+      "modelId": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "baseUrl": "https://api.kilo.ai/api/gateway",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/kilo-code/cohere-north-mini-code-free": {
+      "modelId": "cohere/north-mini-code:free",
+      "baseUrl": "https://api.kilo.ai/api/gateway",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/kilo-code/reflection-beam-free": {
+      "modelId": "reflection-beam-free",
+      "baseUrl": "https://api.kilo.ai/api/gateway",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/kilo-code/nvidia-nemotron-3-super-120b-a12b-free": {
+      "modelId": "nvidia/nemotron-3-super-120b-a12b:free",
+      "baseUrl": "https://api.kilo.ai/api/gateway",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/kilo-code/liquid-lfm-2-5-2-6b-free": {
+      "modelId": "liquid/lfm-2.5-2.6b:free",
+      "baseUrl": "https://api.kilo.ai/api/gateway",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/opencode/minimax-m2-7": {
+      "modelId": "minimax-m2.7",
+      "baseUrl": "https://opencode.ai/zen/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/z-ai-zhipu-ai/glm-4-7-flash": {
+      "modelId": "glm-4.7",
+      "baseUrl": "https://open.bigmodel.cn/api/paas/v4",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/bigcode-starcoder2-15b": {
+      "modelId": "bigcode/starcoder2-15b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/nvidia-nvclip": {
+      "modelId": "nvidia/nvclip",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/google-deplot": {
+      "modelId": "google/deplot",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/google-gemma-2b": {
+      "modelId": "google/gemma-2b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/google-recurrentgemma-2b": {
+      "modelId": "google/recurrentgemma-2b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/microsoft-kosmos-2": {
+      "modelId": "microsoft/kosmos-2",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/microsoft-phi-3-vision-128k-instruct": {
+      "modelId": "microsoft/phi-3-vision-128k-instruct",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/microsoft-phi-3-5-moe-instruct": {
+      "modelId": "microsoft/phi-3.5-moe-instruct",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/mistralai-mixtral-8x22b-v0-1": {
+      "modelId": "mistralai/mixtral-8x22b-v0.1",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/nvidia-llama-3-1-nemotron-51b-instruct": {
+      "modelId": "nvidia/llama-3.1-nemotron-51b-instruct",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/nvidia-nemotron-4-340b-instruct": {
+      "modelId": "nvidia/nemotron-4-340b-instruct",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/nvidia-nemotron-4-340b-reward": {
+      "modelId": "nvidia/nemotron-4-340b-reward",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/nvidia-nemotron-parse": {
+      "modelId": "nvidia/nemotron-parse",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/nvidia-neva-22b": {
+      "modelId": "nvidia/neva-22b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/nvidia-riva-translate-4b-instruct": {
+      "modelId": "nvidia/riva-translate-4b-instruct",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/nvidia-vila": {
+      "modelId": "nvidia/vila",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/writer-palmyra-creative-122b": {
+      "modelId": "writer/palmyra-creative-122b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/cloudflare-workers-ai/cf-openai-gpt-oss-120b": {
+      "modelId": "@cf/openai/gpt-oss-120b",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
+      "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
+    },
+    "/models/opencode/kimi-k2-5": {
+      "modelId": "kimi-k2.5",
+      "baseUrl": "https://opencode.ai/zen/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/agnes-ai/agnes-video-2-5-flash": {
+      "modelId": "agnes-video-2.5-flash",
+      "baseUrl": "https://apihub.agnes-ai.com/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/agnes-ai/agnes-image-2-1-flash": {
+      "modelId": "agnes-image-2.1-flash",
+      "baseUrl": "https://apihub.agnes-ai.com/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/agnes-ai/agnes-image-2-0-flash": {
+      "modelId": "agnes-image-2.0-flash",
+      "baseUrl": "https://apihub.agnes-ai.com/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/mistral-ai/mistral-medium-3-5-128b": {
+      "modelId": "mistral-medium-3-5-128b",
+      "baseUrl": "https://api.mistral.ai/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/google-gemma-4-31b-it": {
+      "modelId": "google/gemma-4-31b-it",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/cloudflare-workers-ai/cf-baai-bge-large-en-v1-5": {
+      "modelId": "@cf/baai/bge-large-en-v1.5",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
+      "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/nvidia-nemotron-3-nano-omni-30b-a3b-reasoning": {
+      "modelId": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/adept-fuyu-8b": {
+      "modelId": "adept/fuyu-8b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/aisingapore-sea-lion-7b-instruct": {
+      "modelId": "aisingapore/sea-lion-7b-instruct",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/deepseek-ai-deepseek-coder-6-7b-instruct": {
+      "modelId": "deepseek-ai/deepseek-coder-6.7b-instruct",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/google-codegemma-1-1-7b": {
+      "modelId": "google/codegemma-1.1-7b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/google-codegemma-7b": {
+      "modelId": "google/codegemma-7b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/ibm-granite-3-0-8b-instruct": {
+      "modelId": "ibm/granite-3.0-8b-instruct",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/ibm-granite-8b-code-instruct": {
+      "modelId": "ibm/granite-8b-code-instruct",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/nv-mistralai-mistral-nemo-12b-instruct": {
+      "modelId": "nv-mistralai/mistral-nemo-12b-instruct",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/nvidia-mistral-nemo-minitron-8b-8k-instruct": {
+      "modelId": "nvidia/mistral-nemo-minitron-8b-8k-instruct",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/zyphra-zamba2-7b-instruct": {
+      "modelId": "zyphra/zamba2-7b-instruct",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/modelscope/nex-agi-nex-n2-5-pro": {
+      "modelId": "nex-agi/Nex-N2.5-Pro",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/z-ai-zhipu-ai/glm-4-6v-flash": {
+      "modelId": "glm-4.6",
+      "baseUrl": "https://open.bigmodel.cn/api/paas/v4",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/google-gemini/gemma-4-31b-it": {
+      "modelId": "gemma-4-31b-it",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+      "apiFormat": "Google Gemini native generateContent + OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/nvidia-nemotron-3-super-120b-a12b": {
+      "modelId": "nvidia/nemotron-3-super-120b-a12b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/kilo-code/kilo-auto-free": {
+      "modelId": "kilo-auto/free",
+      "baseUrl": "https://api.kilo.ai/api/gateway",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/opencode/qwen3-5-plus": {
+      "modelId": "qwen3.5-plus",
+      "baseUrl": "https://opencode.ai/zen/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/ovhcloud-ai-endpoints/qwen3-5-9b": {
+      "modelId": "qwen3.5-9b",
+      "baseUrl": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/modelscope/qwen-qwen3-5-397b-a17b": {
+      "modelId": "Qwen/Qwen3.5-397B-A17B",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/cloudflare-workers-ai/cf-google-gemma-4-26b-a4b-it": {
+      "modelId": "@cf/google/gemma-4-26b-a4b-it",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
+      "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
+    },
+    "/models/cloudflare-workers-ai/cf-zai-org-glm-4-7-flash": {
+      "modelId": "@cf/zai-org/glm-4.7-flash",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
+      "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
+    },
+    "/models/google-gemini/gemma-4-26b-a4b-it": {
+      "modelId": "gemma-4-26b-a4b-it",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+      "apiFormat": "Google Gemini native generateContent + OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/google-diffusiongemma-26b-a4b-it": {
+      "modelId": "google/diffusiongemma-26b-a4b-it",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/google-gemini/gemini-2-5-flash": {
+      "modelId": "gemini-2.5-flash",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+      "apiFormat": "Google Gemini native generateContent + OpenAI Chat Completions"
+    },
+    "/models/llm7-io/mistral-nemo-instruct-2407": {
+      "modelId": "mistral-Nemo-Instruct-2407",
+      "baseUrl": "https://api.llm7.io/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/google-gemini/gemini-3-1-flash-lite": {
+      "modelId": "gemini-3.1-flash-lite",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+      "apiFormat": "Google Gemini native generateContent + OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/mistralai-codestral-22b-instruct-v0-1": {
+      "modelId": "mistralai/codestral-22b-instruct-v0.1",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/modelscope/qwen-qwen3-5-122b-a10b": {
+      "modelId": "Qwen/Qwen3.5-122B-A10B",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/llm7-io/gemma4-31b": {
+      "modelId": "gemma4:31b",
+      "baseUrl": "https://api.llm7.io/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/llm7-io/codestral-latest": {
+      "modelId": "codestral-latest",
+      "baseUrl": "https://api.llm7.io/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/google-gemini/gemini-2-5-pro": {
+      "modelId": "gemini-2.5-pro",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+      "apiFormat": "Google Gemini native generateContent + OpenAI Chat Completions"
+    },
+    "/models/agnes-ai/agnes-image-2-5-flash": {
+      "modelId": "agnes-image-2.5-flash",
+      "baseUrl": "https://apihub.agnes-ai.com/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/nvidia-nim/nvidia-ising-calibration-1-5-31b": {
+      "modelId": "nvidia/ising-calibration-1.5-31b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/nvidia-riva-translate-4b-instruct-v2": {
+      "modelId": "nvidia/riva-translate-4b-instruct-v2",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/nvidia-nemotron-3-5-lightning-30b-a3b": {
+      "modelId": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/nvidia-nemotron-parse-2-0": {
+      "modelId": "nvidia/nemotron-parse-2.0",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/nvidia-nemotron-3-5-bolt-e4b": {
+      "modelId": "nvidia/nemotron-3.5-bolt-e4b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/mistral-ai/codestral": {
+      "modelId": "codestral",
+      "baseUrl": "https://api.mistral.ai/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/ovhcloud-ai-endpoints/mistral-small-3-2-24b-instruct": {
+      "modelId": "mistral-small-3-2-24b-instruct",
+      "baseUrl": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/nvidia-nim/nvidia-cosmos-reason2-8b": {
+      "modelId": "nvidia/cosmos-reason2-8b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/modelscope/opencompass-compassjudger-1-32b-instruct": {
+      "modelId": "opencompass/CompassJudger-1-32B-Instruct",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/modelscope/xgenerationlab-xiyansql-qwencoder-32b-2412": {
+      "modelId": "XGenerationLab/XiYanSQL-QwenCoder-32B-2412",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/modelscope/xgenerationlab-xiyansql-qwencoder-32b-2504": {
+      "modelId": "XGenerationLab/XiYanSQL-QwenCoder-32B-2504",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/cohere/command-r": {
+      "modelId": "command-r",
+      "baseUrl": "https://api.cohere.com/v2",
+      "apiFormat": "Cohere native"
+    },
+    "/models/cohere/command-r7b": {
+      "modelId": "command-r7b",
+      "baseUrl": "https://api.cohere.com/v2",
+      "apiFormat": "Cohere native"
+    },
+    "/models/cohere/command-r7b-arabic": {
+      "modelId": "command-r7b-arabic",
+      "baseUrl": "https://api.cohere.com/v2",
+      "apiFormat": "Cohere native"
+    },
+    "/models/ovhcloud-ai-endpoints/qwen2-5-vl-72b-instruct": {
+      "modelId": "qwen2.5-vl-72b-instruct",
+      "baseUrl": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/nvidia-nim/ibm-granite-3-0-3b-a800m-instruct": {
+      "modelId": "ibm/granite-3.0-3b-a800m-instruct",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/openrouter/google-lyria-3-pro-preview": {
+      "modelId": "google/lyria-3-pro-preview",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/openrouter/google-lyria-3-clip-preview": {
+      "modelId": "google/lyria-3-clip-preview",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/llm7-io/gpt-oss-20b": {
+      "modelId": "gpt-oss",
+      "baseUrl": "https://api.llm7.io/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/cloudflare-workers-ai/cf-meta-llama-4-scout-17b-16e-instruct": {
+      "modelId": "@cf/meta/llama-4-scout-17b-16e-instruct",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
+      "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
+    },
+    "/models/cloudflare-workers-ai/cf-mistralai-mistral-small-3-1-24b-instruct": {
+      "modelId": "@cf/mistralai/mistral-small-3.1-24b-instruct",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
+      "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
+    },
+    "/models/ovhcloud-ai-endpoints/gpt-oss-120b": {
+      "modelId": "gpt-oss-120b",
+      "baseUrl": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/cohere/aya-expanse-32b": {
+      "modelId": "aya-expanse-32b",
+      "baseUrl": "https://api.cohere.com/v2",
+      "apiFormat": "Cohere native"
+    },
+    "/models/google-gemini/gemini-2-5-flash-lite": {
+      "modelId": "gemini-2.5-flash-lite",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+      "apiFormat": "Google Gemini native generateContent + OpenAI Chat Completions"
+    },
+    "/models/modelscope/stepfun-ai-step-3-5-flash": {
+      "modelId": "stepfun-ai/Step-3.5-Flash",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/z-ai-zhipu-ai/glm-4-5-flash": {
+      "modelId": "glm-4.5",
+      "baseUrl": "https://open.bigmodel.cn/api/paas/v4",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/groq/openai-gpt-oss-120b-2": {
+      "modelId": "openai/gpt-oss-120b",
+      "baseUrl": "https://api.groq.com/openai/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/cloudflare-workers-ai/cf-baai-bge-m3": {
+      "modelId": "@cf/baai/bge-m3",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
+      "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
+    },
+    "/models/cloudflare-workers-ai/cf-ibm-granite-granite-4-0-h-micro": {
+      "modelId": "@cf/ibm-granite/granite-4.0-h-micro",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
+      "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
+    },
+    "/models/cloudflare-workers-ai/cf-baai-bge-small-en-v1-5": {
+      "modelId": "@cf/baai/bge-small-en-v1.5",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
+      "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
+    },
+    "/models/cloudflare-workers-ai/cf-baai-bge-base-en-v1-5": {
+      "modelId": "@cf/baai/bge-base-en-v1.5",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
+      "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
+    },
+    "/models/cloudflare-workers-ai/cf-aisingapore-gemma-sea-lion-v4-27b-it": {
+      "modelId": "@cf/aisingapore/gemma-sea-lion-v4-27b-it",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
+      "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
+    },
+    "/models/cloudflare-workers-ai/cf-openai-gpt-oss-20b": {
+      "modelId": "@cf/openai/gpt-oss-20b",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
+      "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
+    },
+    "/models/cloudflare-workers-ai/cf-moondream-moondream3-1-9b-a2b": {
+      "modelId": "@cf/moondream/moondream3.1-9B-A2B",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
+      "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
+    },
+    "/models/cloudflare-workers-ai/cf-zai-org-glm-5-3": {
+      "modelId": "@cf/zai-org/glm-5.3",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
+      "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
+    },
+    "/models/cloudflare-workers-ai/cf-thinkingmachines-inkling-2-small": {
+      "modelId": "@cf/thinkingmachines/inkling-2-small",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
+      "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
+    },
+    "/models/cline/cline-free-nemotron-3-5-super-vl": {
+      "modelId": "cline-free/nemotron-3.5-super-vl",
+      "baseUrl": "See provider docs",
+      "apiFormat": "Cline native"
+    },
+    "/models/aion-labs/aion-labs-aion-3-0": {
+      "modelId": "aion-labs-aion-3-0",
+      "baseUrl": "https://api.aionlabs.ai/v1",
+      "apiFormat": "Aion Labs native"
+    },
+    "/models/modelscope/medaibase-antangelmed": {
+      "modelId": "MedAIBase/AntAngelMed",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/modelscope/musepublic-qwen-image-edit": {
+      "modelId": "MusePublic/Qwen-Image-Edit",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/modelscope/opengvlab-internvl3-5-241b-a28b": {
+      "modelId": "OpenGVLab/InternVL3_5-241B-A28B",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/modelscope/paddlepaddle-ernie-4-5-21b-a3b-pt": {
+      "modelId": "PaddlePaddle/ERNIE-4.5-21B-A3B-PT",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/modelscope/paddlepaddle-ernie-4-5-300b-a47b-pt": {
+      "modelId": "PaddlePaddle/ERNIE-4.5-300B-A47B-PT",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/modelscope/paddlepaddle-ernie-4-5-vl-28b-a3b-pt": {
+      "modelId": "PaddlePaddle/ERNIE-4.5-VL-28B-A3B-PT",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/modelscope/qwen-qwen-image-edit": {
+      "modelId": "Qwen/Qwen-Image-Edit",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/modelscope/shanghai-ai-laboratory-intern-s1": {
+      "modelId": "Shanghai_AI_Laboratory/Intern-S1",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/modelscope/shanghai-ai-laboratory-intern-s2-preview": {
+      "modelId": "Shanghai_AI_Laboratory/Intern-S2-Preview",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/modelscope/early-access-ea-29b-a4b": {
+      "modelId": "early-access/EA-29B-A4B",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/mistral-ai/mistral-small-4": {
+      "modelId": "mistral-small-4",
+      "baseUrl": "https://api.mistral.ai/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/cohere/aya-vision-32b": {
+      "modelId": "aya-vision-32b",
+      "baseUrl": "https://api.cohere.com/v2",
+      "apiFormat": "Cohere native"
+    },
+    "/models/llm7-io/nemotron-3-nano-30b": {
+      "modelId": "nemotron-3-nano-30b",
+      "baseUrl": "https://api.llm7.io/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/modelscope/zhipuai-glm-4-7-flash": {
+      "modelId": "ZhipuAI/GLM-4.7-Flash",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/nvidia-nim/mistralai-mistral-large-2-instruct": {
+      "modelId": "mistralai/mistral-large-2-instruct",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/aion-labs/aion-labs-aion-3-0-mini": {
+      "modelId": "aion-labs-aion-3-0-mini",
+      "baseUrl": "https://api.aionlabs.ai/v1",
+      "apiFormat": "Aion Labs native"
+    },
+    "/models/groq/openai-gpt-oss-20b-2": {
+      "modelId": "openai/gpt-oss-20b",
+      "baseUrl": "https://api.groq.com/openai/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/nvidia-nim/nvidia-llama-3-1-nemotron-ultra-253b-v1": {
+      "modelId": "nvidia/llama-3.1-nemotron-ultra-253b-v1",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/cohere/command-a-111b": {
+      "modelId": "command-a-111b",
+      "baseUrl": "https://api.cohere.com/v2",
+      "apiFormat": "Cohere native"
+    },
+    "/models/cohere/command-a-reasoning": {
+      "modelId": "command-a-reasoning",
+      "baseUrl": "https://api.cohere.com/v2",
+      "apiFormat": "Cohere native"
+    },
+    "/models/cloudflare-workers-ai/cf-mistral-mistral-7b-instruct-v0-2-lora": {
+      "modelId": "@cf/mistral/mistral-7b-instruct-v0.2-lora",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
+      "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
+    },
+    "/models/cloudflare-workers-ai/cf-daily-co-phonellm-mini-alpha-2": {
+      "modelId": "@cf/daily-co/phonellm-mini-alpha-2",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
+      "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
+    },
+    "/models/kilo-code/nvidia-nemotron-3-5-content-safety-free": {
+      "modelId": "nvidia/nemotron-3.5-content-safety:free",
+      "baseUrl": "https://api.kilo.ai/api/gateway",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/siliconflow/xingchenagi-xing4-0-29b": {
+      "modelId": "xingchenagi-xing4-0-29b",
+      "baseUrl": "https://api.siliconflow.cn/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/modelscope/shanghai-ai-laboratory-intern-s1-mini": {
+      "modelId": "Shanghai_AI_Laboratory/Intern-S1-mini",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/modelscope/nex-agi-nex-n2-5-mini": {
+      "modelId": "nex-agi/Nex-N2.5-mini",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/nvidia-nim/nvidia-llama-3-1-nemotron-70b-instruct": {
+      "modelId": "nvidia/llama-3.1-nemotron-70b-instruct",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/gonka-broker/baai-bge-m3": {
+      "modelId": "baai-bge-m3",
+      "baseUrl": "https://proxy.gonkabroker.com/v1",
+      "apiFormat": "Gonka Broker native"
+    },
+    "/models/mistral-ai/open-mixtral-8x7b": {
+      "modelId": "open-mixtral-8x7b",
+      "baseUrl": "https://api.mistral.ai/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/cohere/command-a-218b": {
+      "modelId": "command-a-218b",
+      "baseUrl": "https://api.cohere.com/v2",
+      "apiFormat": "Cohere native"
+    },
+    "/models/cohere/command-a-vision": {
+      "modelId": "command-a-vision",
+      "baseUrl": "https://api.cohere.com/v2",
+      "apiFormat": "Cohere native"
+    },
+    "/models/chutes-ai/deepseek-ai-deepseek-r1": {
+      "modelId": "deepseek-ai/DeepSeek-R1",
+      "baseUrl": "https://api.chutes.ai/v1",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/glhf-chat/mistralai-mixtral-8x7b-instruct-v0-1": {
+      "modelId": "mistralai/Mixtral-8x7B-Instruct-v0.1",
+      "baseUrl": "https://glhf.chat/api/openai/v1",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/nvidia-nim/nvidia-nemotron-nano-3-30b-a3b": {
+      "modelId": "nvidia/nemotron-nano-3-30b-a3b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/openai-gpt-oss-20b": {
+      "modelId": "openai/gpt-oss-20b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/ai21labs-jamba-1-5-large-instruct": {
+      "modelId": "ai21labs/jamba-1.5-large-instruct",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/nvidia-nemotron-3-5-content-safety": {
+      "modelId": "nvidia/nemotron-3.5-content-safety",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/z-ai-zhipu-ai/glm-4-5-air": {
+      "modelId": "glm-4.5-air",
+      "baseUrl": "https://open.bigmodel.cn/api/paas/v4",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/databricks-dbrx-instruct": {
+      "modelId": "databricks/dbrx-instruct",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/meta-llama2-70b": {
+      "modelId": "meta/llama2-70b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/siliconflow/tencent-hunyuan-mt-7b": {
+      "modelId": "tencent-hunyuan-mt-7b",
+      "baseUrl": "https://api.siliconflow.cn/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/mistralai-mistral-7b-instruct-v0-3": {
+      "modelId": "mistralai/mistral-7b-instruct-v0.3",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/openrouter/openrouter-free": {
+      "modelId": "openrouter/free",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/mistral-ai/mistral-medium-3": {
+      "modelId": "mistral-medium-3",
+      "baseUrl": "https://api.mistral.ai/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/mistral-ai/open-mistral-7b": {
+      "modelId": "open-mistral-7b",
+      "baseUrl": "https://api.mistral.ai/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/ovhcloud-ai-endpoints/meta-llama-3-3-70b-instruct": {
+      "modelId": "meta-llama-3_3-70b-instruct",
+      "baseUrl": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/opencode/space-bunny-free": {
+      "modelId": "space-bunny-free",
+      "baseUrl": "https://opencode.ai/zen/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/opencode/big-pickle": {
+      "modelId": "big-pickle",
+      "baseUrl": "https://opencode.ai/zen/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/cohere/command-a-translate": {
+      "modelId": "command-a-translate",
+      "baseUrl": "https://api.cohere.com/v2",
+      "apiFormat": "Cohere native"
+    },
+    "/models/perch-ai/perch-ai-crouton-alpha": {
+      "modelId": "perch-ai/crouton-alpha",
+      "baseUrl": "See provider docs",
+      "apiFormat": "Perch AI native"
+    },
+    "/models/mistral-ai/mistral-large-3": {
+      "modelId": "mistral-large-3",
+      "baseUrl": "https://api.mistral.ai/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/groq/allam-2-7b": {
+      "modelId": "allam-2-7b",
+      "baseUrl": "https://api.groq.com/openai/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/nvidia-nim/nvidia-embed-qa-4": {
+      "modelId": "nvidia/embed-qa-4",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/nvidia-llama-3-2-nemoretriever-1b-vlm-embed-v1": {
+      "modelId": "nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/nvidia-llama-3-2-nv-embedqa-1b-v1": {
+      "modelId": "nvidia/llama-3.2-nv-embedqa-1b-v1",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/nvidia-nemotron-3-5-embed-1b": {
+      "modelId": "nvidia/nemotron-3.5-embed-1b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/nvidia-nemotron-3-5-embed-8b": {
+      "modelId": "nvidia/nemotron-3.5-embed-8b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/nvidia-nv-embedqa-mistral-7b-v2": {
+      "modelId": "nvidia/nv-embedqa-mistral-7b-v2",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/snowflake-arctic-embed-l": {
+      "modelId": "snowflake/arctic-embed-l",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/nvidia-nemotron-3-embed-1b": {
+      "modelId": "nvidia/nemotron-3-embed-1b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/aion-labs/aion-labs-aion-2-0": {
+      "modelId": "aion-labs-aion-2-0",
+      "baseUrl": "https://api.aionlabs.ai/v1",
+      "apiFormat": "Aion Labs native"
+    },
+    "/models/grok-xai/grok-2-mini": {
+      "modelId": "grok-2-mini",
+      "baseUrl": "https://api.x.ai/v1",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/modelscope/meituan-longcat-longcat-flash-lite": {
+      "modelId": "meituan-longcat/LongCat-Flash-Lite",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/opencode/nemotron-3-5-lightning-free": {
+      "modelId": "nemotron-3.5-lightning-free",
+      "baseUrl": "https://opencode.ai/zen/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/chutes-ai/meta-llama-meta-llama-3-1-70b-instruct": {
+      "modelId": "meta-llama/Meta-Llama-3.1-70B-Instruct",
+      "baseUrl": "https://api.chutes.ai/v1",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/groq/whisper-large-v3": {
+      "modelId": "whisper-large-v3",
+      "baseUrl": "https://api.groq.com/openai/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/groq/whisper-large-v3-turbo": {
+      "modelId": "whisper-large-v3-turbo",
+      "baseUrl": "https://api.groq.com/openai/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/mistral-ai/ministral-3-14b": {
+      "modelId": "ministral-3-14b",
+      "baseUrl": "https://api.mistral.ai/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/cloudflare-workers-ai/cf-meta-llama-3-3-70b-instruct-fp8-fast": {
+      "modelId": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
+      "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
+    },
+    "/models/glhf-chat/meta-llama-meta-llama-3-1-70b-instruct-2": {
+      "modelId": "meta-llama/Meta-Llama-3.1-70B-Instruct",
+      "baseUrl": "https://glhf.chat/api/openai/v1",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/modelscope/minimax-minimax-m1-80k": {
+      "modelId": "MiniMax/MiniMax-M1-80k",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/nvidia-nim/meta-llama-3-2-90b-vision-instruct": {
+      "modelId": "meta/llama-3.2-90b-vision-instruct",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/modelscope/paddlepaddle-ernie-4-5-0-3b-pt": {
+      "modelId": "PaddlePaddle/ERNIE-4.5-0.3B-PT",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/mistral-ai/ministral-3-8b": {
+      "modelId": "ministral-3-8b",
+      "baseUrl": "https://api.mistral.ai/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/aion-labs/aion-labs-aion-rp-llama-3-1-8b": {
+      "modelId": "aion-labs-aion-rp-llama-3-1-8b",
+      "baseUrl": "https://api.aionlabs.ai/v1",
+      "apiFormat": "Aion Labs native"
+    },
+    "/models/nvidia-nim/nvidia-llama-nemotron-embed-vl-1b-v2": {
+      "modelId": "nvidia/llama-nemotron-embed-vl-1b-v2",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/modelscope/mistralai-mistral-large-instruct-2407": {
+      "modelId": "mistralai/Mistral-Large-Instruct-2407",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/nvidia-nim/meta-llama-guard-4-12b": {
+      "modelId": "meta/llama-guard-4-12b",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/mistral-ai/ministral-3-3b": {
+      "modelId": "ministral-3-3b",
+      "baseUrl": "https://api.mistral.ai/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/google-gemini/gemini-embedding-2": {
+      "modelId": "gemini-embedding-2",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+      "apiFormat": "Google Gemini native generateContent + OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/nvidia-llama-3-1-nemoguard-8b-content-safety": {
+      "modelId": "nvidia/llama-3.1-nemoguard-8b-content-safety",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/cloudflare-workers-ai/cf-qwen-qwen2-5-coder-32b-instruct": {
+      "modelId": "@cf/qwen/qwen2.5-coder-32b-instruct",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
+      "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
+    },
+    "/models/groq/openai-gpt-oss-safeguard-20b-2": {
+      "modelId": "openai/gpt-oss-safeguard-20b",
+      "baseUrl": "https://api.groq.com/openai/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/groq/meta-llama-llama-prompt-guard-2-22m": {
+      "modelId": "meta-llama/llama-prompt-guard-2-22m",
+      "baseUrl": "https://api.groq.com/openai/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/groq/meta-llama-llama-prompt-guard-2-86m": {
+      "modelId": "meta-llama/llama-prompt-guard-2-86m",
+      "baseUrl": "https://api.groq.com/openai/v1",
+      "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
+    },
+    "/models/cline/nvidia-nemotron-3-5-lightning-free": {
+      "modelId": "nvidia/nemotron-3.5-lightning-free",
+      "baseUrl": "See provider docs",
+      "apiFormat": "Cline native"
+    },
+    "/models/nvidia-nim/nvidia-llama-3-1-nemotron-safety-guard-8b-v3": {
+      "modelId": "nvidia/llama-3.1-nemotron-safety-guard-8b-v3",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/nvidia-nim/mistralai-mistral-large-3-675b-instruct-2512": {
+      "modelId": "mistralai/mistral-large",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/cloudflare-workers-ai/cf-meta-llama-guard-3-8b": {
+      "modelId": "@cf/meta/llama-guard-3-8b",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
+      "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
+    },
+    "/models/cloudflare-workers-ai/cf-qwen-qwen3-embedding-0-6b": {
+      "modelId": "@cf/qwen/qwen3-embedding-0.6b",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
+      "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
+    },
+    "/models/cloudflare-workers-ai/cf-pfnet-plamo-embedding-1b": {
+      "modelId": "@cf/pfnet/plamo-embedding-1b",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
+      "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
+    },
+    "/models/grok-xai/grok-2": {
+      "modelId": "grok-2",
+      "baseUrl": "https://api.x.ai/v1",
+      "apiFormat": "OpenAI-style"
+    },
+    "/models/nvidia-nim/nvidia-llama-3-1-nemoguard-8b-topic-control": {
+      "modelId": "nvidia/llama-3.1-nemoguard-8b-topic-control",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/google-gemini/gemini-embedding-001": {
+      "modelId": "gemini-embedding-001",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+      "apiFormat": "Google Gemini native generateContent + OpenAI Chat Completions"
+    }
+  }
+}

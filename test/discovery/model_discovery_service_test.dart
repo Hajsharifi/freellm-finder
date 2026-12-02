@@ -1,0 +1,143 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:freellm_finder/data/models/provider_info.dart';
+import 'package:freellm_finder/discovery/model_discovery_service.dart';
+
+import '../probe/fake_http_client_adapter.dart';
+
+ProviderInfo _provider({
+  required String slug,
+  required String baseUrl,
+  List<String> protocols = const <String>[],
+}) {
+  return ProviderInfo(
+    slug: slug,
+    name: slug,
+    baseUrl: baseUrl,
+    status: 'Operational',
+    freeModelsCount: 0,
+    verifiedProtocols: protocols,
+  );
+}
+
+void main() {
+  test('OpenAI discovery parses IDs and filters non-chat models', () async {
+    final fake = FakeHttpClientAdapter(
+      (options, body) async => jsonResponse(<String, dynamic>{
+        'data': <dynamic>[
+          <String, dynamic>{'id': 'gpt-4o'},
+          <String, dynamic>{'id': 'text-embedding-3-small'},
+          <String, dynamic>{'id': 'whisper-1'},
+          <String, dynamic>{'id': 'gpt-4o-mini'},
+        ],
+      }, 200),
+    );
+    final service = ModelDiscoveryService(dio: dioWith(fake));
+
+    final result = await service.discover(
+      _provider(slug: 'openai', baseUrl: 'https://api.openai.com/v1'),
+      'sk-test',
+    );
+
+    expect(result.ok, isTrue);
+    expect(result.models.map((model) => model.id), ['gpt-4o', 'gpt-4o-mini']);
+
+    final request = fake.requests.single;
+    expect(request.options.method, 'GET');
+    expect(request.options.uri.toString(), 'https://api.openai.com/v1/models');
+    expect(request.options.headers['Authorization'], 'Bearer sk-test');
+  });
+
+  test('Gemini discovery strips the models/ prefix and filters by method',
+      () async {
+    final fake = FakeHttpClientAdapter(
+      (options, body) async => jsonResponse(<String, dynamic>{
+        'models': <dynamic>[
+          <String, dynamic>{
+            'name': 'models/gemini-2.0-flash',
+            'supportedGenerationMethods': <String>['generateContent'],
+          },
+          <String, dynamic>{
+            'name': 'models/text-embedding-004',
+            'supportedGenerationMethods': <String>['embedContent'],
+          },
+        ],
+      }, 200),
+    );
+    final service = ModelDiscoveryService(dio: dioWith(fake));
+
+    final result = await service.discover(
+      _provider(
+        slug: 'google-gemini',
+        baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
+      ),
+      'sk-test',
+    );
+
+    expect(result.ok, isTrue);
+    expect(result.models.map((model) => model.id), ['gemini-2.0-flash']);
+    expect(
+      fake.requests.single.options.uri.queryParameters['key'],
+      'sk-test',
+    );
+  });
+
+  test('Cohere discovery filters by the chat endpoint', () async {
+    final fake = FakeHttpClientAdapter(
+      (options, body) async => jsonResponse(<String, dynamic>{
+        'models': <dynamic>[
+          <String, dynamic>{
+            'name': 'command-r',
+            'endpoints': <String>['chat'],
+          },
+          <String, dynamic>{
+            'name': 'embed-english-v3.0',
+            'endpoints': <String>['embed'],
+          },
+        ],
+      }, 200),
+    );
+    final service = ModelDiscoveryService(dio: dioWith(fake));
+
+    final result = await service.discover(
+      _provider(slug: 'cohere', baseUrl: 'https://api.cohere.com/v2'),
+      'sk-test',
+    );
+
+    expect(result.ok, isTrue);
+    expect(result.models.map((model) => model.id), ['command-r']);
+  });
+
+  test('401 maps to an invalid-key error', () async {
+    final fake = FakeHttpClientAdapter(
+      (options, body) async =>
+          jsonResponse(<String, dynamic>{'error': 'bad key'}, 401),
+    );
+    final service = ModelDiscoveryService(dio: dioWith(fake));
+
+    final result = await service.discover(
+      _provider(slug: 'openai', baseUrl: 'https://api.openai.com/v1'),
+      'sk-test',
+    );
+
+    expect(result.ok, isFalse);
+    expect(result.httpStatus, 401);
+    expect(result.error, contains('کلید نامعتبر'));
+  });
+
+  test('404 maps to a no-endpoint error', () async {
+    final fake = FakeHttpClientAdapter(
+      (options, body) async =>
+          jsonResponse(<String, dynamic>{'error': 'not found'}, 404),
+    );
+    final service = ModelDiscoveryService(dio: dioWith(fake));
+
+    final result = await service.discover(
+      _provider(slug: 'openai', baseUrl: 'https://api.openai.com/v1'),
+      'sk-test',
+    );
+
+    expect(result.ok, isFalse);
+    expect(result.error, contains('endpoint'));
+  });
+}

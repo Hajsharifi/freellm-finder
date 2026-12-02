@@ -51,15 +51,18 @@ class ProviderProbeService implements ProviderProbeRunner {
   ProviderProbeService({
     required ProbeRunner probeRunner,
     required Future<String> Function(String url) detailLoader,
+    Future<Map<String, ModelDetail>> Function()? bundledDetails,
     String freellmBaseUrl = 'https://freellm.net',
   })  : _probeRunner = probeRunner,
         _detailLoader = detailLoader,
+        _bundledDetails = bundledDetails,
         _freellmBaseUrl = freellmBaseUrl;
 
   static const int _maxModels = 10;
 
   final ProbeRunner _probeRunner;
   final Future<String> Function(String url) _detailLoader;
+  final Future<Map<String, ModelDetail>> Function()? _bundledDetails;
   final String _freellmBaseUrl;
 
   @override
@@ -146,6 +149,10 @@ class ProviderProbeService implements ProviderProbeRunner {
     ProviderInfo provider,
   ) async {
     if (model.detailPath.isNotEmpty) {
+      final bundled = await _bundledDetails?.call();
+      final bundledDetail = bundled?[model.detailPath];
+      if (bundledDetail != null) return bundledDetail;
+
       final html = await _detailLoader('$_freellmBaseUrl${model.detailPath}');
       return ModelDetailSource.parse(html);
     }

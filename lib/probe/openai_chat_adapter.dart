@@ -8,11 +8,14 @@ class OpenAiChatAdapter implements ProbeAdapter {
   OpenAiChatAdapter({
     Dio? dio,
     Duration timeout = const Duration(seconds: 20),
+    int maxTokens = 16,
   })  : _dio = dio ?? Dio(),
-        _timeout = timeout;
+        _timeout = timeout,
+        _maxTokens = maxTokens;
 
   final Dio _dio;
   final Duration _timeout;
+  final int _maxTokens;
 
   @override
   Future<ProbeResult> probe({
@@ -29,7 +32,7 @@ class OpenAiChatAdapter implements ProbeAdapter {
         'messages': <Map<String, String>>[
           <String, String>{'role': 'user', 'content': 'ping'},
         ],
-        'max_tokens': 16,
+        'max_tokens': _maxTokens,
       },
       timeout: _timeout,
     );

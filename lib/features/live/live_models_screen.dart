@@ -1,0 +1,347 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:freellm_finder/data/db/app_database.dart';
+import 'package:freellm_finder/discovery/all_keys_probe_service.dart';
+import 'package:freellm_finder/l10n/strings_fa.dart';
+import 'package:freellm_finder/providers.dart';
+import 'package:freellm_finder/utils/formatters.dart';
+
+/// Discovers and ranks the models every saved key can actually use.
+class LiveModelsScreen extends ConsumerStatefulWidget {
+  const LiveModelsScreen({super.key});
+
+  @override
+  ConsumerState<LiveModelsScreen> createState() => _LiveModelsScreenState();
+}
+
+class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
+  final TextEditingController _search = TextEditingController();
+  bool _running = false;
+  bool _cancelRequested = false;
+  AllKeysProgress? _progress;
+  AllKeysResult? _result;
+  String? _error;
+  String _query = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _run() async {
+    final snapshot = ref.read(catalogProvider).valueOrNull;
+    if (snapshot == null) return;
+
+    setState(() {
+      _running = true;
+      _cancelRequested = false;
+      _progress = null;
+      _result = null;
+      _error = null;
+    });
+
+    try {
+      final result = await ref.read(allKeysProbeServiceProvider).run(
+            providers: snapshot.providers,
+            catalog: snapshot.models,
+            onProgress: (progress) {
+              if (mounted) setState(() => _progress = progress);
+            },
+            isCancelled: () => _cancelRequested,
+          );
+
+      final db = ref.read(databaseProvider);
+      final rows = <LiveModelsCompanion>[];
+      for (final providerResult in result.providers) {
+        for (final model in providerResult.models) {
+          rows.add(
+            LiveModelsCompanion.insert(
+              providerSlug: model.provider.slug,
+              modelId: model.modelId,
+              ok: model.result.ok,
+              latencyMs: model.result.latency.inMilliseconds,
+              probedAt: DateTime.now(),
+              codingRank: model.rank.score,
+              rankSource: model.rank.source,
+            ),
+          );
+        }
+      }
+      await db.replaceLiveModels(rows);
+
+      if (!mounted) return;
+      setState(() {
+        _running = false;
+        _result = result;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _running = false;
+        _error = error.toString();
+      });
+    }
+  }
+
+  void _cancel() {
+    setState(() => _cancelRequested = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final stored =
+        ref.watch(liveModelsProvider).valueOrNull ?? const <LiveModelRow>[];
+    final snapshot = ref.watch(catalogProvider).valueOrNull;
+    final providerNames = <String, String>{
+      for (final provider in snapshot?.providers ?? const [])
+        provider.slug: provider.name,
+    };
+
+    final filtered = stored.where((row) {
+      if (!row.ok) return false;
+      if (_query.trim().isEmpty) return true;
+      final haystack = '${row.modelId} ${providerNames[row.providerSlug] ?? ''}'
+          .toLowerCase();
+      return haystack.contains(_query.trim().toLowerCase());
+    }).toList()
+      ..sort((a, b) => b.codingRank.compareTo(a.codingRank));
+
+    return Scaffold(
+      appBar: AppBar(title: const Text(StringsFa.liveModels)),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: _running
+                ? _ProgressCard(progress: _progress, onCancel: _cancel)
+                : FilledButton.icon(
+                    onPressed: _run,
+                    icon: const Icon(Icons.bolt),
+                    label: const Text(StringsFa.testAllKeys),
+                  ),
+          ),
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                _error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
+          if (_result != null) _ProviderErrors(result: _result!),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: TextField(
+              controller: _search,
+              onChanged: (value) => setState(() => _query = value),
+              decoration: const InputDecoration(
+                hintText: StringsFa.searchHint,
+                prefixIcon: Icon(Icons.search),
+              ),
+            ),
+          ),
+          Expanded(
+            child: filtered.isEmpty
+                ? const _EmptyState()
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+                    itemCount: filtered.length,
+                    itemBuilder: (context, index) {
+                      final row = filtered[index];
+                      return _LiveModelTile(
+                        row: row,
+                        providerName:
+                            providerNames[row.providerSlug] ?? row.providerSlug,
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProgressCard extends StatelessWidget {
+  const _ProgressCard({required this.progress, required this.onCancel});
+
+  final AllKeysProgress? progress;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final p = progress;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              p == null
+                  ? StringsFa.testingAllKeys
+                  : '${StringsFa.testingProvider} ${p.providerName} — '
+                      '${p.modelIndex + 1}/${p.modelCount}',
+              style: theme.textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 8),
+            const LinearProgressIndicator(),
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                onPressed: onCancel,
+                child: const Text(StringsFa.cancel),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProviderErrors extends StatelessWidget {
+  const _ProviderErrors({required this.result});
+
+  final AllKeysResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final errors = result.providers
+        .where((provider) => provider.discovery.error != null)
+        .toList();
+    if (errors.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Card(
+        color: theme.colorScheme.errorContainer,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final provider in errors)
+                Text(
+                  '${provider.provider.name}: ${provider.discovery.error}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onErrorContainer,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LiveModelTile extends StatelessWidget {
+  const _LiveModelTile({required this.row, required this.providerName});
+
+  final LiveModelRow row;
+  final String providerName;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primaryContainer,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                '${row.codingRank}',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: theme.colorScheme.onPrimaryContainer,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    row.modelId,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '$providerName · ${formatLatency(Duration(milliseconds: row.latencyMs))}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              row.ok ? Icons.check_circle : Icons.cancel,
+              color: row.ok
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.error,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.bolt_outlined,
+              size: 56,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              StringsFa.liveModelsEmpty,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              StringsFa.liveModelsEmptyHint,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

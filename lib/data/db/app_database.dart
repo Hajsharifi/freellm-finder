@@ -72,6 +72,21 @@ class Meta extends Table {
   Set<Column> get primaryKey => {key};
 }
 
+/// Models discovered live from a provider's `/models` endpoint.
+@DataClassName('LiveModelRow')
+class LiveModels extends Table {
+  TextColumn get providerSlug => text()();
+  TextColumn get modelId => text()();
+  BoolColumn get ok => boolean()();
+  IntColumn get latencyMs => integer()();
+  DateTimeColumn get probedAt => dateTime()();
+  IntColumn get codingRank => integer()();
+  TextColumn get rankSource => text()();
+
+  @override
+  Set<Column> get primaryKey => {providerSlug, modelId};
+}
+
 /// Models the user starred as favorites.
 @DataClassName('FavoriteRow')
 class Favorites extends Table {
@@ -95,7 +110,9 @@ class ModelDetails extends Table {
   Set<Column> get primaryKey => {detailUrl};
 }
 
-@DriftDatabase(tables: [Providers, Models, Probes, Meta, ModelDetails, Favorites])
+@DriftDatabase(
+  tables: [Providers, Models, Probes, Meta, ModelDetails, Favorites, LiveModels],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
@@ -103,7 +120,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(_openConnection());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -119,8 +136,19 @@ class AppDatabase extends _$AppDatabase {
           if (from < 4) {
             await m.createTable(favorites);
           }
+          if (from < 5) {
+            await m.createTable(liveModels);
+          }
         },
       );
+
+  /// Replaces the stored live-model results with [rows].
+  Future<void> replaceLiveModels(Iterable<LiveModelsCompanion> rows) async {
+    await transaction(() async {
+      await delete(liveModels).go();
+      await batch((batch) => batch.insertAll(liveModels, rows.toList()));
+    });
+  }
 
   /// Adds [rowId] to the favorites, or removes it when already present.
   Future<void> toggleFavorite(String rowId) async {
