@@ -7,6 +7,7 @@ import 'package:freellm_finder/data/db/app_database.dart' hide Provider;
 import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/sources/model_detail_source.dart';
 import 'package:freellm_finder/features/home/model_filter.dart';
+import 'package:freellm_finder/keys/key_store.dart';
 
 /// On-device SQLite cache. Opened lazily on first use.
 final databaseProvider = Provider<AppDatabase>((ref) {
@@ -77,4 +78,19 @@ final modelDetailProvider =
   final loader = ref.watch(detailHtmlLoaderProvider);
   final html = await loader(url);
   return ModelDetailSource.parse(html);
+});
+
+/// Platform-backed secure storage used for provider API keys.
+final secureStorageProvider = Provider<SecureStorageAdapter>((ref) {
+  return FlutterSecureStorageAdapter();
+});
+
+/// Stores provider API keys in encrypted platform storage.
+final keyStoreProvider = Provider<KeyStore>((ref) {
+  return KeyStore(storage: ref.watch(secureStorageProvider));
+});
+
+/// Slugs of providers that currently have a saved API key.
+final savedKeysProvider = FutureProvider<Set<String>>((ref) {
+  return ref.watch(keyStoreProvider).savedProviderSlugs();
 });

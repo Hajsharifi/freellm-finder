@@ -1,0 +1,193 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:freellm_finder/app.dart';
+import 'package:freellm_finder/data/catalog_repository.dart';
+import 'package:freellm_finder/data/models/provider_info.dart';
+import 'package:freellm_finder/features/keys/keys_screen.dart';
+import 'package:freellm_finder/keys/key_store.dart';
+import 'package:freellm_finder/l10n/strings_fa.dart';
+import 'package:freellm_finder/providers.dart';
+
+/// In-memory [KeyStore] used by the widget tests.
+class FakeKeyStore implements KeyStore {
+  FakeKeyStore([Map<String, String>? initial])
+      : keys = <String, String>{...?initial};
+
+  final Map<String, String> keys;
+
+  @override
+  Future<void> save(String providerSlug, String key) async {
+    keys[providerSlug] = key;
+  }
+
+  @override
+  Future<String?> read(String providerSlug) async => keys[providerSlug];
+
+  @override
+  Future<void> delete(String providerSlug) async {
+    keys.remove(providerSlug);
+  }
+
+  @override
+  Future<Set<String>> savedProviderSlugs() async => keys.keys.toSet();
+}
+
+CatalogSnapshot _snapshot() {
+  return const CatalogSnapshot(
+    providers: [
+      ProviderInfo(
+        slug: 'gemini',
+        name: 'Gemini',
+        apiKeyUrl: 'https://example.com/gemini/key',
+        status: 'online',
+        freeModelsCount: 2,
+        verifiedProtocols: ['openai'],
+      ),
+      ProviderInfo(
+        slug: 'openrouter',
+        name: 'OpenRouter',
+        status: 'online',
+        freeModelsCount: 1,
+        verifiedProtocols: ['openai'],
+      ),
+    ],
+    models: [],
+    sourceUpdatedAt: null,
+    isStale: false,
+    staleReason: null,
+  );
+}
+
+Widget _keysApp(FakeKeyStore store) {
+  return ProviderScope(
+    overrides: [
+      catalogProvider.overrideWith((ref) => Stream.value(_snapshot())),
+      keyStoreProvider.overrideWithValue(store),
+      externalUrlLauncherProvider.overrideWithValue((_) async => true),
+    ],
+    child: MaterialApp(
+      theme: buildAppTheme(),
+      locale: const Locale('fa'),
+      supportedLocales: const [Locale('fa')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: const KeysScreen(),
+      builder: (context, child) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: child ?? const SizedBox.shrink(),
+      ),
+    ),
+  );
+}
+
+/// Finds a button of type [T] whose label contains [text].
+///
+/// `find.widgetWithText` matches the exact runtime type, which misses the
+/// private `*WithIcon` subclasses created by `FilledButton.icon` and
+/// `TextButton.icon`.
+Finder _buttonWithText<T extends Widget>(String text) {
+  return find
+      .ancestor(
+        of: find.text(text),
+        matching: find.byWidgetPredicate((widget) => widget is T),
+      )
+      .first;
+}
+
+void main() {
+  testWidgets('lists every provider from the catalog', (tester) async {
+    await tester.pumpWidget(_keysApp(FakeKeyStore()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Gemini'), findsOneWidget);
+    expect(find.text('OpenRouter'), findsOneWidget);
+    expect(find.text(StringsFa.apiKey), findsNWidgets(2));
+  });
+
+  testWidgets('entering a key and saving marks the provider as saved',
+      (tester) async {
+    final store = FakeKeyStore();
+    await tester.pumpWidget(_keysApp(store));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).at(0), 'sk-test-secret');
+    await tester.tap(_buttonWithText<FilledButton>(StringsFa.save));
+    await tester.pumpAndSettle();
+
+    expect(store.keys['gemini'], 'sk-test-secret');
+    expect(find.text(StringsFa.saved), findsOneWidget);
+  });
+
+  testWidgets('the stored key is never rendered as plain text',
+      (tester) async {
+    final store = FakeKeyStore();
+    await tester.pumpWidget(_keysApp(store));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).at(0), 'sk-test-secret');
+    await tester.tap(_buttonWithText<FilledButton>(StringsFa.save));
+    await tester.pumpAndSettle();
+
+    expect(find.text('sk-test-secret'), findsNothing);
+    expect(find.textContaining('sk-test-secret'), findsNothing);
+  });
+
+  testWidgets('key fields are obscured', (tester) async {
+    await tester.pumpWidget(_keysApp(FakeKeyStore()));
+    await tester.pumpAndSettle();
+
+    final fields = tester.widgetList<TextField>(find.byType(TextField));
+    expect(fields, isNotEmpty);
+    expect(fields.every((field) => field.obscureText), isTrue);
+  });
+
+  testWidgets('deleting a saved key clears the saved indicator',
+      (tester) async {
+    final store = FakeKeyStore({'gemini': 'sk-test-secret'});
+    await tester.pumpWidget(_keysApp(store));
+    await tester.pumpAndSettle();
+
+    expect(find.text(StringsFa.saved), findsOneWidget);
+
+    await tester.tap(_buttonWithText<TextButton>(StringsFa.delete));
+    await tester.pumpAndSettle();
+
+    expect(store.keys.containsKey('gemini'), isFalse);
+    expect(find.text(StringsFa.saved), findsNothing);
+  });
+
+  testWidgets('shows the api key link only when the provider has one',
+      (tester) async {
+    await tester.pumpWidget(_keysApp(FakeKeyStore()));
+    await tester.pumpAndSettle();
+
+    expect(find.text(StringsFa.getApiKey), findsOneWidget);
+  });
+
+  testWidgets('home app bar opens the keys screen', (tester) async {
+    final store = FakeKeyStore();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          catalogProvider.overrideWith((ref) => Stream.value(_snapshot())),
+          keyStoreProvider.overrideWithValue(store),
+          externalUrlLauncherProvider.overrideWithValue((_) async => true),
+        ],
+        child: const FreeLlmFinderApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.vpn_key_outlined));
+    await tester.pumpAndSettle();
+
+    expect(find.text(StringsFa.apiKeys), findsOneWidget);
+    expect(find.text('Gemini'), findsOneWidget);
+  });
+}

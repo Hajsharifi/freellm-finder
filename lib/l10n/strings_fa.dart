@@ -31,6 +31,21 @@ class StringsFa {
   static const score = 'امتیاز';
   static const modelDetail = 'جزئیات مدل';
   static const apiKeys = 'کلیدهای API';
+  static const apiKey = 'کلید API';
+  static const apiKeyHint = 'کلید را اینجا وارد کنید';
+  static const save = 'ذخیره';
+  static const delete = 'حذف';
+  static const saved = 'ذخیره شده';
+  static const keyRequired = 'کلید API را وارد کنید';
+  static const keySaved = 'کلید ذخیره شد';
+  static const keyDeleted = 'کلید حذف شد';
+  static const keySaveError = 'ذخیرهٔ کلید ممکن نشد';
+  static const keyDeleteError = 'حذف کلید ممکن نشد';
+  static const keysEmpty = 'پرووایدری برای مدیریت کلید وجود ندارد';
+  static const keysEmptyHint =
+      'پس از بارگذاری کاتالوگ، کلید پرووایدرها را اینجا ذخیره کنید.';
+  static const keysSecurityNote =
+      'کلیدها به‌صورت امن روی دستگاه ذخیره می‌شوند و هرگز نمایش داده نمی‌شوند.';
   static const history = 'تاریخچه';
   static const comingSoon = 'این بخش در نسخه‌های بعدی ساخته می‌شود.';
   static const noModels = 'هنوز مدلی در کاتالوگ نیست';

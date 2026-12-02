@@ -1,14 +1,341 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:freellm_finder/features/common/placeholder_screen.dart';
+import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
+import 'package:freellm_finder/providers.dart';
 
-/// API keys placeholder.
-class KeysScreen extends StatelessWidget {
+/// Manage per-provider API keys.
+///
+/// Stored values are never read back into the UI: the fields always start
+/// empty and only a "saved" indicator reveals that a key exists.
+class KeysScreen extends ConsumerWidget {
   const KeysScreen({super.key});
 
   @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final snapshotAsync = ref.watch(catalogProvider);
+    final savedAsync = ref.watch(savedKeysProvider);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text(StringsFa.apiKeys)),
+      body: snapshotAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stackTrace) => _ErrorState(
+          onRetry: () => ref.read(catalogRepositoryProvider).refresh(),
+        ),
+        data: (snapshot) {
+          if (snapshot.providers.isEmpty) {
+            return const _EmptyState();
+          }
+          final saved = savedAsync.valueOrNull ?? const <String>{};
+          return ListView.builder(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
+            itemCount: snapshot.providers.length + 1,
+            itemBuilder: (context, index) {
+              if (index == 0) return const _SecurityNote();
+              final provider = snapshot.providers[index - 1];
+              return _ProviderKeyCard(
+                key: ValueKey(provider.slug),
+                provider: provider,
+                hasSavedKey: saved.contains(provider.slug),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ProviderKeyCard extends ConsumerStatefulWidget {
+  const _ProviderKeyCard({
+    super.key,
+    required this.provider,
+    required this.hasSavedKey,
+  });
+
+  final ProviderInfo provider;
+  final bool hasSavedKey;
+
+  @override
+  ConsumerState<_ProviderKeyCard> createState() => _ProviderKeyCardState();
+}
+
+class _ProviderKeyCardState extends ConsumerState<_ProviderKeyCard> {
+  final TextEditingController _controller = TextEditingController();
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final value = _controller.text.trim();
+    if (value.isEmpty) {
+      _showMessage(StringsFa.keyRequired);
+      return;
+    }
+
+    setState(() => _busy = true);
+    try {
+      await ref.read(keyStoreProvider).save(widget.provider.slug, value);
+      // Never keep the secret in the widget tree after saving.
+      _controller.clear();
+      ref.invalidate(savedKeysProvider);
+      _showMessage(StringsFa.keySaved);
+    } catch (_) {
+      _showMessage(StringsFa.keySaveError);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _delete() async {
+    setState(() => _busy = true);
+    try {
+      await ref.read(keyStoreProvider).delete(widget.provider.slug);
+      _controller.clear();
+      ref.invalidate(savedKeysProvider);
+      _showMessage(StringsFa.keyDeleted);
+    } catch (_) {
+      _showMessage(StringsFa.keyDeleteError);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _openKeyPage() async {
+    final url = widget.provider.apiKeyUrl;
+    if (url == null) return;
+    final launcher = ref.read(externalUrlLauncherProvider);
+    final opened = await launcher(Uri.parse(url));
+    if (!opened && mounted) {
+      _showMessage(StringsFa.openLinkError);
+    }
+  }
+
+  void _showMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return const PlaceholderScreen(title: StringsFa.apiKeys);
+    final theme = Theme.of(context);
+    final provider = widget.provider;
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    provider.name,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                if (widget.hasSavedKey) const _SavedBadge(),
+              ],
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _controller,
+              obscureText: true,
+              enableSuggestions: false,
+              autocorrect: false,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _save(),
+              decoration: const InputDecoration(
+                labelText: StringsFa.apiKey,
+                hintText: StringsFa.apiKeyHint,
+                prefixIcon: Icon(Icons.key_outlined),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                FilledButton.icon(
+                  onPressed: _busy ? null : _save,
+                  icon: const Icon(Icons.save_outlined, size: 18),
+                  label: const Text(StringsFa.save),
+                ),
+                TextButton.icon(
+                  onPressed: _busy || !widget.hasSavedKey ? null : _delete,
+                  icon: const Icon(Icons.delete_outline, size: 18),
+                  label: const Text(StringsFa.delete),
+                ),
+                if (provider.apiKeyUrl != null)
+                  TextButton.icon(
+                    onPressed: _busy ? null : _openKeyPage,
+                    icon: const Icon(Icons.open_in_new, size: 18),
+                    label: const Text(StringsFa.getApiKey),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SavedBadge extends StatelessWidget {
+  const _SavedBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.check_circle,
+            size: 16,
+            color: scheme.onSecondaryContainer,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            StringsFa.saved,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: scheme.onSecondaryContainer,
+                  fontWeight: FontWeight.w600,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SecurityNote extends StatelessWidget {
+  const _SecurityNote();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest.withOpacity(0.5),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.lock_outline,
+            size: 20,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              StringsFa.keysSecurityNote,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.key_off_outlined,
+              size: 56,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              StringsFa.keysEmpty,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              StringsFa.keysEmptyHint,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ErrorState extends StatelessWidget {
+  const _ErrorState({required this.onRetry});
+
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.error_outline,
+              size: 56,
+              color: theme.colorScheme.error,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              StringsFa.loadError,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh),
+              label: const Text(StringsFa.retry),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

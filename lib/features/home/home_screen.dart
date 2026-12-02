@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:freellm_finder/data/catalog_repository.dart';
 import 'package:freellm_finder/features/home/filter_sheet.dart';
@@ -69,6 +70,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       appBar: AppBar(
         title: const Text(StringsFa.appName),
         actions: [
+          IconButton(
+            tooltip: StringsFa.apiKeys,
+            onPressed: () => context.push('/keys'),
+            icon: const Icon(Icons.vpn_key_outlined),
+          ),
           IconButton(
             tooltip: StringsFa.filter,
             onPressed: _openFilters,
