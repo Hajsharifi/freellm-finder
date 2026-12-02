@@ -1,0 +1,2469 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'app_database.dart';
+
+// ignore_for_file: type=lint
+class $ProvidersTable extends Providers
+    with TableInfo<$ProvidersTable, Provider> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProvidersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _slugMeta = const VerificationMeta('slug');
+  @override
+  late final GeneratedColumn<String> slug = GeneratedColumn<String>(
+      'slug', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+      'name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _baseUrlMeta =
+      const VerificationMeta('baseUrl');
+  @override
+  late final GeneratedColumn<String> baseUrl = GeneratedColumn<String>(
+      'base_url', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _apiKeyUrlMeta =
+      const VerificationMeta('apiKeyUrl');
+  @override
+  late final GeneratedColumn<String> apiKeyUrl = GeneratedColumn<String>(
+      'api_key_url', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+      'status', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _freeModelsCountMeta =
+      const VerificationMeta('freeModelsCount');
+  @override
+  late final GeneratedColumn<int> freeModelsCount = GeneratedColumn<int>(
+      'free_models_count', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _verifiedProtocolsMeta =
+      const VerificationMeta('verifiedProtocols');
+  @override
+  late final GeneratedColumn<String> verifiedProtocols =
+      GeneratedColumn<String>('verified_protocols', aliasedName, false,
+          type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        slug,
+        name,
+        baseUrl,
+        apiKeyUrl,
+        status,
+        freeModelsCount,
+        verifiedProtocols
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'providers';
+  @override
+  VerificationContext validateIntegrity(Insertable<Provider> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('slug')) {
+      context.handle(
+          _slugMeta, slug.isAcceptableOrUnknown(data['slug']!, _slugMeta));
+    } else if (isInserting) {
+      context.missing(_slugMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('base_url')) {
+      context.handle(_baseUrlMeta,
+          baseUrl.isAcceptableOrUnknown(data['base_url']!, _baseUrlMeta));
+    }
+    if (data.containsKey('api_key_url')) {
+      context.handle(
+          _apiKeyUrlMeta,
+          apiKeyUrl.isAcceptableOrUnknown(
+              data['api_key_url']!, _apiKeyUrlMeta));
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta,
+          status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('free_models_count')) {
+      context.handle(
+          _freeModelsCountMeta,
+          freeModelsCount.isAcceptableOrUnknown(
+              data['free_models_count']!, _freeModelsCountMeta));
+    } else if (isInserting) {
+      context.missing(_freeModelsCountMeta);
+    }
+    if (data.containsKey('verified_protocols')) {
+      context.handle(
+          _verifiedProtocolsMeta,
+          verifiedProtocols.isAcceptableOrUnknown(
+              data['verified_protocols']!, _verifiedProtocolsMeta));
+    } else if (isInserting) {
+      context.missing(_verifiedProtocolsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {slug};
+  @override
+  Provider map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Provider(
+      slug: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}slug'])!,
+      name: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      baseUrl: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}base_url']),
+      apiKeyUrl: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}api_key_url']),
+      status: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      freeModelsCount: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}free_models_count'])!,
+      verifiedProtocols: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}verified_protocols'])!,
+    );
+  }
+
+  @override
+  $ProvidersTable createAlias(String alias) {
+    return $ProvidersTable(attachedDatabase, alias);
+  }
+}
+
+class Provider extends DataClass implements Insertable<Provider> {
+  final String slug;
+  final String name;
+  final String? baseUrl;
+  final String? apiKeyUrl;
+  final String status;
+  final int freeModelsCount;
+  final String verifiedProtocols;
+  const Provider(
+      {required this.slug,
+      required this.name,
+      this.baseUrl,
+      this.apiKeyUrl,
+      required this.status,
+      required this.freeModelsCount,
+      required this.verifiedProtocols});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['slug'] = Variable<String>(slug);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || baseUrl != null) {
+      map['base_url'] = Variable<String>(baseUrl);
+    }
+    if (!nullToAbsent || apiKeyUrl != null) {
+      map['api_key_url'] = Variable<String>(apiKeyUrl);
+    }
+    map['status'] = Variable<String>(status);
+    map['free_models_count'] = Variable<int>(freeModelsCount);
+    map['verified_protocols'] = Variable<String>(verifiedProtocols);
+    return map;
+  }
+
+  ProvidersCompanion toCompanion(bool nullToAbsent) {
+    return ProvidersCompanion(
+      slug: Value(slug),
+      name: Value(name),
+      baseUrl: baseUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseUrl),
+      apiKeyUrl: apiKeyUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(apiKeyUrl),
+      status: Value(status),
+      freeModelsCount: Value(freeModelsCount),
+      verifiedProtocols: Value(verifiedProtocols),
+    );
+  }
+
+  factory Provider.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Provider(
+      slug: serializer.fromJson<String>(json['slug']),
+      name: serializer.fromJson<String>(json['name']),
+      baseUrl: serializer.fromJson<String?>(json['baseUrl']),
+      apiKeyUrl: serializer.fromJson<String?>(json['apiKeyUrl']),
+      status: serializer.fromJson<String>(json['status']),
+      freeModelsCount: serializer.fromJson<int>(json['freeModelsCount']),
+      verifiedProtocols: serializer.fromJson<String>(json['verifiedProtocols']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'slug': serializer.toJson<String>(slug),
+      'name': serializer.toJson<String>(name),
+      'baseUrl': serializer.toJson<String?>(baseUrl),
+      'apiKeyUrl': serializer.toJson<String?>(apiKeyUrl),
+      'status': serializer.toJson<String>(status),
+      'freeModelsCount': serializer.toJson<int>(freeModelsCount),
+      'verifiedProtocols': serializer.toJson<String>(verifiedProtocols),
+    };
+  }
+
+  Provider copyWith(
+          {String? slug,
+          String? name,
+          Value<String?> baseUrl = const Value.absent(),
+          Value<String?> apiKeyUrl = const Value.absent(),
+          String? status,
+          int? freeModelsCount,
+          String? verifiedProtocols}) =>
+      Provider(
+        slug: slug ?? this.slug,
+        name: name ?? this.name,
+        baseUrl: baseUrl.present ? baseUrl.value : this.baseUrl,
+        apiKeyUrl: apiKeyUrl.present ? apiKeyUrl.value : this.apiKeyUrl,
+        status: status ?? this.status,
+        freeModelsCount: freeModelsCount ?? this.freeModelsCount,
+        verifiedProtocols: verifiedProtocols ?? this.verifiedProtocols,
+      );
+  Provider copyWithCompanion(ProvidersCompanion data) {
+    return Provider(
+      slug: data.slug.present ? data.slug.value : this.slug,
+      name: data.name.present ? data.name.value : this.name,
+      baseUrl: data.baseUrl.present ? data.baseUrl.value : this.baseUrl,
+      apiKeyUrl: data.apiKeyUrl.present ? data.apiKeyUrl.value : this.apiKeyUrl,
+      status: data.status.present ? data.status.value : this.status,
+      freeModelsCount: data.freeModelsCount.present
+          ? data.freeModelsCount.value
+          : this.freeModelsCount,
+      verifiedProtocols: data.verifiedProtocols.present
+          ? data.verifiedProtocols.value
+          : this.verifiedProtocols,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Provider(')
+          ..write('slug: $slug, ')
+          ..write('name: $name, ')
+          ..write('baseUrl: $baseUrl, ')
+          ..write('apiKeyUrl: $apiKeyUrl, ')
+          ..write('status: $status, ')
+          ..write('freeModelsCount: $freeModelsCount, ')
+          ..write('verifiedProtocols: $verifiedProtocols')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(slug, name, baseUrl, apiKeyUrl, status,
+      freeModelsCount, verifiedProtocols);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Provider &&
+          other.slug == this.slug &&
+          other.name == this.name &&
+          other.baseUrl == this.baseUrl &&
+          other.apiKeyUrl == this.apiKeyUrl &&
+          other.status == this.status &&
+          other.freeModelsCount == this.freeModelsCount &&
+          other.verifiedProtocols == this.verifiedProtocols);
+}
+
+class ProvidersCompanion extends UpdateCompanion<Provider> {
+  final Value<String> slug;
+  final Value<String> name;
+  final Value<String?> baseUrl;
+  final Value<String?> apiKeyUrl;
+  final Value<String> status;
+  final Value<int> freeModelsCount;
+  final Value<String> verifiedProtocols;
+  final Value<int> rowid;
+  const ProvidersCompanion({
+    this.slug = const Value.absent(),
+    this.name = const Value.absent(),
+    this.baseUrl = const Value.absent(),
+    this.apiKeyUrl = const Value.absent(),
+    this.status = const Value.absent(),
+    this.freeModelsCount = const Value.absent(),
+    this.verifiedProtocols = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProvidersCompanion.insert({
+    required String slug,
+    required String name,
+    this.baseUrl = const Value.absent(),
+    this.apiKeyUrl = const Value.absent(),
+    required String status,
+    required int freeModelsCount,
+    required String verifiedProtocols,
+    this.rowid = const Value.absent(),
+  })  : slug = Value(slug),
+        name = Value(name),
+        status = Value(status),
+        freeModelsCount = Value(freeModelsCount),
+        verifiedProtocols = Value(verifiedProtocols);
+  static Insertable<Provider> custom({
+    Expression<String>? slug,
+    Expression<String>? name,
+    Expression<String>? baseUrl,
+    Expression<String>? apiKeyUrl,
+    Expression<String>? status,
+    Expression<int>? freeModelsCount,
+    Expression<String>? verifiedProtocols,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (slug != null) 'slug': slug,
+      if (name != null) 'name': name,
+      if (baseUrl != null) 'base_url': baseUrl,
+      if (apiKeyUrl != null) 'api_key_url': apiKeyUrl,
+      if (status != null) 'status': status,
+      if (freeModelsCount != null) 'free_models_count': freeModelsCount,
+      if (verifiedProtocols != null) 'verified_protocols': verifiedProtocols,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProvidersCompanion copyWith(
+      {Value<String>? slug,
+      Value<String>? name,
+      Value<String?>? baseUrl,
+      Value<String?>? apiKeyUrl,
+      Value<String>? status,
+      Value<int>? freeModelsCount,
+      Value<String>? verifiedProtocols,
+      Value<int>? rowid}) {
+    return ProvidersCompanion(
+      slug: slug ?? this.slug,
+      name: name ?? this.name,
+      baseUrl: baseUrl ?? this.baseUrl,
+      apiKeyUrl: apiKeyUrl ?? this.apiKeyUrl,
+      status: status ?? this.status,
+      freeModelsCount: freeModelsCount ?? this.freeModelsCount,
+      verifiedProtocols: verifiedProtocols ?? this.verifiedProtocols,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (slug.present) {
+      map['slug'] = Variable<String>(slug.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (baseUrl.present) {
+      map['base_url'] = Variable<String>(baseUrl.value);
+    }
+    if (apiKeyUrl.present) {
+      map['api_key_url'] = Variable<String>(apiKeyUrl.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (freeModelsCount.present) {
+      map['free_models_count'] = Variable<int>(freeModelsCount.value);
+    }
+    if (verifiedProtocols.present) {
+      map['verified_protocols'] = Variable<String>(verifiedProtocols.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProvidersCompanion(')
+          ..write('slug: $slug, ')
+          ..write('name: $name, ')
+          ..write('baseUrl: $baseUrl, ')
+          ..write('apiKeyUrl: $apiKeyUrl, ')
+          ..write('status: $status, ')
+          ..write('freeModelsCount: $freeModelsCount, ')
+          ..write('verifiedProtocols: $verifiedProtocols, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ModelsTable extends Models with TableInfo<$ModelsTable, ModelRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ModelsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _rowIdMeta = const VerificationMeta('rowId');
+  @override
+  late final GeneratedColumn<String> rowId = GeneratedColumn<String>(
+      'row_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _providerSlugMeta =
+      const VerificationMeta('providerSlug');
+  @override
+  late final GeneratedColumn<String> providerSlug = GeneratedColumn<String>(
+      'provider_slug', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _providerNameMeta =
+      const VerificationMeta('providerName');
+  @override
+  late final GeneratedColumn<String> providerName = GeneratedColumn<String>(
+      'provider_name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _displayNameMeta =
+      const VerificationMeta('displayName');
+  @override
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+      'display_name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _detailPathMeta =
+      const VerificationMeta('detailPath');
+  @override
+  late final GeneratedColumn<String> detailPath = GeneratedColumn<String>(
+      'detail_path', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _scoreMeta = const VerificationMeta('score');
+  @override
+  late final GeneratedColumn<int> score = GeneratedColumn<int>(
+      'score', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _contextTokensMeta =
+      const VerificationMeta('contextTokens');
+  @override
+  late final GeneratedColumn<int> contextTokens = GeneratedColumn<int>(
+      'context_tokens', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _modalitiesMeta =
+      const VerificationMeta('modalities');
+  @override
+  late final GeneratedColumn<String> modalities = GeneratedColumn<String>(
+      'modalities', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _rateLimitTextMeta =
+      const VerificationMeta('rateLimitText');
+  @override
+  late final GeneratedColumn<String> rateLimitText = GeneratedColumn<String>(
+      'rate_limit_text', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _noCreditCardMeta =
+      const VerificationMeta('noCreditCard');
+  @override
+  late final GeneratedColumn<bool> noCreditCard = GeneratedColumn<bool>(
+      'no_credit_card', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("no_credit_card" IN (0, 1))'));
+  static const VerificationMeta _verifiedMeta =
+      const VerificationMeta('verified');
+  @override
+  late final GeneratedColumn<bool> verified = GeneratedColumn<bool>(
+      'verified', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: true,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("verified" IN (0, 1))'));
+  static const VerificationMeta _freeMeta = const VerificationMeta('free');
+  @override
+  late final GeneratedColumn<bool> free = GeneratedColumn<bool>(
+      'free', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: true,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("free" IN (0, 1))'));
+  static const VerificationMeta _releasedAtMeta =
+      const VerificationMeta('releasedAt');
+  @override
+  late final GeneratedColumn<DateTime> releasedAt = GeneratedColumn<DateTime>(
+      'released_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _statusTextMeta =
+      const VerificationMeta('statusText');
+  @override
+  late final GeneratedColumn<String> statusText = GeneratedColumn<String>(
+      'status_text', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        rowId,
+        providerSlug,
+        providerName,
+        displayName,
+        detailPath,
+        score,
+        contextTokens,
+        modalities,
+        rateLimitText,
+        noCreditCard,
+        verified,
+        free,
+        releasedAt,
+        statusText
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'models';
+  @override
+  VerificationContext validateIntegrity(Insertable<ModelRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('row_id')) {
+      context.handle(
+          _rowIdMeta, rowId.isAcceptableOrUnknown(data['row_id']!, _rowIdMeta));
+    } else if (isInserting) {
+      context.missing(_rowIdMeta);
+    }
+    if (data.containsKey('provider_slug')) {
+      context.handle(
+          _providerSlugMeta,
+          providerSlug.isAcceptableOrUnknown(
+              data['provider_slug']!, _providerSlugMeta));
+    } else if (isInserting) {
+      context.missing(_providerSlugMeta);
+    }
+    if (data.containsKey('provider_name')) {
+      context.handle(
+          _providerNameMeta,
+          providerName.isAcceptableOrUnknown(
+              data['provider_name']!, _providerNameMeta));
+    } else if (isInserting) {
+      context.missing(_providerNameMeta);
+    }
+    if (data.containsKey('display_name')) {
+      context.handle(
+          _displayNameMeta,
+          displayName.isAcceptableOrUnknown(
+              data['display_name']!, _displayNameMeta));
+    } else if (isInserting) {
+      context.missing(_displayNameMeta);
+    }
+    if (data.containsKey('detail_path')) {
+      context.handle(
+          _detailPathMeta,
+          detailPath.isAcceptableOrUnknown(
+              data['detail_path']!, _detailPathMeta));
+    } else if (isInserting) {
+      context.missing(_detailPathMeta);
+    }
+    if (data.containsKey('score')) {
+      context.handle(
+          _scoreMeta, score.isAcceptableOrUnknown(data['score']!, _scoreMeta));
+    }
+    if (data.containsKey('context_tokens')) {
+      context.handle(
+          _contextTokensMeta,
+          contextTokens.isAcceptableOrUnknown(
+              data['context_tokens']!, _contextTokensMeta));
+    }
+    if (data.containsKey('modalities')) {
+      context.handle(
+          _modalitiesMeta,
+          modalities.isAcceptableOrUnknown(
+              data['modalities']!, _modalitiesMeta));
+    } else if (isInserting) {
+      context.missing(_modalitiesMeta);
+    }
+    if (data.containsKey('rate_limit_text')) {
+      context.handle(
+          _rateLimitTextMeta,
+          rateLimitText.isAcceptableOrUnknown(
+              data['rate_limit_text']!, _rateLimitTextMeta));
+    }
+    if (data.containsKey('no_credit_card')) {
+      context.handle(
+          _noCreditCardMeta,
+          noCreditCard.isAcceptableOrUnknown(
+              data['no_credit_card']!, _noCreditCardMeta));
+    } else if (isInserting) {
+      context.missing(_noCreditCardMeta);
+    }
+    if (data.containsKey('verified')) {
+      context.handle(_verifiedMeta,
+          verified.isAcceptableOrUnknown(data['verified']!, _verifiedMeta));
+    } else if (isInserting) {
+      context.missing(_verifiedMeta);
+    }
+    if (data.containsKey('free')) {
+      context.handle(
+          _freeMeta, free.isAcceptableOrUnknown(data['free']!, _freeMeta));
+    } else if (isInserting) {
+      context.missing(_freeMeta);
+    }
+    if (data.containsKey('released_at')) {
+      context.handle(
+          _releasedAtMeta,
+          releasedAt.isAcceptableOrUnknown(
+              data['released_at']!, _releasedAtMeta));
+    }
+    if (data.containsKey('status_text')) {
+      context.handle(
+          _statusTextMeta,
+          statusText.isAcceptableOrUnknown(
+              data['status_text']!, _statusTextMeta));
+    } else if (isInserting) {
+      context.missing(_statusTextMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {rowId};
+  @override
+  ModelRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ModelRow(
+      rowId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}row_id'])!,
+      providerSlug: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}provider_slug'])!,
+      providerName: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}provider_name'])!,
+      displayName: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}display_name'])!,
+      detailPath: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}detail_path'])!,
+      score: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}score']),
+      contextTokens: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}context_tokens']),
+      modalities: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}modalities'])!,
+      rateLimitText: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}rate_limit_text']),
+      noCreditCard: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}no_credit_card'])!,
+      verified: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}verified'])!,
+      free: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}free'])!,
+      releasedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}released_at']),
+      statusText: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}status_text'])!,
+    );
+  }
+
+  @override
+  $ModelsTable createAlias(String alias) {
+    return $ModelsTable(attachedDatabase, alias);
+  }
+}
+
+class ModelRow extends DataClass implements Insertable<ModelRow> {
+  final String rowId;
+  final String providerSlug;
+  final String providerName;
+  final String displayName;
+  final String detailPath;
+  final int? score;
+  final int? contextTokens;
+  final String modalities;
+  final String? rateLimitText;
+  final bool noCreditCard;
+  final bool verified;
+  final bool free;
+  final DateTime? releasedAt;
+  final String statusText;
+  const ModelRow(
+      {required this.rowId,
+      required this.providerSlug,
+      required this.providerName,
+      required this.displayName,
+      required this.detailPath,
+      this.score,
+      this.contextTokens,
+      required this.modalities,
+      this.rateLimitText,
+      required this.noCreditCard,
+      required this.verified,
+      required this.free,
+      this.releasedAt,
+      required this.statusText});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['row_id'] = Variable<String>(rowId);
+    map['provider_slug'] = Variable<String>(providerSlug);
+    map['provider_name'] = Variable<String>(providerName);
+    map['display_name'] = Variable<String>(displayName);
+    map['detail_path'] = Variable<String>(detailPath);
+    if (!nullToAbsent || score != null) {
+      map['score'] = Variable<int>(score);
+    }
+    if (!nullToAbsent || contextTokens != null) {
+      map['context_tokens'] = Variable<int>(contextTokens);
+    }
+    map['modalities'] = Variable<String>(modalities);
+    if (!nullToAbsent || rateLimitText != null) {
+      map['rate_limit_text'] = Variable<String>(rateLimitText);
+    }
+    map['no_credit_card'] = Variable<bool>(noCreditCard);
+    map['verified'] = Variable<bool>(verified);
+    map['free'] = Variable<bool>(free);
+    if (!nullToAbsent || releasedAt != null) {
+      map['released_at'] = Variable<DateTime>(releasedAt);
+    }
+    map['status_text'] = Variable<String>(statusText);
+    return map;
+  }
+
+  ModelsCompanion toCompanion(bool nullToAbsent) {
+    return ModelsCompanion(
+      rowId: Value(rowId),
+      providerSlug: Value(providerSlug),
+      providerName: Value(providerName),
+      displayName: Value(displayName),
+      detailPath: Value(detailPath),
+      score:
+          score == null && nullToAbsent ? const Value.absent() : Value(score),
+      contextTokens: contextTokens == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contextTokens),
+      modalities: Value(modalities),
+      rateLimitText: rateLimitText == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rateLimitText),
+      noCreditCard: Value(noCreditCard),
+      verified: Value(verified),
+      free: Value(free),
+      releasedAt: releasedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(releasedAt),
+      statusText: Value(statusText),
+    );
+  }
+
+  factory ModelRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ModelRow(
+      rowId: serializer.fromJson<String>(json['rowId']),
+      providerSlug: serializer.fromJson<String>(json['providerSlug']),
+      providerName: serializer.fromJson<String>(json['providerName']),
+      displayName: serializer.fromJson<String>(json['displayName']),
+      detailPath: serializer.fromJson<String>(json['detailPath']),
+      score: serializer.fromJson<int?>(json['score']),
+      contextTokens: serializer.fromJson<int?>(json['contextTokens']),
+      modalities: serializer.fromJson<String>(json['modalities']),
+      rateLimitText: serializer.fromJson<String?>(json['rateLimitText']),
+      noCreditCard: serializer.fromJson<bool>(json['noCreditCard']),
+      verified: serializer.fromJson<bool>(json['verified']),
+      free: serializer.fromJson<bool>(json['free']),
+      releasedAt: serializer.fromJson<DateTime?>(json['releasedAt']),
+      statusText: serializer.fromJson<String>(json['statusText']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'rowId': serializer.toJson<String>(rowId),
+      'providerSlug': serializer.toJson<String>(providerSlug),
+      'providerName': serializer.toJson<String>(providerName),
+      'displayName': serializer.toJson<String>(displayName),
+      'detailPath': serializer.toJson<String>(detailPath),
+      'score': serializer.toJson<int?>(score),
+      'contextTokens': serializer.toJson<int?>(contextTokens),
+      'modalities': serializer.toJson<String>(modalities),
+      'rateLimitText': serializer.toJson<String?>(rateLimitText),
+      'noCreditCard': serializer.toJson<bool>(noCreditCard),
+      'verified': serializer.toJson<bool>(verified),
+      'free': serializer.toJson<bool>(free),
+      'releasedAt': serializer.toJson<DateTime?>(releasedAt),
+      'statusText': serializer.toJson<String>(statusText),
+    };
+  }
+
+  ModelRow copyWith(
+          {String? rowId,
+          String? providerSlug,
+          String? providerName,
+          String? displayName,
+          String? detailPath,
+          Value<int?> score = const Value.absent(),
+          Value<int?> contextTokens = const Value.absent(),
+          String? modalities,
+          Value<String?> rateLimitText = const Value.absent(),
+          bool? noCreditCard,
+          bool? verified,
+          bool? free,
+          Value<DateTime?> releasedAt = const Value.absent(),
+          String? statusText}) =>
+      ModelRow(
+        rowId: rowId ?? this.rowId,
+        providerSlug: providerSlug ?? this.providerSlug,
+        providerName: providerName ?? this.providerName,
+        displayName: displayName ?? this.displayName,
+        detailPath: detailPath ?? this.detailPath,
+        score: score.present ? score.value : this.score,
+        contextTokens:
+            contextTokens.present ? contextTokens.value : this.contextTokens,
+        modalities: modalities ?? this.modalities,
+        rateLimitText:
+            rateLimitText.present ? rateLimitText.value : this.rateLimitText,
+        noCreditCard: noCreditCard ?? this.noCreditCard,
+        verified: verified ?? this.verified,
+        free: free ?? this.free,
+        releasedAt: releasedAt.present ? releasedAt.value : this.releasedAt,
+        statusText: statusText ?? this.statusText,
+      );
+  ModelRow copyWithCompanion(ModelsCompanion data) {
+    return ModelRow(
+      rowId: data.rowId.present ? data.rowId.value : this.rowId,
+      providerSlug: data.providerSlug.present
+          ? data.providerSlug.value
+          : this.providerSlug,
+      providerName: data.providerName.present
+          ? data.providerName.value
+          : this.providerName,
+      displayName:
+          data.displayName.present ? data.displayName.value : this.displayName,
+      detailPath:
+          data.detailPath.present ? data.detailPath.value : this.detailPath,
+      score: data.score.present ? data.score.value : this.score,
+      contextTokens: data.contextTokens.present
+          ? data.contextTokens.value
+          : this.contextTokens,
+      modalities:
+          data.modalities.present ? data.modalities.value : this.modalities,
+      rateLimitText: data.rateLimitText.present
+          ? data.rateLimitText.value
+          : this.rateLimitText,
+      noCreditCard: data.noCreditCard.present
+          ? data.noCreditCard.value
+          : this.noCreditCard,
+      verified: data.verified.present ? data.verified.value : this.verified,
+      free: data.free.present ? data.free.value : this.free,
+      releasedAt:
+          data.releasedAt.present ? data.releasedAt.value : this.releasedAt,
+      statusText:
+          data.statusText.present ? data.statusText.value : this.statusText,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ModelRow(')
+          ..write('rowId: $rowId, ')
+          ..write('providerSlug: $providerSlug, ')
+          ..write('providerName: $providerName, ')
+          ..write('displayName: $displayName, ')
+          ..write('detailPath: $detailPath, ')
+          ..write('score: $score, ')
+          ..write('contextTokens: $contextTokens, ')
+          ..write('modalities: $modalities, ')
+          ..write('rateLimitText: $rateLimitText, ')
+          ..write('noCreditCard: $noCreditCard, ')
+          ..write('verified: $verified, ')
+          ..write('free: $free, ')
+          ..write('releasedAt: $releasedAt, ')
+          ..write('statusText: $statusText')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      rowId,
+      providerSlug,
+      providerName,
+      displayName,
+      detailPath,
+      score,
+      contextTokens,
+      modalities,
+      rateLimitText,
+      noCreditCard,
+      verified,
+      free,
+      releasedAt,
+      statusText);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ModelRow &&
+          other.rowId == this.rowId &&
+          other.providerSlug == this.providerSlug &&
+          other.providerName == this.providerName &&
+          other.displayName == this.displayName &&
+          other.detailPath == this.detailPath &&
+          other.score == this.score &&
+          other.contextTokens == this.contextTokens &&
+          other.modalities == this.modalities &&
+          other.rateLimitText == this.rateLimitText &&
+          other.noCreditCard == this.noCreditCard &&
+          other.verified == this.verified &&
+          other.free == this.free &&
+          other.releasedAt == this.releasedAt &&
+          other.statusText == this.statusText);
+}
+
+class ModelsCompanion extends UpdateCompanion<ModelRow> {
+  final Value<String> rowId;
+  final Value<String> providerSlug;
+  final Value<String> providerName;
+  final Value<String> displayName;
+  final Value<String> detailPath;
+  final Value<int?> score;
+  final Value<int?> contextTokens;
+  final Value<String> modalities;
+  final Value<String?> rateLimitText;
+  final Value<bool> noCreditCard;
+  final Value<bool> verified;
+  final Value<bool> free;
+  final Value<DateTime?> releasedAt;
+  final Value<String> statusText;
+  final Value<int> rowid;
+  const ModelsCompanion({
+    this.rowId = const Value.absent(),
+    this.providerSlug = const Value.absent(),
+    this.providerName = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.detailPath = const Value.absent(),
+    this.score = const Value.absent(),
+    this.contextTokens = const Value.absent(),
+    this.modalities = const Value.absent(),
+    this.rateLimitText = const Value.absent(),
+    this.noCreditCard = const Value.absent(),
+    this.verified = const Value.absent(),
+    this.free = const Value.absent(),
+    this.releasedAt = const Value.absent(),
+    this.statusText = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ModelsCompanion.insert({
+    required String rowId,
+    required String providerSlug,
+    required String providerName,
+    required String displayName,
+    required String detailPath,
+    this.score = const Value.absent(),
+    this.contextTokens = const Value.absent(),
+    required String modalities,
+    this.rateLimitText = const Value.absent(),
+    required bool noCreditCard,
+    required bool verified,
+    required bool free,
+    this.releasedAt = const Value.absent(),
+    required String statusText,
+    this.rowid = const Value.absent(),
+  })  : rowId = Value(rowId),
+        providerSlug = Value(providerSlug),
+        providerName = Value(providerName),
+        displayName = Value(displayName),
+        detailPath = Value(detailPath),
+        modalities = Value(modalities),
+        noCreditCard = Value(noCreditCard),
+        verified = Value(verified),
+        free = Value(free),
+        statusText = Value(statusText);
+  static Insertable<ModelRow> custom({
+    Expression<String>? rowId,
+    Expression<String>? providerSlug,
+    Expression<String>? providerName,
+    Expression<String>? displayName,
+    Expression<String>? detailPath,
+    Expression<int>? score,
+    Expression<int>? contextTokens,
+    Expression<String>? modalities,
+    Expression<String>? rateLimitText,
+    Expression<bool>? noCreditCard,
+    Expression<bool>? verified,
+    Expression<bool>? free,
+    Expression<DateTime>? releasedAt,
+    Expression<String>? statusText,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (rowId != null) 'row_id': rowId,
+      if (providerSlug != null) 'provider_slug': providerSlug,
+      if (providerName != null) 'provider_name': providerName,
+      if (displayName != null) 'display_name': displayName,
+      if (detailPath != null) 'detail_path': detailPath,
+      if (score != null) 'score': score,
+      if (contextTokens != null) 'context_tokens': contextTokens,
+      if (modalities != null) 'modalities': modalities,
+      if (rateLimitText != null) 'rate_limit_text': rateLimitText,
+      if (noCreditCard != null) 'no_credit_card': noCreditCard,
+      if (verified != null) 'verified': verified,
+      if (free != null) 'free': free,
+      if (releasedAt != null) 'released_at': releasedAt,
+      if (statusText != null) 'status_text': statusText,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ModelsCompanion copyWith(
+      {Value<String>? rowId,
+      Value<String>? providerSlug,
+      Value<String>? providerName,
+      Value<String>? displayName,
+      Value<String>? detailPath,
+      Value<int?>? score,
+      Value<int?>? contextTokens,
+      Value<String>? modalities,
+      Value<String?>? rateLimitText,
+      Value<bool>? noCreditCard,
+      Value<bool>? verified,
+      Value<bool>? free,
+      Value<DateTime?>? releasedAt,
+      Value<String>? statusText,
+      Value<int>? rowid}) {
+    return ModelsCompanion(
+      rowId: rowId ?? this.rowId,
+      providerSlug: providerSlug ?? this.providerSlug,
+      providerName: providerName ?? this.providerName,
+      displayName: displayName ?? this.displayName,
+      detailPath: detailPath ?? this.detailPath,
+      score: score ?? this.score,
+      contextTokens: contextTokens ?? this.contextTokens,
+      modalities: modalities ?? this.modalities,
+      rateLimitText: rateLimitText ?? this.rateLimitText,
+      noCreditCard: noCreditCard ?? this.noCreditCard,
+      verified: verified ?? this.verified,
+      free: free ?? this.free,
+      releasedAt: releasedAt ?? this.releasedAt,
+      statusText: statusText ?? this.statusText,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (rowId.present) {
+      map['row_id'] = Variable<String>(rowId.value);
+    }
+    if (providerSlug.present) {
+      map['provider_slug'] = Variable<String>(providerSlug.value);
+    }
+    if (providerName.present) {
+      map['provider_name'] = Variable<String>(providerName.value);
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (detailPath.present) {
+      map['detail_path'] = Variable<String>(detailPath.value);
+    }
+    if (score.present) {
+      map['score'] = Variable<int>(score.value);
+    }
+    if (contextTokens.present) {
+      map['context_tokens'] = Variable<int>(contextTokens.value);
+    }
+    if (modalities.present) {
+      map['modalities'] = Variable<String>(modalities.value);
+    }
+    if (rateLimitText.present) {
+      map['rate_limit_text'] = Variable<String>(rateLimitText.value);
+    }
+    if (noCreditCard.present) {
+      map['no_credit_card'] = Variable<bool>(noCreditCard.value);
+    }
+    if (verified.present) {
+      map['verified'] = Variable<bool>(verified.value);
+    }
+    if (free.present) {
+      map['free'] = Variable<bool>(free.value);
+    }
+    if (releasedAt.present) {
+      map['released_at'] = Variable<DateTime>(releasedAt.value);
+    }
+    if (statusText.present) {
+      map['status_text'] = Variable<String>(statusText.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ModelsCompanion(')
+          ..write('rowId: $rowId, ')
+          ..write('providerSlug: $providerSlug, ')
+          ..write('providerName: $providerName, ')
+          ..write('displayName: $displayName, ')
+          ..write('detailPath: $detailPath, ')
+          ..write('score: $score, ')
+          ..write('contextTokens: $contextTokens, ')
+          ..write('modalities: $modalities, ')
+          ..write('rateLimitText: $rateLimitText, ')
+          ..write('noCreditCard: $noCreditCard, ')
+          ..write('verified: $verified, ')
+          ..write('free: $free, ')
+          ..write('releasedAt: $releasedAt, ')
+          ..write('statusText: $statusText, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProbesTable extends Probes with TableInfo<$ProbesTable, ProbeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProbesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      hasAutoIncrement: true,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
+  static const VerificationMeta _rowIdMeta = const VerificationMeta('rowId');
+  @override
+  late final GeneratedColumn<String> rowId = GeneratedColumn<String>(
+      'row_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _okMeta = const VerificationMeta('ok');
+  @override
+  late final GeneratedColumn<bool> ok = GeneratedColumn<bool>(
+      'ok', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: true,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("ok" IN (0, 1))'));
+  static const VerificationMeta _messageMeta =
+      const VerificationMeta('message');
+  @override
+  late final GeneratedColumn<String> message = GeneratedColumn<String>(
+      'message', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _latencyMsMeta =
+      const VerificationMeta('latencyMs');
+  @override
+  late final GeneratedColumn<int> latencyMs = GeneratedColumn<int>(
+      'latency_ms', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _probedAtMeta =
+      const VerificationMeta('probedAt');
+  @override
+  late final GeneratedColumn<DateTime> probedAt = GeneratedColumn<DateTime>(
+      'probed_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [id, rowId, ok, message, latencyMs, probedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'probes';
+  @override
+  VerificationContext validateIntegrity(Insertable<ProbeRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('row_id')) {
+      context.handle(
+          _rowIdMeta, rowId.isAcceptableOrUnknown(data['row_id']!, _rowIdMeta));
+    } else if (isInserting) {
+      context.missing(_rowIdMeta);
+    }
+    if (data.containsKey('ok')) {
+      context.handle(_okMeta, ok.isAcceptableOrUnknown(data['ok']!, _okMeta));
+    } else if (isInserting) {
+      context.missing(_okMeta);
+    }
+    if (data.containsKey('message')) {
+      context.handle(_messageMeta,
+          message.isAcceptableOrUnknown(data['message']!, _messageMeta));
+    } else if (isInserting) {
+      context.missing(_messageMeta);
+    }
+    if (data.containsKey('latency_ms')) {
+      context.handle(_latencyMsMeta,
+          latencyMs.isAcceptableOrUnknown(data['latency_ms']!, _latencyMsMeta));
+    } else if (isInserting) {
+      context.missing(_latencyMsMeta);
+    }
+    if (data.containsKey('probed_at')) {
+      context.handle(_probedAtMeta,
+          probedAt.isAcceptableOrUnknown(data['probed_at']!, _probedAtMeta));
+    } else if (isInserting) {
+      context.missing(_probedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ProbeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProbeRow(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      rowId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}row_id'])!,
+      ok: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}ok'])!,
+      message: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}message'])!,
+      latencyMs: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}latency_ms'])!,
+      probedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}probed_at'])!,
+    );
+  }
+
+  @override
+  $ProbesTable createAlias(String alias) {
+    return $ProbesTable(attachedDatabase, alias);
+  }
+}
+
+class ProbeRow extends DataClass implements Insertable<ProbeRow> {
+  final int id;
+  final String rowId;
+  final bool ok;
+  final String message;
+  final int latencyMs;
+  final DateTime probedAt;
+  const ProbeRow(
+      {required this.id,
+      required this.rowId,
+      required this.ok,
+      required this.message,
+      required this.latencyMs,
+      required this.probedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['row_id'] = Variable<String>(rowId);
+    map['ok'] = Variable<bool>(ok);
+    map['message'] = Variable<String>(message);
+    map['latency_ms'] = Variable<int>(latencyMs);
+    map['probed_at'] = Variable<DateTime>(probedAt);
+    return map;
+  }
+
+  ProbesCompanion toCompanion(bool nullToAbsent) {
+    return ProbesCompanion(
+      id: Value(id),
+      rowId: Value(rowId),
+      ok: Value(ok),
+      message: Value(message),
+      latencyMs: Value(latencyMs),
+      probedAt: Value(probedAt),
+    );
+  }
+
+  factory ProbeRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProbeRow(
+      id: serializer.fromJson<int>(json['id']),
+      rowId: serializer.fromJson<String>(json['rowId']),
+      ok: serializer.fromJson<bool>(json['ok']),
+      message: serializer.fromJson<String>(json['message']),
+      latencyMs: serializer.fromJson<int>(json['latencyMs']),
+      probedAt: serializer.fromJson<DateTime>(json['probedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'rowId': serializer.toJson<String>(rowId),
+      'ok': serializer.toJson<bool>(ok),
+      'message': serializer.toJson<String>(message),
+      'latencyMs': serializer.toJson<int>(latencyMs),
+      'probedAt': serializer.toJson<DateTime>(probedAt),
+    };
+  }
+
+  ProbeRow copyWith(
+          {int? id,
+          String? rowId,
+          bool? ok,
+          String? message,
+          int? latencyMs,
+          DateTime? probedAt}) =>
+      ProbeRow(
+        id: id ?? this.id,
+        rowId: rowId ?? this.rowId,
+        ok: ok ?? this.ok,
+        message: message ?? this.message,
+        latencyMs: latencyMs ?? this.latencyMs,
+        probedAt: probedAt ?? this.probedAt,
+      );
+  ProbeRow copyWithCompanion(ProbesCompanion data) {
+    return ProbeRow(
+      id: data.id.present ? data.id.value : this.id,
+      rowId: data.rowId.present ? data.rowId.value : this.rowId,
+      ok: data.ok.present ? data.ok.value : this.ok,
+      message: data.message.present ? data.message.value : this.message,
+      latencyMs: data.latencyMs.present ? data.latencyMs.value : this.latencyMs,
+      probedAt: data.probedAt.present ? data.probedAt.value : this.probedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProbeRow(')
+          ..write('id: $id, ')
+          ..write('rowId: $rowId, ')
+          ..write('ok: $ok, ')
+          ..write('message: $message, ')
+          ..write('latencyMs: $latencyMs, ')
+          ..write('probedAt: $probedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, rowId, ok, message, latencyMs, probedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProbeRow &&
+          other.id == this.id &&
+          other.rowId == this.rowId &&
+          other.ok == this.ok &&
+          other.message == this.message &&
+          other.latencyMs == this.latencyMs &&
+          other.probedAt == this.probedAt);
+}
+
+class ProbesCompanion extends UpdateCompanion<ProbeRow> {
+  final Value<int> id;
+  final Value<String> rowId;
+  final Value<bool> ok;
+  final Value<String> message;
+  final Value<int> latencyMs;
+  final Value<DateTime> probedAt;
+  const ProbesCompanion({
+    this.id = const Value.absent(),
+    this.rowId = const Value.absent(),
+    this.ok = const Value.absent(),
+    this.message = const Value.absent(),
+    this.latencyMs = const Value.absent(),
+    this.probedAt = const Value.absent(),
+  });
+  ProbesCompanion.insert({
+    this.id = const Value.absent(),
+    required String rowId,
+    required bool ok,
+    required String message,
+    required int latencyMs,
+    required DateTime probedAt,
+  })  : rowId = Value(rowId),
+        ok = Value(ok),
+        message = Value(message),
+        latencyMs = Value(latencyMs),
+        probedAt = Value(probedAt);
+  static Insertable<ProbeRow> custom({
+    Expression<int>? id,
+    Expression<String>? rowId,
+    Expression<bool>? ok,
+    Expression<String>? message,
+    Expression<int>? latencyMs,
+    Expression<DateTime>? probedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (rowId != null) 'row_id': rowId,
+      if (ok != null) 'ok': ok,
+      if (message != null) 'message': message,
+      if (latencyMs != null) 'latency_ms': latencyMs,
+      if (probedAt != null) 'probed_at': probedAt,
+    });
+  }
+
+  ProbesCompanion copyWith(
+      {Value<int>? id,
+      Value<String>? rowId,
+      Value<bool>? ok,
+      Value<String>? message,
+      Value<int>? latencyMs,
+      Value<DateTime>? probedAt}) {
+    return ProbesCompanion(
+      id: id ?? this.id,
+      rowId: rowId ?? this.rowId,
+      ok: ok ?? this.ok,
+      message: message ?? this.message,
+      latencyMs: latencyMs ?? this.latencyMs,
+      probedAt: probedAt ?? this.probedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (rowId.present) {
+      map['row_id'] = Variable<String>(rowId.value);
+    }
+    if (ok.present) {
+      map['ok'] = Variable<bool>(ok.value);
+    }
+    if (message.present) {
+      map['message'] = Variable<String>(message.value);
+    }
+    if (latencyMs.present) {
+      map['latency_ms'] = Variable<int>(latencyMs.value);
+    }
+    if (probedAt.present) {
+      map['probed_at'] = Variable<DateTime>(probedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProbesCompanion(')
+          ..write('id: $id, ')
+          ..write('rowId: $rowId, ')
+          ..write('ok: $ok, ')
+          ..write('message: $message, ')
+          ..write('latencyMs: $latencyMs, ')
+          ..write('probedAt: $probedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MetaTable extends Meta with TableInfo<$MetaTable, MetaRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MetaTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+      'key', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<String> value = GeneratedColumn<String>(
+      'value', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [key, value];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'meta';
+  @override
+  VerificationContext validateIntegrity(Insertable<MetaRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+          _keyMeta, key.isAcceptableOrUnknown(data['key']!, _keyMeta));
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+          _valueMeta, value.isAcceptableOrUnknown(data['value']!, _valueMeta));
+    } else if (isInserting) {
+      context.missing(_valueMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  MetaRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MetaRow(
+      key: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}key'])!,
+      value: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}value'])!,
+    );
+  }
+
+  @override
+  $MetaTable createAlias(String alias) {
+    return $MetaTable(attachedDatabase, alias);
+  }
+}
+
+class MetaRow extends DataClass implements Insertable<MetaRow> {
+  final String key;
+  final String value;
+  const MetaRow({required this.key, required this.value});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['value'] = Variable<String>(value);
+    return map;
+  }
+
+  MetaCompanion toCompanion(bool nullToAbsent) {
+    return MetaCompanion(
+      key: Value(key),
+      value: Value(value),
+    );
+  }
+
+  factory MetaRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MetaRow(
+      key: serializer.fromJson<String>(json['key']),
+      value: serializer.fromJson<String>(json['value']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'value': serializer.toJson<String>(value),
+    };
+  }
+
+  MetaRow copyWith({String? key, String? value}) => MetaRow(
+        key: key ?? this.key,
+        value: value ?? this.value,
+      );
+  MetaRow copyWithCompanion(MetaCompanion data) {
+    return MetaRow(
+      key: data.key.present ? data.key.value : this.key,
+      value: data.value.present ? data.value.value : this.value,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MetaRow(')
+          ..write('key: $key, ')
+          ..write('value: $value')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, value);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MetaRow && other.key == this.key && other.value == this.value);
+}
+
+class MetaCompanion extends UpdateCompanion<MetaRow> {
+  final Value<String> key;
+  final Value<String> value;
+  final Value<int> rowid;
+  const MetaCompanion({
+    this.key = const Value.absent(),
+    this.value = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MetaCompanion.insert({
+    required String key,
+    required String value,
+    this.rowid = const Value.absent(),
+  })  : key = Value(key),
+        value = Value(value);
+  static Insertable<MetaRow> custom({
+    Expression<String>? key,
+    Expression<String>? value,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (value != null) 'value': value,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MetaCompanion copyWith(
+      {Value<String>? key, Value<String>? value, Value<int>? rowid}) {
+    return MetaCompanion(
+      key: key ?? this.key,
+      value: value ?? this.value,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MetaCompanion(')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+abstract class _$AppDatabase extends GeneratedDatabase {
+  _$AppDatabase(QueryExecutor e) : super(e);
+  $AppDatabaseManager get managers => $AppDatabaseManager(this);
+  late final $ProvidersTable providers = $ProvidersTable(this);
+  late final $ModelsTable models = $ModelsTable(this);
+  late final $ProbesTable probes = $ProbesTable(this);
+  late final $MetaTable meta = $MetaTable(this);
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables =>
+      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  @override
+  List<DatabaseSchemaEntity> get allSchemaEntities =>
+      [providers, models, probes, meta];
+}
+
+typedef $$ProvidersTableCreateCompanionBuilder = ProvidersCompanion Function({
+  required String slug,
+  required String name,
+  Value<String?> baseUrl,
+  Value<String?> apiKeyUrl,
+  required String status,
+  required int freeModelsCount,
+  required String verifiedProtocols,
+  Value<int> rowid,
+});
+typedef $$ProvidersTableUpdateCompanionBuilder = ProvidersCompanion Function({
+  Value<String> slug,
+  Value<String> name,
+  Value<String?> baseUrl,
+  Value<String?> apiKeyUrl,
+  Value<String> status,
+  Value<int> freeModelsCount,
+  Value<String> verifiedProtocols,
+  Value<int> rowid,
+});
+
+class $$ProvidersTableFilterComposer
+    extends Composer<_$AppDatabase, $ProvidersTable> {
+  $$ProvidersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get slug => $composableBuilder(
+      column: $table.slug, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get baseUrl => $composableBuilder(
+      column: $table.baseUrl, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get apiKeyUrl => $composableBuilder(
+      column: $table.apiKeyUrl, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get freeModelsCount => $composableBuilder(
+      column: $table.freeModelsCount,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get verifiedProtocols => $composableBuilder(
+      column: $table.verifiedProtocols,
+      builder: (column) => ColumnFilters(column));
+}
+
+class $$ProvidersTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProvidersTable> {
+  $$ProvidersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get slug => $composableBuilder(
+      column: $table.slug, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get baseUrl => $composableBuilder(
+      column: $table.baseUrl, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get apiKeyUrl => $composableBuilder(
+      column: $table.apiKeyUrl, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get freeModelsCount => $composableBuilder(
+      column: $table.freeModelsCount,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get verifiedProtocols => $composableBuilder(
+      column: $table.verifiedProtocols,
+      builder: (column) => ColumnOrderings(column));
+}
+
+class $$ProvidersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProvidersTable> {
+  $$ProvidersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get slug =>
+      $composableBuilder(column: $table.slug, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get baseUrl =>
+      $composableBuilder(column: $table.baseUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get apiKeyUrl =>
+      $composableBuilder(column: $table.apiKeyUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get freeModelsCount => $composableBuilder(
+      column: $table.freeModelsCount, builder: (column) => column);
+
+  GeneratedColumn<String> get verifiedProtocols => $composableBuilder(
+      column: $table.verifiedProtocols, builder: (column) => column);
+}
+
+class $$ProvidersTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $ProvidersTable,
+    Provider,
+    $$ProvidersTableFilterComposer,
+    $$ProvidersTableOrderingComposer,
+    $$ProvidersTableAnnotationComposer,
+    $$ProvidersTableCreateCompanionBuilder,
+    $$ProvidersTableUpdateCompanionBuilder,
+    (Provider, BaseReferences<_$AppDatabase, $ProvidersTable, Provider>),
+    Provider,
+    PrefetchHooks Function()> {
+  $$ProvidersTableTableManager(_$AppDatabase db, $ProvidersTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProvidersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProvidersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProvidersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> slug = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<String?> baseUrl = const Value.absent(),
+            Value<String?> apiKeyUrl = const Value.absent(),
+            Value<String> status = const Value.absent(),
+            Value<int> freeModelsCount = const Value.absent(),
+            Value<String> verifiedProtocols = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ProvidersCompanion(
+            slug: slug,
+            name: name,
+            baseUrl: baseUrl,
+            apiKeyUrl: apiKeyUrl,
+            status: status,
+            freeModelsCount: freeModelsCount,
+            verifiedProtocols: verifiedProtocols,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String slug,
+            required String name,
+            Value<String?> baseUrl = const Value.absent(),
+            Value<String?> apiKeyUrl = const Value.absent(),
+            required String status,
+            required int freeModelsCount,
+            required String verifiedProtocols,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ProvidersCompanion.insert(
+            slug: slug,
+            name: name,
+            baseUrl: baseUrl,
+            apiKeyUrl: apiKeyUrl,
+            status: status,
+            freeModelsCount: freeModelsCount,
+            verifiedProtocols: verifiedProtocols,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$ProvidersTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $ProvidersTable,
+    Provider,
+    $$ProvidersTableFilterComposer,
+    $$ProvidersTableOrderingComposer,
+    $$ProvidersTableAnnotationComposer,
+    $$ProvidersTableCreateCompanionBuilder,
+    $$ProvidersTableUpdateCompanionBuilder,
+    (Provider, BaseReferences<_$AppDatabase, $ProvidersTable, Provider>),
+    Provider,
+    PrefetchHooks Function()>;
+typedef $$ModelsTableCreateCompanionBuilder = ModelsCompanion Function({
+  required String rowId,
+  required String providerSlug,
+  required String providerName,
+  required String displayName,
+  required String detailPath,
+  Value<int?> score,
+  Value<int?> contextTokens,
+  required String modalities,
+  Value<String?> rateLimitText,
+  required bool noCreditCard,
+  required bool verified,
+  required bool free,
+  Value<DateTime?> releasedAt,
+  required String statusText,
+  Value<int> rowid,
+});
+typedef $$ModelsTableUpdateCompanionBuilder = ModelsCompanion Function({
+  Value<String> rowId,
+  Value<String> providerSlug,
+  Value<String> providerName,
+  Value<String> displayName,
+  Value<String> detailPath,
+  Value<int?> score,
+  Value<int?> contextTokens,
+  Value<String> modalities,
+  Value<String?> rateLimitText,
+  Value<bool> noCreditCard,
+  Value<bool> verified,
+  Value<bool> free,
+  Value<DateTime?> releasedAt,
+  Value<String> statusText,
+  Value<int> rowid,
+});
+
+class $$ModelsTableFilterComposer
+    extends Composer<_$AppDatabase, $ModelsTable> {
+  $$ModelsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get rowId => $composableBuilder(
+      column: $table.rowId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get providerSlug => $composableBuilder(
+      column: $table.providerSlug, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get providerName => $composableBuilder(
+      column: $table.providerName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get displayName => $composableBuilder(
+      column: $table.displayName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get detailPath => $composableBuilder(
+      column: $table.detailPath, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get score => $composableBuilder(
+      column: $table.score, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get contextTokens => $composableBuilder(
+      column: $table.contextTokens, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get modalities => $composableBuilder(
+      column: $table.modalities, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get rateLimitText => $composableBuilder(
+      column: $table.rateLimitText, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get noCreditCard => $composableBuilder(
+      column: $table.noCreditCard, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get verified => $composableBuilder(
+      column: $table.verified, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get free => $composableBuilder(
+      column: $table.free, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get releasedAt => $composableBuilder(
+      column: $table.releasedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get statusText => $composableBuilder(
+      column: $table.statusText, builder: (column) => ColumnFilters(column));
+}
+
+class $$ModelsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ModelsTable> {
+  $$ModelsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get rowId => $composableBuilder(
+      column: $table.rowId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get providerSlug => $composableBuilder(
+      column: $table.providerSlug,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get providerName => $composableBuilder(
+      column: $table.providerName,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get displayName => $composableBuilder(
+      column: $table.displayName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get detailPath => $composableBuilder(
+      column: $table.detailPath, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get score => $composableBuilder(
+      column: $table.score, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get contextTokens => $composableBuilder(
+      column: $table.contextTokens,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get modalities => $composableBuilder(
+      column: $table.modalities, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get rateLimitText => $composableBuilder(
+      column: $table.rateLimitText,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get noCreditCard => $composableBuilder(
+      column: $table.noCreditCard,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get verified => $composableBuilder(
+      column: $table.verified, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get free => $composableBuilder(
+      column: $table.free, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get releasedAt => $composableBuilder(
+      column: $table.releasedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get statusText => $composableBuilder(
+      column: $table.statusText, builder: (column) => ColumnOrderings(column));
+}
+
+class $$ModelsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ModelsTable> {
+  $$ModelsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get rowId =>
+      $composableBuilder(column: $table.rowId, builder: (column) => column);
+
+  GeneratedColumn<String> get providerSlug => $composableBuilder(
+      column: $table.providerSlug, builder: (column) => column);
+
+  GeneratedColumn<String> get providerName => $composableBuilder(
+      column: $table.providerName, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName => $composableBuilder(
+      column: $table.displayName, builder: (column) => column);
+
+  GeneratedColumn<String> get detailPath => $composableBuilder(
+      column: $table.detailPath, builder: (column) => column);
+
+  GeneratedColumn<int> get score =>
+      $composableBuilder(column: $table.score, builder: (column) => column);
+
+  GeneratedColumn<int> get contextTokens => $composableBuilder(
+      column: $table.contextTokens, builder: (column) => column);
+
+  GeneratedColumn<String> get modalities => $composableBuilder(
+      column: $table.modalities, builder: (column) => column);
+
+  GeneratedColumn<String> get rateLimitText => $composableBuilder(
+      column: $table.rateLimitText, builder: (column) => column);
+
+  GeneratedColumn<bool> get noCreditCard => $composableBuilder(
+      column: $table.noCreditCard, builder: (column) => column);
+
+  GeneratedColumn<bool> get verified =>
+      $composableBuilder(column: $table.verified, builder: (column) => column);
+
+  GeneratedColumn<bool> get free =>
+      $composableBuilder(column: $table.free, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get releasedAt => $composableBuilder(
+      column: $table.releasedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get statusText => $composableBuilder(
+      column: $table.statusText, builder: (column) => column);
+}
+
+class $$ModelsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $ModelsTable,
+    ModelRow,
+    $$ModelsTableFilterComposer,
+    $$ModelsTableOrderingComposer,
+    $$ModelsTableAnnotationComposer,
+    $$ModelsTableCreateCompanionBuilder,
+    $$ModelsTableUpdateCompanionBuilder,
+    (ModelRow, BaseReferences<_$AppDatabase, $ModelsTable, ModelRow>),
+    ModelRow,
+    PrefetchHooks Function()> {
+  $$ModelsTableTableManager(_$AppDatabase db, $ModelsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ModelsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ModelsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ModelsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> rowId = const Value.absent(),
+            Value<String> providerSlug = const Value.absent(),
+            Value<String> providerName = const Value.absent(),
+            Value<String> displayName = const Value.absent(),
+            Value<String> detailPath = const Value.absent(),
+            Value<int?> score = const Value.absent(),
+            Value<int?> contextTokens = const Value.absent(),
+            Value<String> modalities = const Value.absent(),
+            Value<String?> rateLimitText = const Value.absent(),
+            Value<bool> noCreditCard = const Value.absent(),
+            Value<bool> verified = const Value.absent(),
+            Value<bool> free = const Value.absent(),
+            Value<DateTime?> releasedAt = const Value.absent(),
+            Value<String> statusText = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ModelsCompanion(
+            rowId: rowId,
+            providerSlug: providerSlug,
+            providerName: providerName,
+            displayName: displayName,
+            detailPath: detailPath,
+            score: score,
+            contextTokens: contextTokens,
+            modalities: modalities,
+            rateLimitText: rateLimitText,
+            noCreditCard: noCreditCard,
+            verified: verified,
+            free: free,
+            releasedAt: releasedAt,
+            statusText: statusText,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String rowId,
+            required String providerSlug,
+            required String providerName,
+            required String displayName,
+            required String detailPath,
+            Value<int?> score = const Value.absent(),
+            Value<int?> contextTokens = const Value.absent(),
+            required String modalities,
+            Value<String?> rateLimitText = const Value.absent(),
+            required bool noCreditCard,
+            required bool verified,
+            required bool free,
+            Value<DateTime?> releasedAt = const Value.absent(),
+            required String statusText,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ModelsCompanion.insert(
+            rowId: rowId,
+            providerSlug: providerSlug,
+            providerName: providerName,
+            displayName: displayName,
+            detailPath: detailPath,
+            score: score,
+            contextTokens: contextTokens,
+            modalities: modalities,
+            rateLimitText: rateLimitText,
+            noCreditCard: noCreditCard,
+            verified: verified,
+            free: free,
+            releasedAt: releasedAt,
+            statusText: statusText,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$ModelsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $ModelsTable,
+    ModelRow,
+    $$ModelsTableFilterComposer,
+    $$ModelsTableOrderingComposer,
+    $$ModelsTableAnnotationComposer,
+    $$ModelsTableCreateCompanionBuilder,
+    $$ModelsTableUpdateCompanionBuilder,
+    (ModelRow, BaseReferences<_$AppDatabase, $ModelsTable, ModelRow>),
+    ModelRow,
+    PrefetchHooks Function()>;
+typedef $$ProbesTableCreateCompanionBuilder = ProbesCompanion Function({
+  Value<int> id,
+  required String rowId,
+  required bool ok,
+  required String message,
+  required int latencyMs,
+  required DateTime probedAt,
+});
+typedef $$ProbesTableUpdateCompanionBuilder = ProbesCompanion Function({
+  Value<int> id,
+  Value<String> rowId,
+  Value<bool> ok,
+  Value<String> message,
+  Value<int> latencyMs,
+  Value<DateTime> probedAt,
+});
+
+class $$ProbesTableFilterComposer
+    extends Composer<_$AppDatabase, $ProbesTable> {
+  $$ProbesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get rowId => $composableBuilder(
+      column: $table.rowId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get ok => $composableBuilder(
+      column: $table.ok, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get message => $composableBuilder(
+      column: $table.message, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get latencyMs => $composableBuilder(
+      column: $table.latencyMs, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get probedAt => $composableBuilder(
+      column: $table.probedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$ProbesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProbesTable> {
+  $$ProbesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get rowId => $composableBuilder(
+      column: $table.rowId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get ok => $composableBuilder(
+      column: $table.ok, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get message => $composableBuilder(
+      column: $table.message, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get latencyMs => $composableBuilder(
+      column: $table.latencyMs, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get probedAt => $composableBuilder(
+      column: $table.probedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$ProbesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProbesTable> {
+  $$ProbesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get rowId =>
+      $composableBuilder(column: $table.rowId, builder: (column) => column);
+
+  GeneratedColumn<bool> get ok =>
+      $composableBuilder(column: $table.ok, builder: (column) => column);
+
+  GeneratedColumn<String> get message =>
+      $composableBuilder(column: $table.message, builder: (column) => column);
+
+  GeneratedColumn<int> get latencyMs =>
+      $composableBuilder(column: $table.latencyMs, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get probedAt =>
+      $composableBuilder(column: $table.probedAt, builder: (column) => column);
+}
+
+class $$ProbesTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $ProbesTable,
+    ProbeRow,
+    $$ProbesTableFilterComposer,
+    $$ProbesTableOrderingComposer,
+    $$ProbesTableAnnotationComposer,
+    $$ProbesTableCreateCompanionBuilder,
+    $$ProbesTableUpdateCompanionBuilder,
+    (ProbeRow, BaseReferences<_$AppDatabase, $ProbesTable, ProbeRow>),
+    ProbeRow,
+    PrefetchHooks Function()> {
+  $$ProbesTableTableManager(_$AppDatabase db, $ProbesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProbesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProbesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProbesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> rowId = const Value.absent(),
+            Value<bool> ok = const Value.absent(),
+            Value<String> message = const Value.absent(),
+            Value<int> latencyMs = const Value.absent(),
+            Value<DateTime> probedAt = const Value.absent(),
+          }) =>
+              ProbesCompanion(
+            id: id,
+            rowId: rowId,
+            ok: ok,
+            message: message,
+            latencyMs: latencyMs,
+            probedAt: probedAt,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required String rowId,
+            required bool ok,
+            required String message,
+            required int latencyMs,
+            required DateTime probedAt,
+          }) =>
+              ProbesCompanion.insert(
+            id: id,
+            rowId: rowId,
+            ok: ok,
+            message: message,
+            latencyMs: latencyMs,
+            probedAt: probedAt,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$ProbesTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $ProbesTable,
+    ProbeRow,
+    $$ProbesTableFilterComposer,
+    $$ProbesTableOrderingComposer,
+    $$ProbesTableAnnotationComposer,
+    $$ProbesTableCreateCompanionBuilder,
+    $$ProbesTableUpdateCompanionBuilder,
+    (ProbeRow, BaseReferences<_$AppDatabase, $ProbesTable, ProbeRow>),
+    ProbeRow,
+    PrefetchHooks Function()>;
+typedef $$MetaTableCreateCompanionBuilder = MetaCompanion Function({
+  required String key,
+  required String value,
+  Value<int> rowid,
+});
+typedef $$MetaTableUpdateCompanionBuilder = MetaCompanion Function({
+  Value<String> key,
+  Value<String> value,
+  Value<int> rowid,
+});
+
+class $$MetaTableFilterComposer extends Composer<_$AppDatabase, $MetaTable> {
+  $$MetaTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+      column: $table.key, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get value => $composableBuilder(
+      column: $table.value, builder: (column) => ColumnFilters(column));
+}
+
+class $$MetaTableOrderingComposer extends Composer<_$AppDatabase, $MetaTable> {
+  $$MetaTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+      column: $table.key, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get value => $composableBuilder(
+      column: $table.value, builder: (column) => ColumnOrderings(column));
+}
+
+class $$MetaTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MetaTable> {
+  $$MetaTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+}
+
+class $$MetaTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $MetaTable,
+    MetaRow,
+    $$MetaTableFilterComposer,
+    $$MetaTableOrderingComposer,
+    $$MetaTableAnnotationComposer,
+    $$MetaTableCreateCompanionBuilder,
+    $$MetaTableUpdateCompanionBuilder,
+    (MetaRow, BaseReferences<_$AppDatabase, $MetaTable, MetaRow>),
+    MetaRow,
+    PrefetchHooks Function()> {
+  $$MetaTableTableManager(_$AppDatabase db, $MetaTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MetaTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MetaTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MetaTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> key = const Value.absent(),
+            Value<String> value = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              MetaCompanion(
+            key: key,
+            value: value,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String key,
+            required String value,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              MetaCompanion.insert(
+            key: key,
+            value: value,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$MetaTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $MetaTable,
+    MetaRow,
+    $$MetaTableFilterComposer,
+    $$MetaTableOrderingComposer,
+    $$MetaTableAnnotationComposer,
+    $$MetaTableCreateCompanionBuilder,
+    $$MetaTableUpdateCompanionBuilder,
+    (MetaRow, BaseReferences<_$AppDatabase, $MetaTable, MetaRow>),
+    MetaRow,
+    PrefetchHooks Function()>;
+
+class $AppDatabaseManager {
+  final _$AppDatabase _db;
+  $AppDatabaseManager(this._db);
+  $$ProvidersTableTableManager get providers =>
+      $$ProvidersTableTableManager(_db, _db.providers);
+  $$ModelsTableTableManager get models =>
+      $$ModelsTableTableManager(_db, _db.models);
+  $$ProbesTableTableManager get probes =>
+      $$ProbesTableTableManager(_db, _db.probes);
+  $$MetaTableTableManager get meta => $$MetaTableTableManager(_db, _db.meta);
+}

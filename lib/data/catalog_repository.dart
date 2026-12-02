@@ -1,0 +1,378 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
+
+import 'package:freellm_finder/data/catalog_snapshot_codec.dart';
+import 'package:freellm_finder/data/db/app_database.dart';
+import 'package:freellm_finder/data/models/free_model.dart';
+import 'package:freellm_finder/data/models/provider_info.dart';
+import 'package:freellm_finder/data/sources/freellm_html_source.dart';
+import 'package:freellm_finder/data/sources/models_json_source.dart';
+import 'package:freellm_finder/data/sources/status_json_source.dart';
+
+/// Immutable view of the cached catalog.
+class CatalogSnapshot {
+  const CatalogSnapshot({
+    required this.providers,
+    required this.models,
+    required this.sourceUpdatedAt,
+    required this.isStale,
+    required this.staleReason,
+  });
+
+  final List<ProviderInfo> providers;
+  final List<FreeModel> models;
+  final DateTime? sourceUpdatedAt;
+  final bool isStale;
+  final String? staleReason;
+}
+
+/// Refreshes the catalog from the network and caches it in [AppDatabase].
+///
+/// When the live sources are unavailable the repository degrades gracefully:
+/// it first tries the thin `models.json` fallback, then the bundled
+/// `assets/catalog_snapshot.json` snapshot. In both cases the emitted snapshot
+/// is marked stale and carries a human-readable [CatalogSnapshot.staleReason].
+class CatalogRepository {
+  CatalogRepository({
+    required AppDatabase db,
+    required http.Client httpClient,
+    Future<String> Function()? snapshotLoader,
+  })  : _db = db,
+        _httpClient = httpClient,
+        _snapshotLoader = snapshotLoader ?? _loadBundledSnapshot;
+
+  static const String statusUrl = 'https://freellm.net/status.json';
+  static const String modelsHtmlUrl = 'https://freellm.net/models/';
+  static const String modelsJsonUrl =
+      'https://raw.githubusercontent.com/open-free-llm-api/free-llm-models/main/models.json';
+
+  static const String _sourceUpdatedAtKey = 'sourceUpdatedAt';
+  static const String _isStaleKey = 'isStale';
+  static const String _staleReasonKey = 'staleReason';
+
+  final AppDatabase _db;
+  final http.Client _httpClient;
+  final Future<String> Function() _snapshotLoader;
+
+  /// Emits the cached catalog whenever the underlying tables change.
+  Stream<CatalogSnapshot> watch() {
+    return _combineLatest3(
+      _db.select(_db.providers).watch(),
+      _db.select(_db.models).watch(),
+      _db.select(_db.meta).watch(),
+      (List<Provider> providers, List<ModelRow> models, List<MetaRow> meta) {
+        final metaMap = <String, String>{
+          for (final row in meta) row.key: row.value,
+        };
+        final staleReason = metaMap[_staleReasonKey];
+        return CatalogSnapshot(
+          providers: providers.map(_providerFromRow).toList(),
+          models: models.map(_modelFromRow).toList(),
+          sourceUpdatedAt: DateTime.tryParse(
+            metaMap[_sourceUpdatedAtKey] ?? '',
+          ),
+          isStale: metaMap[_isStaleKey] == 'true',
+          staleReason:
+              staleReason == null || staleReason.isEmpty ? null : staleReason,
+        );
+      },
+    );
+  }
+
+  /// Fetches the live catalog, falling back to cached/asset data on failure.
+  Future<CatalogSnapshot> refresh() async {
+    final statusBody = await _tryFetch(statusUrl);
+    final htmlBody = await _tryFetch(modelsHtmlUrl);
+
+    if (statusBody != null && htmlBody != null) {
+      final providers = StatusJsonSource.parse(statusBody);
+      final models = FreellmHtmlSource.parse(htmlBody);
+      final now = DateTime.now().toUtc();
+      await _writeCatalog(
+        providers,
+        models,
+        now,
+        isStale: false,
+        staleReason: null,
+      );
+      return CatalogSnapshot(
+        providers: providers,
+        models: models,
+        sourceUpdatedAt: now,
+        isStale: false,
+        staleReason: null,
+      );
+    }
+
+    List<ProviderInfo>? providers;
+    if (statusBody != null) {
+      providers = StatusJsonSource.parse(statusBody);
+    }
+
+    List<FreeModel>? models;
+    String? staleReason;
+
+    if (htmlBody != null) {
+      models = FreellmHtmlSource.parse(htmlBody);
+      staleReason = 'status.json unavailable';
+    } else {
+      final modelsJsonBody = await _tryFetch(modelsJsonUrl);
+      if (modelsJsonBody != null) {
+        models = ModelsJsonSource.parse(modelsJsonBody);
+        staleReason =
+            'freellm.net models page unavailable; using models.json fallback';
+      }
+    }
+
+    if (models == null) {
+      return _loadAssetSnapshot('network unavailable');
+    }
+
+    providers ??= await _readProviders();
+    if (providers.isEmpty) {
+      return _loadAssetSnapshot('network unavailable');
+    }
+
+    final now = DateTime.now().toUtc();
+    await _writeCatalog(
+      providers,
+      models,
+      now,
+      isStale: true,
+      staleReason: staleReason,
+    );
+    return CatalogSnapshot(
+      providers: providers,
+      models: models,
+      sourceUpdatedAt: now,
+      isStale: true,
+      staleReason: staleReason,
+    );
+  }
+
+  Future<String?> _tryFetch(String url) async {
+    try {
+      final response = await _httpClient
+          .get(Uri.parse(url))
+          .timeout(const Duration(seconds: 20));
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        return null;
+      }
+      return response.body;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<CatalogSnapshot> _loadAssetSnapshot(String reason) async {
+    try {
+      final body = await _snapshotLoader();
+      final data = CatalogSnapshotCodec.decode(body);
+      final updatedAt = data.sourceUpdatedAt ?? DateTime.now().toUtc();
+      await _writeCatalog(
+        data.providers,
+        data.models,
+        updatedAt,
+        isStale: true,
+        staleReason: reason,
+      );
+      return CatalogSnapshot(
+        providers: data.providers,
+        models: data.models,
+        sourceUpdatedAt: data.sourceUpdatedAt,
+        isStale: true,
+        staleReason: reason,
+      );
+    } catch (_) {
+      return const CatalogSnapshot(
+        providers: <ProviderInfo>[],
+        models: <FreeModel>[],
+        sourceUpdatedAt: null,
+        isStale: true,
+        staleReason: 'network unavailable',
+      );
+    }
+  }
+
+  Future<void> _writeCatalog(
+    List<ProviderInfo> providers,
+    List<FreeModel> models,
+    DateTime updatedAt, {
+    required bool isStale,
+    required String? staleReason,
+  }) async {
+    await _db.transaction(() async {
+      await _db.delete(_db.models).go();
+      await _db.delete(_db.providers).go();
+      await _db.batch((batch) {
+        batch.insertAll(
+          _db.providers,
+          providers.map(_providerToCompanion).toList(),
+        );
+        batch.insertAll(_db.models, models.map(_modelToCompanion).toList());
+      });
+      await _setMeta(_sourceUpdatedAtKey, updatedAt.toUtc().toIso8601String());
+      await _setMeta(_isStaleKey, isStale.toString());
+      await _setMeta(_staleReasonKey, staleReason ?? '');
+    });
+  }
+
+  Future<void> _setMeta(String key, String value) {
+    return _db.into(_db.meta).insertOnConflictUpdate(
+          MetaCompanion.insert(key: key, value: value),
+        );
+  }
+
+  Future<List<ProviderInfo>> _readProviders() async {
+    final rows = await _db.select(_db.providers).get();
+    return rows.map(_providerFromRow).toList();
+  }
+
+  static Future<String> _loadBundledSnapshot() {
+    return rootBundle.loadString('assets/catalog_snapshot.json');
+  }
+
+  static ProviderInfo _providerFromRow(Provider row) {
+    return ProviderInfo(
+      slug: row.slug,
+      name: row.name,
+      baseUrl: row.baseUrl,
+      apiKeyUrl: row.apiKeyUrl,
+      status: row.status,
+      freeModelsCount: row.freeModelsCount,
+      verifiedProtocols:
+          (jsonDecode(row.verifiedProtocols) as List<dynamic>).cast<String>(),
+    );
+  }
+
+  static FreeModel _modelFromRow(ModelRow row) {
+    return FreeModel(
+      rowId: row.rowId,
+      providerSlug: row.providerSlug,
+      providerName: row.providerName,
+      displayName: row.displayName,
+      detailPath: row.detailPath,
+      score: row.score,
+      contextTokens: row.contextTokens,
+      modalities:
+          (jsonDecode(row.modalities) as List<dynamic>).cast<String>().toSet(),
+      rateLimitText: row.rateLimitText,
+      noCreditCard: row.noCreditCard,
+      verified: row.verified,
+      free: row.free,
+      releasedAt: row.releasedAt,
+      statusText: row.statusText,
+    );
+  }
+
+  static ProvidersCompanion _providerToCompanion(ProviderInfo provider) {
+    return ProvidersCompanion.insert(
+      slug: provider.slug,
+      name: provider.name,
+      status: provider.status,
+      freeModelsCount: provider.freeModelsCount,
+      verifiedProtocols: jsonEncode(provider.verifiedProtocols),
+      baseUrl: Value(provider.baseUrl),
+      apiKeyUrl: Value(provider.apiKeyUrl),
+    );
+  }
+
+  static ModelsCompanion _modelToCompanion(FreeModel model) {
+    final modalities = model.modalities.toList()..sort();
+    return ModelsCompanion.insert(
+      rowId: model.rowId,
+      providerSlug: model.providerSlug,
+      providerName: model.providerName,
+      displayName: model.displayName,
+      detailPath: model.detailPath,
+      modalities: jsonEncode(modalities),
+      noCreditCard: model.noCreditCard,
+      verified: model.verified,
+      free: model.free,
+      statusText: model.statusText,
+      score: Value(model.score),
+      contextTokens: Value(model.contextTokens),
+      rateLimitText: Value(model.rateLimitText),
+      releasedAt: Value(model.releasedAt),
+    );
+  }
+}
+
+Stream<R> _combineLatest3<A, B, C, R>(
+  Stream<A> first,
+  Stream<B> second,
+  Stream<C> third,
+  R Function(A, B, C) combine,
+) {
+  late StreamController<R> controller;
+  StreamSubscription<A>? firstSub;
+  StreamSubscription<B>? secondSub;
+  StreamSubscription<C>? thirdSub;
+
+  A? latestA;
+  B? latestB;
+  C? latestC;
+  var hasA = false;
+  var hasB = false;
+  var hasC = false;
+  var doneCount = 0;
+
+  void emit() {
+    if (hasA && hasB && hasC) {
+      controller.add(combine(latestA as A, latestB as B, latestC as C));
+    }
+  }
+
+  void onDone() {
+    doneCount++;
+    if (doneCount == 3) {
+      controller.close();
+    }
+  }
+
+  controller = StreamController<R>(
+    onListen: () {
+      firstSub = first.listen(
+        (value) {
+          latestA = value;
+          hasA = true;
+          emit();
+        },
+        onError: (Object error, StackTrace stack) =>
+            controller.addError(error, stack),
+        onDone: onDone,
+      );
+      secondSub = second.listen(
+        (value) {
+          latestB = value;
+          hasB = true;
+          emit();
+        },
+        onError: (Object error, StackTrace stack) =>
+            controller.addError(error, stack),
+        onDone: onDone,
+      );
+      thirdSub = third.listen(
+        (value) {
+          latestC = value;
+          hasC = true;
+          emit();
+        },
+        onError: (Object error, StackTrace stack) =>
+            controller.addError(error, stack),
+        onDone: onDone,
+      );
+    },
+    onCancel: () async {
+      await firstSub?.cancel();
+      await secondSub?.cancel();
+      await thirdSub?.cancel();
+    },
+  );
+
+  return controller.stream;
+}

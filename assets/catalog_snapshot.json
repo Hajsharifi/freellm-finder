@@ -1,0 +1,5675 @@
+{
+  "sourceUpdatedAt": "2026-11-30T20:30:00.000Z",
+  "providers": [
+    {
+      "slug": "nvidia-nim",
+      "name": "NVIDIA NIM",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiKeyUrl": "https://build.nvidia.com/settings/api-keys",
+      "status": "Operational",
+      "freeModelsCount": 82,
+      "verifiedProtocols": [
+        "OpenAI Chat Completions"
+      ]
+    },
+    {
+      "slug": "modelscope",
+      "name": "ModelScope",
+      "baseUrl": "https://api-inference.modelscope.cn/v1",
+      "apiKeyUrl": "https://modelscope.cn/my/myaccesstoken",
+      "status": "Operational",
+      "freeModelsCount": 33,
+      "verifiedProtocols": [
+        "OpenAI Chat Completions",
+        "OpenAI Responses"
+      ]
+    },
+    {
+      "slug": "cloudflare-workers-ai",
+      "name": "Cloudflare Workers AI",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
+      "apiKeyUrl": "https://dash.cloudflare.com/profile/api-tokens",
+      "status": "Operational",
+      "freeModelsCount": 24,
+      "verifiedProtocols": [
+        "Cloudflare Workers AI native run",
+        "OpenAI Chat Completions"
+      ]
+    },
+    {
+      "slug": "opencode",
+      "name": "OpenCode Zen",
+      "baseUrl": "https://opencode.ai/zen/v1",
+      "apiKeyUrl": "https://opencode.ai/auth",
+      "status": "Operational",
+      "freeModelsCount": 22,
+      "verifiedProtocols": [
+        "OpenAI Chat Completions"
+      ]
+    },
+    {
+      "slug": "openrouter",
+      "name": "OpenRouter",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiKeyUrl": "https://openrouter.ai/workspaces/default/keys",
+      "status": "Operational",
+      "freeModelsCount": 20,
+      "verifiedProtocols": [
+        "OpenAI Chat Completions",
+        "OpenAI Responses"
+      ]
+    },
+    {
+      "slug": "kilo-code",
+      "name": "Kilo Code",
+      "baseUrl": "https://api.kilo.ai/api/gateway",
+      "apiKeyUrl": "https://app.kilo.ai/profile",
+      "status": "Operational",
+      "freeModelsCount": 18,
+      "verifiedProtocols": [
+        "OpenAI SDK-compatible (Chat Completions)"
+      ]
+    },
+    {
+      "slug": "google-gemini",
+      "name": "Google Gemini",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+      "apiKeyUrl": "https://aistudio.google.com/app/apikey",
+      "status": "Operational",
+      "freeModelsCount": 14,
+      "verifiedProtocols": [
+        "Google Gemini native generateContent",
+        "OpenAI Chat Completions"
+      ]
+    },
+    {
+      "slug": "llm7-io",
+      "name": "LLM7.io",
+      "baseUrl": "https://api.llm7.io/v1",
+      "apiKeyUrl": "https://token.llm7.io",
+      "status": "Operational",
+      "freeModelsCount": 11,
+      "verifiedProtocols": [
+        "OpenAI Chat Completions"
+      ]
+    },
+    {
+      "slug": "mistral-ai",
+      "name": "Mistral AI",
+      "baseUrl": "https://api.mistral.ai/v1",
+      "apiKeyUrl": "https://console.mistral.ai/api-keys",
+      "status": "Operational",
+      "freeModelsCount": 10,
+      "verifiedProtocols": [
+        "OpenAI Chat Completions"
+      ]
+    },
+    {
+      "slug": "cohere",
+      "name": "Cohere",
+      "baseUrl": "https://api.cohere.com/v2",
+      "apiKeyUrl": "https://dashboard.cohere.com/api-keys",
+      "status": "Operational",
+      "freeModelsCount": 10,
+      "verifiedProtocols": [
+        "OpenAI SDK-compatible (Chat Completions v2)"
+      ]
+    },
+    {
+      "slug": "groq",
+      "name": "Groq",
+      "baseUrl": "https://api.groq.com/openai/v1",
+      "apiKeyUrl": "https://console.groq.com/keys",
+      "status": "Operational",
+      "freeModelsCount": 9,
+      "verifiedProtocols": [
+        "OpenAI Chat Completions",
+        "OpenAI Responses"
+      ]
+    },
+    {
+      "slug": "ovhcloud-ai-endpoints",
+      "name": "OVHcloud AI Endpoints",
+      "baseUrl": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+      "apiKeyUrl": "https://www.ovhcloud.com/en/public-cloud/ai-endpoints/catalog/",
+      "status": "Operational",
+      "freeModelsCount": 8,
+      "verifiedProtocols": [
+        "OpenAI SDK-compatible (Chat Completions)"
+      ]
+    },
+    {
+      "slug": "agnes-ai",
+      "name": "Agnes AI",
+      "baseUrl": "https://apihub.agnes-ai.com/v1",
+      "apiKeyUrl": "https://platform.agnes-ai.com/settings/apiKeys",
+      "status": "Operational",
+      "freeModelsCount": 6,
+      "verifiedProtocols": [
+        "OpenAI Chat Completions",
+        "OpenAI Responses"
+      ]
+    },
+    {
+      "slug": "aion-labs",
+      "name": "Aion Labs",
+      "baseUrl": "https://api.aionlabs.ai/v1",
+      "apiKeyUrl": "https://www.aionlabs.ai/app/api-keys/",
+      "status": "Operational",
+      "freeModelsCount": 4,
+      "verifiedProtocols": [
+        "Aion REST API (not OpenAI-compatible)"
+      ]
+    },
+    {
+      "slug": "gonka-broker",
+      "name": "Gonka Broker",
+      "baseUrl": "https://proxy.gonkabroker.com/v1",
+      "apiKeyUrl": "https://app.gonkabroker.com/signup",
+      "status": "Operational",
+      "freeModelsCount": 4,
+      "verifiedProtocols": [
+        "OpenAI Compatible"
+      ]
+    },
+    {
+      "slug": "z-ai-zhipu-ai",
+      "name": "Z AI (Zhipu AI)",
+      "baseUrl": "https://open.bigmodel.cn/api/paas/v4",
+      "apiKeyUrl": "https://open.bigmodel.cn/usercenter/apikeys",
+      "status": "Operational",
+      "freeModelsCount": 4,
+      "verifiedProtocols": [
+        "OpenAI Chat Completions"
+      ]
+    },
+    {
+      "slug": "perch-ai",
+      "name": "Perch AI",
+      "baseUrl": null,
+      "apiKeyUrl": null,
+      "status": "Operational",
+      "freeModelsCount": 3,
+      "verifiedProtocols": [
+        "No public API — web, desktop and CLI chat workbench only; bring your own API key on any plan."
+      ]
+    },
+    {
+      "slug": "chutes-ai",
+      "name": "Chutes.ai",
+      "baseUrl": "https://api.chutes.ai/v1",
+      "apiKeyUrl": "https://chutes.ai/",
+      "status": "Operational",
+      "freeModelsCount": 2,
+      "verifiedProtocols": [
+        "OpenAI SDK-compatible (Chat Completions)"
+      ]
+    },
+    {
+      "slug": "glhf-chat",
+      "name": "Glhf.chat",
+      "baseUrl": "https://glhf.chat/api/openai/v1",
+      "apiKeyUrl": "https://glhf.chat/",
+      "status": "Operational",
+      "freeModelsCount": 2,
+      "verifiedProtocols": [
+        "OpenAI SDK-compatible (Chat Completions)"
+      ]
+    },
+    {
+      "slug": "grok-(xai)",
+      "name": "Grok (xAI)",
+      "baseUrl": "https://api.x.ai/v1",
+      "apiKeyUrl": "https://console.x.ai/",
+      "status": "Operational",
+      "freeModelsCount": 2,
+      "verifiedProtocols": [
+        "OpenAI SDK-compatible (Chat Completions)"
+      ]
+    },
+    {
+      "slug": "siliconflow",
+      "name": "SiliconFlow",
+      "baseUrl": "https://api.siliconflow.cn/v1",
+      "apiKeyUrl": "https://cloud.siliconflow.cn/account/ak",
+      "status": "Operational",
+      "freeModelsCount": 2,
+      "verifiedProtocols": [
+        "OpenAI Chat Completions"
+      ]
+    },
+    {
+      "slug": "ollama-cloud",
+      "name": "Ollama Cloud",
+      "baseUrl": "https://ollama.com/v1",
+      "apiKeyUrl": "https://ollama.com/settings/keys",
+      "status": "Operational",
+      "freeModelsCount": 2,
+      "verifiedProtocols": [
+        "Ollama API + OpenAI-compatible wrapper"
+      ]
+    },
+    {
+      "slug": "cline",
+      "name": "Cline",
+      "baseUrl": null,
+      "apiKeyUrl": null,
+      "status": "Operational",
+      "freeModelsCount": 2,
+      "verifiedProtocols": [
+        "Cline has a separate OpenAI-compatible API; the promotional FREE models listed here are CLI/IDE only"
+      ]
+    }
+  ],
+  "models": [
+    {
+      "rowId": "/models/google-gemini/gemini-4-hydrogen",
+      "providerSlug": "google-gemini",
+      "providerName": "Google Gemini",
+      "displayName": "gemini 4 hydrogen",
+      "detailPath": "/models/google-gemini/gemini-4-hydrogen",
+      "score": 92,
+      "contextTokens": 1048576,
+      "modalities": [
+        "audio",
+        "reasoning",
+        "vision"
+      ],
+      "rateLimitText": "Varies by model and account",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-11-12T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/moonshotai-kimi-k3-1-pro",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "moonshotai/kimi-k3.1-pro",
+      "detailPath": "/models/nvidia-nim/moonshotai-kimi-k3-1-pro",
+      "score": 89,
+      "contextTokens": 1048576,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-10-23T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/z-ai-glm-5-3-flash",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "z-ai/glm-5.3-flash",
+      "detailPath": "/models/nvidia-nim/z-ai-glm-5-3-flash",
+      "score": 88,
+      "contextTokens": 1048576,
+      "modalities": [
+        "image",
+        "pdf",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-26T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/stepfun-ai-step-5-preview",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "stepfun-ai/step-5-preview",
+      "detailPath": "/models/nvidia-nim/stepfun-ai-step-5-preview",
+      "score": 85,
+      "contextTokens": 262144,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-11-30T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/google-gemini/gemini-3-8-flash",
+      "providerSlug": "google-gemini",
+      "providerName": "Google Gemini",
+      "displayName": "gemini 3.8 flash",
+      "detailPath": "/models/google-gemini/gemini-3-8-flash",
+      "score": 83,
+      "contextTokens": 1048576,
+      "modalities": [
+        "audio",
+        "image",
+        "pdf",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-09-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/llm7-io/deepseek-v4-flash-0731",
+      "providerSlug": "llm7-io",
+      "providerName": "LLM7.io",
+      "displayName": "deepseek-v4-flash-0731",
+      "detailPath": "/models/llm7-io/deepseek-v4-flash-0731",
+      "score": 83,
+      "contextTokens": 400000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "60 RPM, 250 req/hr (free token)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-07-31T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/google-gemini/gemini-3-7-flash",
+      "providerSlug": "google-gemini",
+      "providerName": "Google Gemini",
+      "displayName": "gemini 3.7 flash",
+      "detailPath": "/models/google-gemini/gemini-3-7-flash",
+      "score": 83,
+      "contextTokens": 1048576,
+      "modalities": [
+        "audio",
+        "image",
+        "pdf",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-13T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/gonka-broker/zai-org-glm-5-3-flash",
+      "providerSlug": "gonka-broker",
+      "providerName": "Gonka Broker",
+      "displayName": "zai-org/glm-5.3-flash",
+      "detailPath": "/models/gonka-broker/zai-org-glm-5-3-flash",
+      "score": 82,
+      "contextTokens": 400000,
+      "modalities": [
+        "image",
+        "pdf",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "~1M tokens/month (shared, varies by model)",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-08-26T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/openrouter/baidu-ernie-5-5-flash-preview",
+      "providerSlug": "openrouter",
+      "providerName": "OpenRouter",
+      "displayName": "baidu: ernie-5.5-flash-preview (free)",
+      "detailPath": "/models/openrouter/baidu-ernie-5-5-flash-preview",
+      "score": 82,
+      "contextTokens": 1024000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "200 req/day (free tier)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-11-23T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/groq/qwen-qwen3-8-27b",
+      "providerSlug": "groq",
+      "providerName": "Groq",
+      "displayName": "qwen/qwen3.8-27b",
+      "detailPath": "/models/groq/qwen-qwen3-8-27b",
+      "score": 82,
+      "contextTokens": 131000,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "30 RPM, 1,000 RPD, 8,000 TPM, 200,000 TPD",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-14T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/llm7-io/glm-5-3-flash",
+      "providerSlug": "llm7-io",
+      "providerName": "LLM7.io",
+      "displayName": "glm-5.3-flash",
+      "detailPath": "/models/llm7-io/glm-5-3-flash",
+      "score": 81,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning",
+        "vision"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-26T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/ovhcloud-ai-endpoints/qwen3-8-27b",
+      "providerSlug": "ovhcloud-ai-endpoints",
+      "providerName": "OVHcloud AI Endpoints",
+      "displayName": "qwen3.8-27b",
+      "detailPath": "/models/ovhcloud-ai-endpoints/qwen3-8-27b",
+      "score": 80,
+      "contextTokens": 262000,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "2 RPM (anonymous)",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-08-14T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/opencode/glm-5-3",
+      "providerSlug": "opencode",
+      "providerName": "OpenCode Zen",
+      "displayName": "glm-5.3",
+      "detailPath": "/models/opencode/glm-5-3",
+      "score": 79,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-18T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/gonka-broker/deepseek-ai-deepseek-v4-flash-0731",
+      "providerSlug": "gonka-broker",
+      "providerName": "Gonka Broker",
+      "displayName": "deepseek-ai/deepseek-v4-flash-0731",
+      "detailPath": "/models/gonka-broker/deepseek-ai-deepseek-v4-flash-0731",
+      "score": 79,
+      "contextTokens": 400000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "~1M tokens/month (shared, varies by model)",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-07-31T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/deepseek-ai-deepseek-v4-1-flash",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "deepseek-ai/deepseek-v4.1-flash",
+      "detailPath": "/models/nvidia-nim/deepseek-ai-deepseek-v4-1-flash",
+      "score": 79,
+      "contextTokens": 1048576,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-10-17T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/opencode/qwen3-8-max",
+      "providerSlug": "opencode",
+      "providerName": "OpenCode Zen",
+      "displayName": "qwen3.8 max",
+      "detailPath": "/models/opencode/qwen3-8-max",
+      "score": 79,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning",
+        "vision"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-09-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/qwen-qwen3-8-flash-next",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "qwen/qwen3.8-flash-next",
+      "detailPath": "/models/modelscope/qwen-qwen3-8-flash-next",
+      "score": 78,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-26T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/opencode/glm-5-3-flash",
+      "providerSlug": "opencode",
+      "providerName": "OpenCode Zen",
+      "displayName": "glm-5.3-flash",
+      "detailPath": "/models/opencode/glm-5-3-flash",
+      "score": 77,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning",
+        "vision"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-26T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/minimaxai-minimax-m3-1-flash",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "minimaxai/minimax-m3.1-flash",
+      "detailPath": "/models/nvidia-nim/minimaxai-minimax-m3-1-flash",
+      "score": 77,
+      "contextTokens": 1048576,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-10-19T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/google-gemini/gemini-3-6-flash",
+      "providerSlug": "google-gemini",
+      "providerName": "Google Gemini",
+      "displayName": "gemini 3.6 flash",
+      "detailPath": "/models/google-gemini/gemini-3-6-flash",
+      "score": 77,
+      "contextTokens": 1048576,
+      "modalities": [
+        "audio",
+        "image",
+        "pdf",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-07-21T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/ollama-cloud/deepseek-v4-pro",
+      "providerSlug": "ollama-cloud",
+      "providerName": "Ollama Cloud",
+      "displayName": "deepseek-v4-pro",
+      "detailPath": "/models/ollama-cloud/deepseek-v4-pro",
+      "score": 75,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Session/weekly limits (unpublished)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-13T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/llm7-io/glm-5-2",
+      "providerSlug": "llm7-io",
+      "providerName": "LLM7.io",
+      "displayName": "glm-5.2",
+      "detailPath": "/models/llm7-io/glm-5-2",
+      "score": 73,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-06-16T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/zhipuai-glm-5-2",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "glm-5.1",
+      "detailPath": "/models/modelscope/zhipuai-glm-5-2",
+      "score": 73,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-06-16T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cloudflare-workers-ai/cf-qwen-qwen3-8-27b",
+      "providerSlug": "cloudflare-workers-ai",
+      "providerName": "Cloudflare Workers AI",
+      "displayName": "@cf/qwen/qwen3.8-27b",
+      "detailPath": "/models/cloudflare-workers-ai/cf-qwen-qwen3-8-27b",
+      "score": 73,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-14T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/qwen-qwen3-8-27b",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "qwen/qwen3.8-27b",
+      "detailPath": "/models/modelscope/qwen-qwen3-8-27b",
+      "score": 72,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-14T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/deepseek-ai-deepseek-v4-pro-0813",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "deepseek-ai/deepseek-v4-pro-0813",
+      "detailPath": "/models/modelscope/deepseek-ai-deepseek-v4-pro-0813",
+      "score": 72,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-13T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/moonshotai-kimi-k2-6",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "moonshotai/kimi-k2.6",
+      "detailPath": "/models/nvidia-nim/moonshotai-kimi-k2-6",
+      "score": 72,
+      "contextTokens": 262144,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-04-20T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/google-gemini/gemini-3-5-flash",
+      "providerSlug": "google-gemini",
+      "providerName": "Google Gemini",
+      "displayName": "gemini 3.5 flash",
+      "detailPath": "/models/google-gemini/gemini-3-5-flash",
+      "score": 72,
+      "contextTokens": 1048576,
+      "modalities": [
+        "audio",
+        "image",
+        "pdf",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "15 RPM, 1,500 RPD",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-05-19T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/openrouter/stealth-crouton-alpha",
+      "providerSlug": "openrouter",
+      "providerName": "OpenRouter",
+      "displayName": "crouton alpha",
+      "detailPath": "/models/openrouter/stealth-crouton-alpha",
+      "score": 71,
+      "contextTokens": 1048576,
+      "modalities": [
+        "audio",
+        "image",
+        "pdf",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "200 req/day (free tier)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-11-03T01:38:50.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-nemotron-3-5-super-vl-120b-a12b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nemotron 3.5 super vl 120b a12b",
+      "detailPath": "/models/nvidia-nim/nvidia-nemotron-3-5-super-vl-120b-a12b",
+      "score": 71,
+      "contextTokens": 1048576,
+      "modalities": [
+        "reasoning",
+        "vision"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-10-15T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/openrouter/particle-ai-particle-1",
+      "providerSlug": "openrouter",
+      "providerName": "OpenRouter",
+      "displayName": "particle ai: particle-1 (free)",
+      "detailPath": "/models/openrouter/particle-ai-particle-1",
+      "score": 71,
+      "contextTokens": 1048576,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "200 req/day (free tier)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-10-28T17:18:13.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/llm7-io/deepseek-v4-pro",
+      "providerSlug": "llm7-io",
+      "providerName": "LLM7.io",
+      "displayName": "deepseek v4 pro",
+      "detailPath": "/models/llm7-io/deepseek-v4-pro",
+      "score": 70,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-13T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/opencode/glm-5-2",
+      "providerSlug": "opencode",
+      "providerName": "OpenCode Zen",
+      "displayName": "glm-5.2",
+      "detailPath": "/models/opencode/glm-5-2",
+      "score": 70,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-06-16T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/opencode/deepseek-v4-1-flash",
+      "providerSlug": "opencode",
+      "providerName": "OpenCode Zen",
+      "displayName": "deepseek v4.1 flash",
+      "detailPath": "/models/opencode/deepseek-v4-1-flash",
+      "score": 69,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning",
+        "vision"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-10-17T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/openrouter/recursive-flint-v1-0",
+      "providerSlug": "openrouter",
+      "providerName": "OpenRouter",
+      "displayName": "recursive: flint (free)",
+      "detailPath": "/models/openrouter/recursive-flint-v1-0",
+      "score": 69,
+      "contextTokens": 262144,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "200 req/day (free tier)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-10-21T22:46:05.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cloudflare-workers-ai/cf-deepseek-ai-deepseek-v4-1-flash-1017",
+      "providerSlug": "cloudflare-workers-ai",
+      "providerName": "Cloudflare Workers AI",
+      "displayName": "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+      "detailPath": "/models/cloudflare-workers-ai/cf-deepseek-ai-deepseek-v4-1-flash-1017",
+      "score": 69,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-10-17T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/deepseek-ai-deepseek-v4-1-flash",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "deepseek-ai/deepseek-v4.1-flash",
+      "detailPath": "/models/modelscope/deepseek-ai-deepseek-v4-1-flash",
+      "score": 69,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-10-17T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/openrouter/xingchen-agi-xing4-0-29b-a4b",
+      "providerSlug": "openrouter",
+      "providerName": "OpenRouter",
+      "displayName": "xingchen: xing4.0 29b a4b (free)",
+      "detailPath": "/models/openrouter/xingchen-agi-xing4-0-29b-a4b",
+      "score": 69,
+      "contextTokens": 262144,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "200 req/day (free tier)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-10-16T19:04:56.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/ollama-cloud/minimax-m3",
+      "providerSlug": "ollama-cloud",
+      "providerName": "Ollama Cloud",
+      "displayName": "minimax-m3",
+      "detailPath": "/models/ollama-cloud/minimax-m3",
+      "score": 68,
+      "contextTokens": 512000,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "Session/weekly limits (unpublished)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-06-01T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/openrouter/nvidia-nemotron-3-5-super-vl",
+      "providerSlug": "openrouter",
+      "providerName": "OpenRouter",
+      "displayName": "nvidia: nemotron 3.5 super vl (free)",
+      "detailPath": "/models/openrouter/nvidia-nemotron-3-5-super-vl",
+      "score": 68,
+      "contextTokens": 1000000,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "200 req/day (free tier)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-10-15T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/openrouter/nvidia-nemotron-3-ultra-550b-a55b",
+      "providerSlug": "openrouter",
+      "providerName": "OpenRouter",
+      "displayName": "nvidia: nemotron 3 ultra (free)",
+      "detailPath": "/models/openrouter/nvidia-nemotron-3-ultra-550b-a55b",
+      "score": 67,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "200 req/day (free tier)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-06-04T05:33:28.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/kilo-code/recursive-flint-v1-0-free",
+      "providerSlug": "kilo-code",
+      "providerName": "Kilo Code",
+      "displayName": "recursive/flint-v1.0:free",
+      "detailPath": "/models/kilo-code/recursive-flint-v1-0-free",
+      "score": 67,
+      "contextTokens": 262000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "200 req/hr",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-10-21T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/opencode/kimi-k3",
+      "providerSlug": "opencode",
+      "providerName": "OpenCode Zen",
+      "displayName": "kimi k3",
+      "detailPath": "/models/opencode/kimi-k3",
+      "score": 67,
+      "contextTokens": 1048576,
+      "modalities": [
+        "reasoning",
+        "vision"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-07-16T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/opencode/deepseek-v4-pro",
+      "providerSlug": "opencode",
+      "providerName": "OpenCode Zen",
+      "displayName": "deepseek v4 pro",
+      "detailPath": "/models/opencode/deepseek-v4-pro",
+      "score": 67,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-13T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/kilo-code/xingchen-agi-xing4-0-29b-a4b-free",
+      "providerSlug": "kilo-code",
+      "providerName": "Kilo Code",
+      "displayName": "xingchen-agi/xing4.0-29b-a4b:free",
+      "detailPath": "/models/kilo-code/xingchen-agi-xing4-0-29b-a4b-free",
+      "score": 67,
+      "contextTokens": 262000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "200 req/hr",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-10-16T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/kilo-code/nvidia-nemotron-3-5-super-vl-free",
+      "providerSlug": "kilo-code",
+      "providerName": "Kilo Code",
+      "displayName": "nvidia/nemotron-3.5-super-vl:free",
+      "detailPath": "/models/kilo-code/nvidia-nemotron-3-5-super-vl-free",
+      "score": 66,
+      "contextTokens": 1000000,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "200 req/hr",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-10-15T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/deepseek-ai-deepseek-v4-pro",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "deepseek-ai/deepseek-v4-pro",
+      "detailPath": "/models/modelscope/deepseek-ai-deepseek-v4-pro",
+      "score": 66,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-13T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/openrouter/apodex-apodex-1-1-mini",
+      "providerSlug": "openrouter",
+      "providerName": "OpenRouter",
+      "displayName": "apodex: apodex 1.1 mini (free)",
+      "detailPath": "/models/openrouter/apodex-apodex-1-1-mini",
+      "score": 66,
+      "contextTokens": 262144,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "200 req/day (free tier)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-10-01T17:22:15.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/kilo-code/stealth-glyph-cluster",
+      "providerSlug": "kilo-code",
+      "providerName": "Kilo Code",
+      "displayName": "stealth/glyph-cluster",
+      "detailPath": "/models/kilo-code/stealth-glyph-cluster",
+      "score": 66,
+      "contextTokens": 256000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "200 req/hr",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-10-07T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/opencode/mistral-large-4",
+      "providerSlug": "opencode",
+      "providerName": "OpenCode Zen",
+      "displayName": "mistral large 4",
+      "detailPath": "/models/opencode/mistral-large-4",
+      "score": 66,
+      "contextTokens": 1048576,
+      "modalities": [
+        "reasoning",
+        "vision"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-10-29T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/kilo-code/nvidia-nemotron-3-ultra-550b-a55b-free",
+      "providerSlug": "kilo-code",
+      "providerName": "Kilo Code",
+      "displayName": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "detailPath": "/models/kilo-code/nvidia-nemotron-3-ultra-550b-a55b-free",
+      "score": 65,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "200 req/hr",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-06-04T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/perch-ai/perch-ai-deepseek-v4-1-flash-1017",
+      "providerSlug": "perch-ai",
+      "providerName": "Perch AI",
+      "displayName": "deepseek v4.1 flash 1017",
+      "detailPath": "/models/perch-ai/perch-ai-deepseek-v4-1-flash-1017",
+      "score": 65,
+      "contextTokens": 0,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "See provider page",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-10-17T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/llm7-io/minimax-m3",
+      "providerSlug": "llm7-io",
+      "providerName": "LLM7.io",
+      "displayName": "minimax-m3",
+      "detailPath": "/models/llm7-io/minimax-m3",
+      "score": 64,
+      "contextTokens": 1048576,
+      "modalities": [
+        "reasoning",
+        "vision"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-06-01T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/opencode/deepseek-v4-flash",
+      "providerSlug": "opencode",
+      "providerName": "OpenCode Zen",
+      "displayName": "deepseek v4 flash",
+      "detailPath": "/models/opencode/deepseek-v4-flash",
+      "score": 64,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-07-31T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/openrouter/dots-studio-dots-3-note-preview",
+      "providerSlug": "openrouter",
+      "providerName": "OpenRouter",
+      "displayName": "dots studio: dots3-note preview (free)",
+      "detailPath": "/models/openrouter/dots-studio-dots-3-note-preview",
+      "score": 64,
+      "contextTokens": 512000,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "200 req/day (free tier)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-14T04:06:01.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/deepseek-ai-deepseek-v4-flash",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "deepseek-ai/deepseek-v4-flash",
+      "detailPath": "/models/modelscope/deepseek-ai-deepseek-v4-flash",
+      "score": 64,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-07-31T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/agnes-ai/agnes-3-0-flash",
+      "providerSlug": "agnes-ai",
+      "providerName": "Agnes AI",
+      "displayName": "agnes-3.0-flash",
+      "detailPath": "/models/agnes-ai/agnes-3-0-flash",
+      "score": 64,
+      "contextTokens": 256000,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text",
+        "vision"
+      ],
+      "rateLimitText": "Dynamic (30 RPM)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-09-01T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/ovhcloud-ai-endpoints/qwen3-6-27b",
+      "providerSlug": "ovhcloud-ai-endpoints",
+      "providerName": "OVHcloud AI Endpoints",
+      "displayName": "qwen3.6-27b",
+      "detailPath": "/models/ovhcloud-ai-endpoints/qwen3-6-27b",
+      "score": 63,
+      "contextTokens": 262000,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "2 RPM (anonymous)",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-04-22T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/google-gemini/gemini-3-5-flash-lite",
+      "providerSlug": "google-gemini",
+      "providerName": "Google Gemini",
+      "displayName": "gemini 3.5 flash-lite",
+      "detailPath": "/models/google-gemini/gemini-3-5-flash-lite",
+      "score": 63,
+      "contextTokens": 1048576,
+      "modalities": [
+        "audio",
+        "image",
+        "pdf",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-07-21T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/llm7-io/minimax-m2-7",
+      "providerSlug": "llm7-io",
+      "providerName": "LLM7.io",
+      "displayName": "minimax-m2.7",
+      "detailPath": "/models/llm7-io/minimax-m2-7",
+      "score": 63,
+      "contextTokens": 180000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "60 RPM, 250 req/hr (free token)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-03-18T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/openrouter/liquid-lfm-3-1-7b",
+      "providerSlug": "openrouter",
+      "providerName": "OpenRouter",
+      "displayName": "liquidai: lfm3-1.7b (free)",
+      "detailPath": "/models/openrouter/liquid-lfm-3-1-7b",
+      "score": 63,
+      "contextTokens": 262144,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "200 req/day (free tier)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-10-27T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/opencode/qwen3-8-flash",
+      "providerSlug": "opencode",
+      "providerName": "OpenCode Zen",
+      "displayName": "qwen3.8 flash",
+      "detailPath": "/models/opencode/qwen3-8-flash",
+      "score": 62,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning",
+        "vision"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-26T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/opencode/glm-5",
+      "providerSlug": "opencode",
+      "providerName": "OpenCode Zen",
+      "displayName": "glm-5",
+      "detailPath": "/models/opencode/glm-5",
+      "score": 62,
+      "contextTokens": 204800,
+      "modalities": [
+        "reasoning"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-03-15T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/kilo-code/dots-studio-dots-3-note-preview-free",
+      "providerSlug": "kilo-code",
+      "providerName": "Kilo Code",
+      "displayName": "dots-studio/dots-3-note-preview:free",
+      "detailPath": "/models/kilo-code/dots-studio-dots-3-note-preview-free",
+      "score": 62,
+      "contextTokens": 512000,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "200 req/hr",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-08-14T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/openrouter/nvidia-nemotron-3-5-lightning",
+      "providerSlug": "openrouter",
+      "providerName": "OpenRouter",
+      "displayName": "nvidia: nemotron 3.5 lightning (free)",
+      "detailPath": "/models/openrouter/nvidia-nemotron-3-5-lightning",
+      "score": 62,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "200 req/day (free tier)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-11T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-nemotron-3-ultra-550b-a55b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nemotron 3 ultra 550b a55b",
+      "detailPath": "/models/nvidia-nim/nvidia-nemotron-3-ultra-550b-a55b",
+      "score": 61,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-06-04T05:33:28.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/meta-muse-glimmer-30b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "muse glimmer 30b",
+      "detailPath": "/models/nvidia-nim/meta-muse-glimmer-30b",
+      "score": 61,
+      "contextTokens": 131072,
+      "modalities": [
+        "reasoning",
+        "vision"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-10T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/opencode/minimax-m3",
+      "providerSlug": "opencode",
+      "providerName": "OpenCode Zen",
+      "displayName": "minimax-m3",
+      "detailPath": "/models/opencode/minimax-m3",
+      "score": 61,
+      "contextTokens": 1048576,
+      "modalities": [
+        "reasoning",
+        "vision"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-06-01T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/kilo-code/nvidia-nemotron-3-5-lightning-free",
+      "providerSlug": "kilo-code",
+      "providerName": "Kilo Code",
+      "displayName": "nvidia/nemotron-3.5-lightning:free",
+      "detailPath": "/models/kilo-code/nvidia-nemotron-3-5-lightning-free",
+      "score": 60,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "200 req/hr",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-08-11T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/kilo-code/poolside-laguna-s-2-1-free",
+      "providerSlug": "kilo-code",
+      "providerName": "Kilo Code",
+      "displayName": "poolside/laguna-s-2.1:free",
+      "detailPath": "/models/kilo-code/poolside-laguna-s-2-1-free",
+      "score": 60,
+      "contextTokens": 262000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "200 req/hr",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-07-21T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/01-ai-yi-large",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "01-ai/yi-large",
+      "detailPath": "/models/nvidia-nim/01-ai-yi-large",
+      "score": 60,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/meta-codellama-70b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "meta/codellama-70b",
+      "detailPath": "/models/nvidia-nim/meta-codellama-70b",
+      "score": 60,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-llama3-chatqa-1-5-70b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/llama3-chatqa-1.5-70b",
+      "detailPath": "/models/nvidia-nim/nvidia-llama3-chatqa-1-5-70b",
+      "score": 60,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/writer-palmyra-fin-70b-32k",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "writer/palmyra-fin-70b-32k",
+      "detailPath": "/models/nvidia-nim/writer-palmyra-fin-70b-32k",
+      "score": 60,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/writer-palmyra-med-70b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "writer/palmyra-med-70b",
+      "detailPath": "/models/nvidia-nim/writer-palmyra-med-70b",
+      "score": 60,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/writer-palmyra-med-70b-32k",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "writer/palmyra-med-70b-32k",
+      "detailPath": "/models/nvidia-nim/writer-palmyra-med-70b-32k",
+      "score": 60,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/opencode/qwen3-6-plus",
+      "providerSlug": "opencode",
+      "providerName": "OpenCode Zen",
+      "displayName": "qwen3.6 plus",
+      "detailPath": "/models/opencode/qwen3-6-plus",
+      "score": 59,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning",
+        "vision"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-04-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/opencode/kimi-k2-6",
+      "providerSlug": "opencode",
+      "providerName": "OpenCode Zen",
+      "displayName": "kimi k2.6",
+      "detailPath": "/models/opencode/kimi-k2-6",
+      "score": 59,
+      "contextTokens": 262144,
+      "modalities": [
+        "reasoning",
+        "vision"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-04-20T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/mistralai-mistral-large-4-1t-a52b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "mistralai/mistral-large-4-1t-a52b",
+      "detailPath": "/models/nvidia-nim/mistralai-mistral-large-4-1t-a52b",
+      "score": 59,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/agnes-ai/agnes-2-5-flash",
+      "providerSlug": "agnes-ai",
+      "providerName": "Agnes AI",
+      "displayName": "agnes-2.5-flash",
+      "detailPath": "/models/agnes-ai/agnes-2-5-flash",
+      "score": 59,
+      "contextTokens": 256000,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text",
+        "vision"
+      ],
+      "rateLimitText": "Dynamic (30 RPM)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-07-01T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/gonka-broker/minimaxai-minimax-m2-7",
+      "providerSlug": "gonka-broker",
+      "providerName": "Gonka Broker",
+      "displayName": "minimaxai/minimax-m2.7",
+      "detailPath": "/models/gonka-broker/minimaxai-minimax-m2-7",
+      "score": 59,
+      "contextTokens": 200000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "~1M tokens/month (shared, varies by model)",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-03-18T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/minimax-minimax-m3",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "minimax-m3",
+      "detailPath": "/models/modelscope/minimax-minimax-m3",
+      "score": 59,
+      "contextTokens": 512000,
+      "modalities": [
+        "reasoning",
+        "vision"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": false,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-06-01T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/kilo-code/poolside-laguna-xs-2-1-free",
+      "providerSlug": "kilo-code",
+      "providerName": "Kilo Code",
+      "displayName": "poolside/laguna-xs-2.1:free",
+      "detailPath": "/models/kilo-code/poolside-laguna-xs-2-1-free",
+      "score": 58,
+      "contextTokens": 262000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "200 req/hr",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-07-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/opencode/minimax-m2-5",
+      "providerSlug": "opencode",
+      "providerName": "OpenCode Zen",
+      "displayName": "minimax-m2.5",
+      "detailPath": "/models/opencode/minimax-m2-5",
+      "score": 58,
+      "contextTokens": 204800,
+      "modalities": [
+        "reasoning"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-02-12T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/ovhcloud-ai-endpoints/qwen3-5-397b-a17b",
+      "providerSlug": "ovhcloud-ai-endpoints",
+      "providerName": "OVHcloud AI Endpoints",
+      "displayName": "qwen3.5-397b-a17b",
+      "detailPath": "/models/ovhcloud-ai-endpoints/qwen3-5-397b-a17b",
+      "score": 58,
+      "contextTokens": 262000,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "2 RPM (anonymous)",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-02-16T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/perch-ai/perch-ai-glm-5-3-flash",
+      "providerSlug": "perch-ai",
+      "providerName": "Perch AI",
+      "displayName": "glm 5.3 flash",
+      "detailPath": "/models/perch-ai/perch-ai-glm-5-3-flash",
+      "score": 58,
+      "contextTokens": 0,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "See provider page",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-26T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/opencode/glm-5-1",
+      "providerSlug": "opencode",
+      "providerName": "OpenCode Zen",
+      "displayName": "glm-5.1",
+      "detailPath": "/models/opencode/glm-5-1",
+      "score": 57,
+      "contextTokens": 200000,
+      "modalities": [
+        "reasoning"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-04-07T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/poolside-laguna-xs-2-1",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "poolside/laguna-xs-2.1",
+      "detailPath": "/models/nvidia-nim/poolside-laguna-xs-2-1",
+      "score": 57,
+      "contextTokens": 262144,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-07-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/openrouter/google-gemma-4-31b-it",
+      "providerSlug": "openrouter",
+      "providerName": "OpenRouter",
+      "displayName": "google: gemma 4 31b (free)",
+      "detailPath": "/models/openrouter/google-gemma-4-31b-it",
+      "score": 57,
+      "contextTokens": 262144,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "200 req/day (free tier)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-04-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/openrouter/nvidia-nemotron-3-nano-omni-30b-a3b-reasoning",
+      "providerSlug": "openrouter",
+      "providerName": "OpenRouter",
+      "displayName": "nvidia: nemotron 3 nano omni (free)",
+      "detailPath": "/models/openrouter/nvidia-nemotron-3-nano-omni-30b-a3b-reasoning",
+      "score": 57,
+      "contextTokens": 256000,
+      "modalities": [
+        "audio",
+        "image",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "200 req/day (free tier)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-04-28T16:18:15.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/openrouter/cohere-north-mini-code",
+      "providerSlug": "openrouter",
+      "providerName": "OpenRouter",
+      "displayName": "cohere: north mini code (free)",
+      "detailPath": "/models/openrouter/cohere-north-mini-code",
+      "score": 57,
+      "contextTokens": 256000,
+      "modalities": [
+        "code",
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "200 req/day (free tier)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-06-09T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/openrouter/scaledown-toolcall",
+      "providerSlug": "openrouter",
+      "providerName": "OpenRouter",
+      "displayName": "scaledown: toolcall (free)",
+      "detailPath": "/models/openrouter/scaledown-toolcall",
+      "score": 57,
+      "contextTokens": 1000000,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "200 req/day (free tier)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/openrouter/liquid-lfm-2-5-2-6b",
+      "providerSlug": "openrouter",
+      "providerName": "OpenRouter",
+      "displayName": "liquidai: lfm2.5-2.6b (free)",
+      "detailPath": "/models/openrouter/liquid-lfm-2-5-2-6b",
+      "score": 56,
+      "contextTokens": 65536,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "200 req/day (free tier)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-04T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/openrouter/google-gemma-4-26b-a4b-it",
+      "providerSlug": "openrouter",
+      "providerName": "OpenRouter",
+      "displayName": "google: gemma 4 26b a4b  (free)",
+      "detailPath": "/models/openrouter/google-gemma-4-26b-a4b-it",
+      "score": 56,
+      "contextTokens": 262144,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "200 req/day (free tier)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-04-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/stepfun-ai-step-3-7-flash",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "stepfun-ai/step-3.7-flash",
+      "detailPath": "/models/modelscope/stepfun-ai-step-3-7-flash",
+      "score": 56,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-05-29T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/ibm-granite-34b-code-instruct",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "ibm/granite-34b-code-instruct",
+      "detailPath": "/models/nvidia-nim/ibm-granite-34b-code-instruct",
+      "score": 55,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/kilo-code/nvidia-nemotron-3-nano-omni-30b-a3b-reasoning-free",
+      "providerSlug": "kilo-code",
+      "providerName": "Kilo Code",
+      "displayName": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "detailPath": "/models/kilo-code/nvidia-nemotron-3-nano-omni-30b-a3b-reasoning-free",
+      "score": 55,
+      "contextTokens": 256000,
+      "modalities": [
+        "audio",
+        "image",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "200 req/hr",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-04-28T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/kilo-code/cohere-north-mini-code-free",
+      "providerSlug": "kilo-code",
+      "providerName": "Kilo Code",
+      "displayName": "cohere/north-mini-code:free",
+      "detailPath": "/models/kilo-code/cohere-north-mini-code-free",
+      "score": 55,
+      "contextTokens": 256000,
+      "modalities": [
+        "code",
+        "text"
+      ],
+      "rateLimitText": "200 req/hr",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-06-09T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/kilo-code/cohere-north-mini-code-free#2",
+      "providerSlug": "kilo-code",
+      "providerName": "Kilo Code",
+      "displayName": "cohere/north-mini-code:free",
+      "detailPath": "/models/kilo-code/cohere-north-mini-code-free",
+      "score": 55,
+      "contextTokens": 256000,
+      "modalities": [
+        "code",
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "200 req/hr",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-06-09T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/kilo-code/reflection-beam-free",
+      "providerSlug": "kilo-code",
+      "providerName": "Kilo Code",
+      "displayName": "reflection/beam-free",
+      "detailPath": "/models/kilo-code/reflection-beam-free",
+      "score": 55,
+      "contextTokens": 1000000,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "200 req/hr",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/kilo-code/nvidia-nemotron-3-super-120b-a12b-free",
+      "providerSlug": "kilo-code",
+      "providerName": "Kilo Code",
+      "displayName": "nvidia/nemotron-3-super-120b-a12b:free",
+      "detailPath": "/models/kilo-code/nvidia-nemotron-3-super-120b-a12b-free",
+      "score": 55,
+      "contextTokens": 262000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "200 req/hr",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-03-11T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/kilo-code/liquid-lfm-2-5-2-6b-free",
+      "providerSlug": "kilo-code",
+      "providerName": "Kilo Code",
+      "displayName": "liquid/lfm-2.5-2.6b:free",
+      "detailPath": "/models/kilo-code/liquid-lfm-2-5-2-6b-free",
+      "score": 55,
+      "contextTokens": 64000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "200 req/hr",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-08-04T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/kilo-code/dots-studio-dots-3-note-preview-free#2",
+      "providerSlug": "kilo-code",
+      "providerName": "Kilo Code",
+      "displayName": "dots-studio/dots-3-note-preview:free",
+      "detailPath": "/models/kilo-code/dots-studio-dots-3-note-preview-free",
+      "score": 54,
+      "contextTokens": 512000,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "200 req/hr",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/opencode/minimax-m2-7",
+      "providerSlug": "opencode",
+      "providerName": "OpenCode Zen",
+      "displayName": "minimax-m2.7",
+      "detailPath": "/models/opencode/minimax-m2-7",
+      "score": 53,
+      "contextTokens": 204800,
+      "modalities": [
+        "reasoning"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-03-18T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/z-ai-zhipu-ai/glm-4-7-flash",
+      "providerSlug": "z-ai-zhipu-ai",
+      "providerName": "Z AI (Zhipu AI)",
+      "displayName": "glm-4.7-flash",
+      "detailPath": "/models/z-ai-zhipu-ai/glm-4-7-flash",
+      "score": 53,
+      "contextTokens": 200000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "1 concurrent request",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-12-22T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/bigcode-starcoder2-15b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "bigcode/starcoder2-15b",
+      "detailPath": "/models/nvidia-nim/bigcode-starcoder2-15b",
+      "score": 53,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-nvclip",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/nvclip",
+      "detailPath": "/models/nvidia-nim/nvidia-nvclip",
+      "score": 53,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/google-deplot",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "google/deplot",
+      "detailPath": "/models/nvidia-nim/google-deplot",
+      "score": 53,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/google-gemma-2b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "google/gemma-2b",
+      "detailPath": "/models/nvidia-nim/google-gemma-2b",
+      "score": 53,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/google-recurrentgemma-2b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "google/recurrentgemma-2b",
+      "detailPath": "/models/nvidia-nim/google-recurrentgemma-2b",
+      "score": 53,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/microsoft-kosmos-2",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "microsoft/kosmos-2",
+      "detailPath": "/models/nvidia-nim/microsoft-kosmos-2",
+      "score": 53,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/microsoft-phi-3-vision-128k-instruct",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "microsoft/phi-3-vision-128k-instruct",
+      "detailPath": "/models/nvidia-nim/microsoft-phi-3-vision-128k-instruct",
+      "score": 53,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/microsoft-phi-3-5-moe-instruct",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "microsoft/phi-3.5-moe-instruct",
+      "detailPath": "/models/nvidia-nim/microsoft-phi-3-5-moe-instruct",
+      "score": 53,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/mistralai-mixtral-8x22b-v0-1",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "mistralai/mixtral-8x22b-v0.1",
+      "detailPath": "/models/nvidia-nim/mistralai-mixtral-8x22b-v0-1",
+      "score": 53,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-llama-3-1-nemotron-51b-instruct",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/llama-3.1-nemotron-51b-instruct",
+      "detailPath": "/models/nvidia-nim/nvidia-llama-3-1-nemotron-51b-instruct",
+      "score": 53,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-nemotron-4-340b-instruct",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/nemotron-4-340b-instruct",
+      "detailPath": "/models/nvidia-nim/nvidia-nemotron-4-340b-instruct",
+      "score": 53,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-nemotron-4-340b-reward",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/nemotron-4-340b-reward",
+      "detailPath": "/models/nvidia-nim/nvidia-nemotron-4-340b-reward",
+      "score": 53,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-nemotron-parse",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/nemotron-parse",
+      "detailPath": "/models/nvidia-nim/nvidia-nemotron-parse",
+      "score": 53,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-neva-22b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/neva-22b",
+      "detailPath": "/models/nvidia-nim/nvidia-neva-22b",
+      "score": 53,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-riva-translate-4b-instruct",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/riva-translate-4b-instruct",
+      "detailPath": "/models/nvidia-nim/nvidia-riva-translate-4b-instruct",
+      "score": 53,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-vila",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/vila",
+      "detailPath": "/models/nvidia-nim/nvidia-vila",
+      "score": 53,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/writer-palmyra-creative-122b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "writer/palmyra-creative-122b",
+      "detailPath": "/models/nvidia-nim/writer-palmyra-creative-122b",
+      "score": 53,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cloudflare-workers-ai/cf-openai-gpt-oss-120b",
+      "providerSlug": "cloudflare-workers-ai",
+      "providerName": "Cloudflare Workers AI",
+      "displayName": "@cf/openai/gpt-oss-120b",
+      "detailPath": "/models/cloudflare-workers-ai/cf-openai-gpt-oss-120b",
+      "score": 52,
+      "contextTokens": 128000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "10K neurons/day (shared)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-08-05T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/opencode/kimi-k2-5",
+      "providerSlug": "opencode",
+      "providerName": "OpenCode Zen",
+      "displayName": "kimi k2.5",
+      "detailPath": "/models/opencode/kimi-k2-5",
+      "score": 52,
+      "contextTokens": 262144,
+      "modalities": [
+        "reasoning",
+        "vision"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-01-27T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/agnes-ai/agnes-video-2-5-flash",
+      "providerSlug": "agnes-ai",
+      "providerName": "Agnes AI",
+      "displayName": "agnes-video-2.5-flash",
+      "detailPath": "/models/agnes-ai/agnes-video-2-5-flash",
+      "score": 52,
+      "contextTokens": 4096,
+      "modalities": [
+        "video"
+      ],
+      "rateLimitText": "2 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/agnes-ai/agnes-image-2-1-flash",
+      "providerSlug": "agnes-ai",
+      "providerName": "Agnes AI",
+      "displayName": "agnes-image-2.1-flash",
+      "detailPath": "/models/agnes-ai/agnes-image-2-1-flash",
+      "score": 52,
+      "contextTokens": 4096,
+      "modalities": [
+        "image"
+      ],
+      "rateLimitText": "30 RPM (1K)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/agnes-ai/agnes-image-2-0-flash",
+      "providerSlug": "agnes-ai",
+      "providerName": "Agnes AI",
+      "displayName": "agnes-image-2.0-flash",
+      "detailPath": "/models/agnes-ai/agnes-image-2-0-flash",
+      "score": 52,
+      "contextTokens": 4096,
+      "modalities": [
+        "image"
+      ],
+      "rateLimitText": "30 RPM (1K)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/mistral-ai/mistral-medium-3-5-128b",
+      "providerSlug": "mistral-ai",
+      "providerName": "Mistral AI",
+      "displayName": "mistral medium 3.5 (128b)",
+      "detailPath": "/models/mistral-ai/mistral-medium-3-5-128b",
+      "score": 52,
+      "contextTokens": 256000,
+      "modalities": [
+        "image",
+        "pdf",
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "~1 RPS, 500K TPM",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-04-30T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/google-gemma-4-31b-it",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "gemma 4 31b it",
+      "detailPath": "/models/nvidia-nim/google-gemma-4-31b-it",
+      "score": 51,
+      "contextTokens": 262144,
+      "modalities": [
+        "reasoning",
+        "vision"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-04-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cloudflare-workers-ai/cf-baai-bge-large-en-v1-5",
+      "providerSlug": "cloudflare-workers-ai",
+      "providerName": "Cloudflare Workers AI",
+      "displayName": "@cf/baai/bge-large-en-v1.5",
+      "detailPath": "/models/cloudflare-workers-ai/cf-baai-bge-large-en-v1-5",
+      "score": 51,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-nemotron-3-nano-omni-30b-a3b-reasoning",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nemotron 3 nano omni 30b a3b reasoning",
+      "detailPath": "/models/nvidia-nim/nvidia-nemotron-3-nano-omni-30b-a3b-reasoning",
+      "score": 51,
+      "contextTokens": 256000,
+      "modalities": [
+        "audio",
+        "reasoning",
+        "vision"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-04-28T16:18:15.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/adept-fuyu-8b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "adept/fuyu-8b",
+      "detailPath": "/models/nvidia-nim/adept-fuyu-8b",
+      "score": 51,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/aisingapore-sea-lion-7b-instruct",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "aisingapore/sea-lion-7b-instruct",
+      "detailPath": "/models/nvidia-nim/aisingapore-sea-lion-7b-instruct",
+      "score": 51,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/deepseek-ai-deepseek-coder-6-7b-instruct",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "deepseek-ai/deepseek-coder-6.7b-instruct",
+      "detailPath": "/models/nvidia-nim/deepseek-ai-deepseek-coder-6-7b-instruct",
+      "score": 51,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/google-codegemma-1-1-7b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "google/codegemma-1.1-7b",
+      "detailPath": "/models/nvidia-nim/google-codegemma-1-1-7b",
+      "score": 51,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/google-codegemma-7b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "google/codegemma-7b",
+      "detailPath": "/models/nvidia-nim/google-codegemma-7b",
+      "score": 51,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/ibm-granite-3-0-8b-instruct",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "ibm/granite-3.0-8b-instruct",
+      "detailPath": "/models/nvidia-nim/ibm-granite-3-0-8b-instruct",
+      "score": 51,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/ibm-granite-8b-code-instruct",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "ibm/granite-8b-code-instruct",
+      "detailPath": "/models/nvidia-nim/ibm-granite-8b-code-instruct",
+      "score": 51,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nv-mistralai-mistral-nemo-12b-instruct",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nv-mistralai/mistral-nemo-12b-instruct",
+      "detailPath": "/models/nvidia-nim/nv-mistralai-mistral-nemo-12b-instruct",
+      "score": 51,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-mistral-nemo-minitron-8b-8k-instruct",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/mistral-nemo-minitron-8b-8k-instruct",
+      "detailPath": "/models/nvidia-nim/nvidia-mistral-nemo-minitron-8b-8k-instruct",
+      "score": 51,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/zyphra-zamba2-7b-instruct",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "zyphra/zamba2-7b-instruct",
+      "detailPath": "/models/nvidia-nim/zyphra-zamba2-7b-instruct",
+      "score": 51,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/nex-agi-nex-n2-5-pro",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "nex-agi/nex-n2.5-pro",
+      "detailPath": "/models/modelscope/nex-agi-nex-n2-5-pro",
+      "score": 51,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/z-ai-zhipu-ai/glm-4-6v-flash",
+      "providerSlug": "z-ai-zhipu-ai",
+      "providerName": "Z AI (Zhipu AI)",
+      "displayName": "glm-4.6v-flash",
+      "detailPath": "/models/z-ai-zhipu-ai/glm-4-6v-flash",
+      "score": 51,
+      "contextTokens": 128000,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "1 concurrent request",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-09-30T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/google-gemini/gemma-4-31b-it",
+      "providerSlug": "google-gemini",
+      "providerName": "Google Gemini",
+      "displayName": "gemma 4 31b it",
+      "detailPath": "/models/google-gemini/gemma-4-31b-it",
+      "score": 51,
+      "contextTokens": 262144,
+      "modalities": [
+        "reasoning",
+        "vision"
+      ],
+      "rateLimitText": "Varies by model and account",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-04-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-nemotron-3-super-120b-a12b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nemotron 3 super 120b a12b",
+      "detailPath": "/models/nvidia-nim/nvidia-nemotron-3-super-120b-a12b",
+      "score": 51,
+      "contextTokens": 262144,
+      "modalities": [
+        "reasoning"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-03-11T16:07:19.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/kilo-code/kilo-auto-free",
+      "providerSlug": "kilo-code",
+      "providerName": "Kilo Code",
+      "displayName": "kilo-auto/free",
+      "detailPath": "/models/kilo-code/kilo-auto-free",
+      "score": 50,
+      "contextTokens": 256000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "200 req/hr",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/opencode/qwen3-5-plus",
+      "providerSlug": "opencode",
+      "providerName": "OpenCode Zen",
+      "displayName": "qwen3.5 plus",
+      "detailPath": "/models/opencode/qwen3-5-plus",
+      "score": 50,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning",
+        "vision"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-02-16T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/ovhcloud-ai-endpoints/qwen3-5-9b",
+      "providerSlug": "ovhcloud-ai-endpoints",
+      "providerName": "OVHcloud AI Endpoints",
+      "displayName": "qwen3.5-9b",
+      "detailPath": "/models/ovhcloud-ai-endpoints/qwen3-5-9b",
+      "score": 50,
+      "contextTokens": 262000,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "2 RPM (anonymous)",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-03-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/qwen-qwen3-5-397b-a17b",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "qwen/qwen3.5-397b-a17b",
+      "detailPath": "/models/modelscope/qwen-qwen3-5-397b-a17b",
+      "score": 50,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-02-16T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cloudflare-workers-ai/cf-google-gemma-4-26b-a4b-it",
+      "providerSlug": "cloudflare-workers-ai",
+      "providerName": "Cloudflare Workers AI",
+      "displayName": "@cf/google/gemma-4-26b-a4b-it",
+      "detailPath": "/models/cloudflare-workers-ai/cf-google-gemma-4-26b-a4b-it",
+      "score": 50,
+      "contextTokens": 256000,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "10K neurons/day (shared)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-04-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cloudflare-workers-ai/cf-zai-org-glm-4-7-flash",
+      "providerSlug": "cloudflare-workers-ai",
+      "providerName": "Cloudflare Workers AI",
+      "displayName": "@cf/zai-org/glm-4.7-flash",
+      "detailPath": "/models/cloudflare-workers-ai/cf-zai-org-glm-4-7-flash",
+      "score": 50,
+      "contextTokens": 131000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "10K neurons/day (shared)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-01-19T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/google-gemini/gemma-4-26b-a4b-it",
+      "providerSlug": "google-gemini",
+      "providerName": "Google Gemini",
+      "displayName": "gemma 4 26b a4b it",
+      "detailPath": "/models/google-gemini/gemma-4-26b-a4b-it",
+      "score": 50,
+      "contextTokens": 262144,
+      "modalities": [
+        "reasoning",
+        "vision"
+      ],
+      "rateLimitText": "Varies by model and account",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-04-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/google-diffusiongemma-26b-a4b-it",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "google/diffusiongemma-26b-a4b-it",
+      "detailPath": "/models/nvidia-nim/google-diffusiongemma-26b-a4b-it",
+      "score": 49,
+      "contextTokens": 8192,
+      "modalities": [
+        "text",
+        "vision"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-06-10T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/google-gemini/gemini-2-5-flash",
+      "providerSlug": "google-gemini",
+      "providerName": "Google Gemini",
+      "displayName": "gemini 2.5 flash",
+      "detailPath": "/models/google-gemini/gemini-2-5-flash",
+      "score": 49,
+      "contextTokens": 1048576,
+      "modalities": [
+        "audio",
+        "image",
+        "pdf",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-05-20T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/llm7-io/mistral-nemo-instruct-2407",
+      "providerSlug": "llm7-io",
+      "providerName": "LLM7.io",
+      "displayName": "mistral-nemo-instruct-2407",
+      "detailPath": "/models/llm7-io/mistral-nemo-instruct-2407",
+      "score": 49,
+      "contextTokens": 128000,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Not published",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2024-07-18T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/google-gemini/gemini-3-1-flash-lite",
+      "providerSlug": "google-gemini",
+      "providerName": "Google Gemini",
+      "displayName": "gemini 3.1 flash-lite",
+      "detailPath": "/models/google-gemini/gemini-3-1-flash-lite",
+      "score": 49,
+      "contextTokens": 1048576,
+      "modalities": [
+        "audio",
+        "image",
+        "pdf",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-03-03T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/mistralai-codestral-22b-instruct-v0-1",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "mistralai/codestral-22b-instruct-v0.1",
+      "detailPath": "/models/nvidia-nim/mistralai-codestral-22b-instruct-v0-1",
+      "score": 49,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2024-05-29T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/qwen-qwen3-5-122b-a10b",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "qwen/qwen3.5-122b-a10b",
+      "detailPath": "/models/modelscope/qwen-qwen3-5-122b-a10b",
+      "score": 49,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-02-24T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/llm7-io/gemma4-31b",
+      "providerSlug": "llm7-io",
+      "providerName": "LLM7.io",
+      "displayName": "gemma 4 31b it",
+      "detailPath": "/models/llm7-io/gemma4-31b",
+      "score": 49,
+      "contextTokens": 262144,
+      "modalities": [
+        "reasoning",
+        "vision"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-04-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/llm7-io/codestral-latest",
+      "providerSlug": "llm7-io",
+      "providerName": "LLM7.io",
+      "displayName": "codestral-latest",
+      "detailPath": "/models/llm7-io/codestral-latest",
+      "score": 48,
+      "contextTokens": 32000,
+      "modalities": [
+        "code",
+        "text"
+      ],
+      "rateLimitText": "Not published",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2024-05-29T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/google-gemini/gemini-2-5-pro",
+      "providerSlug": "google-gemini",
+      "providerName": "Google Gemini",
+      "displayName": "gemini 2.5 pro",
+      "detailPath": "/models/google-gemini/gemini-2-5-pro",
+      "score": 48,
+      "contextTokens": 1048576,
+      "modalities": [
+        "audio",
+        "image",
+        "pdf",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "5 RPM, 50 RPD",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-06-05T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/agnes-ai/agnes-image-2-5-flash",
+      "providerSlug": "agnes-ai",
+      "providerName": "Agnes AI",
+      "displayName": "agnes-image-2.5-flash",
+      "detailPath": "/models/agnes-ai/agnes-image-2-5-flash",
+      "score": 48,
+      "contextTokens": 4096,
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "rateLimitText": "100 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-10-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-ising-calibration-1-5-31b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/ising-calibration-1.5-31b",
+      "detailPath": "/models/nvidia-nim/nvidia-ising-calibration-1-5-31b",
+      "score": 48,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-riva-translate-4b-instruct-v2",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/riva-translate-4b-instruct-v2",
+      "detailPath": "/models/nvidia-nim/nvidia-riva-translate-4b-instruct-v2",
+      "score": 48,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-nemotron-3-5-lightning-30b-a3b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "detailPath": "/models/nvidia-nim/nvidia-nemotron-3-5-lightning-30b-a3b",
+      "score": 48,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-nemotron-parse-2-0",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/nemotron-parse-2.0",
+      "detailPath": "/models/nvidia-nim/nvidia-nemotron-parse-2-0",
+      "score": 48,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-nemotron-3-5-bolt-e4b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/nemotron-3.5-bolt-e4b",
+      "detailPath": "/models/nvidia-nim/nvidia-nemotron-3-5-bolt-e4b",
+      "score": 48,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/mistral-ai/codestral",
+      "providerSlug": "mistral-ai",
+      "providerName": "Mistral AI",
+      "displayName": "codestral",
+      "detailPath": "/models/mistral-ai/codestral",
+      "score": 47,
+      "contextTokens": 128000,
+      "modalities": [
+        "code",
+        "text"
+      ],
+      "rateLimitText": "~1 RPS, 500K TPM",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/ovhcloud-ai-endpoints/mistral-small-3-2-24b-instruct",
+      "providerSlug": "ovhcloud-ai-endpoints",
+      "providerName": "OVHcloud AI Endpoints",
+      "displayName": "mistral-small-3.2-24b-instruct",
+      "detailPath": "/models/ovhcloud-ai-endpoints/mistral-small-3-2-24b-instruct",
+      "score": 47,
+      "contextTokens": 128000,
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "rateLimitText": "2 RPM (anonymous)",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2025-06-20T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-cosmos-reason2-8b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/cosmos-reason2-8b",
+      "detailPath": "/models/nvidia-nim/nvidia-cosmos-reason2-8b",
+      "score": 47,
+      "contextTokens": 131072,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-12-01T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/opencompass-compassjudger-1-32b-instruct",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "opencompass/compassjudger-1-32b-instruct",
+      "detailPath": "/models/modelscope/opencompass-compassjudger-1-32b-instruct",
+      "score": 47,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/xgenerationlab-xiyansql-qwencoder-32b-2412",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "xgenerationlab/xiyansql-qwencoder-32b-2412",
+      "detailPath": "/models/modelscope/xgenerationlab-xiyansql-qwencoder-32b-2412",
+      "score": 47,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/xgenerationlab-xiyansql-qwencoder-32b-2504",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "xgenerationlab/xiyansql-qwencoder-32b-2504",
+      "detailPath": "/models/modelscope/xgenerationlab-xiyansql-qwencoder-32b-2504",
+      "score": 47,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cohere/command-r",
+      "providerSlug": "cohere",
+      "providerName": "Cohere",
+      "displayName": "command r+",
+      "detailPath": "/models/cohere/command-r",
+      "score": 46,
+      "contextTokens": 128000,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "20 RPM",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cohere/command-r7b",
+      "providerSlug": "cohere",
+      "providerName": "Cohere",
+      "displayName": "command r7b",
+      "detailPath": "/models/cohere/command-r7b",
+      "score": 46,
+      "contextTokens": 128000,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "20 RPM",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cohere/command-r7b-arabic",
+      "providerSlug": "cohere",
+      "providerName": "Cohere",
+      "displayName": "command r7b arabic",
+      "detailPath": "/models/cohere/command-r7b-arabic",
+      "score": 46,
+      "contextTokens": 128000,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "20 RPM",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/ovhcloud-ai-endpoints/qwen2-5-vl-72b-instruct",
+      "providerSlug": "ovhcloud-ai-endpoints",
+      "providerName": "OVHcloud AI Endpoints",
+      "displayName": "qwen2.5-vl-72b-instruct",
+      "detailPath": "/models/ovhcloud-ai-endpoints/qwen2-5-vl-72b-instruct",
+      "score": 46,
+      "contextTokens": 32000,
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "rateLimitText": "2 RPM (anonymous)",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2025-01-26T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/ibm-granite-3-0-3b-a800m-instruct",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "ibm/granite-3.0-3b-a800m-instruct",
+      "detailPath": "/models/nvidia-nim/ibm-granite-3-0-3b-a800m-instruct",
+      "score": 46,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/openrouter/google-lyria-3-pro-preview",
+      "providerSlug": "openrouter",
+      "providerName": "OpenRouter",
+      "displayName": "google: lyria 3 pro preview",
+      "detailPath": "/models/openrouter/google-lyria-3-pro-preview",
+      "score": 46,
+      "contextTokens": 1048576,
+      "modalities": [
+        "audio",
+        "image",
+        "text"
+      ],
+      "rateLimitText": "200 req/day (free tier)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-03-30T21:48:06.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/openrouter/google-lyria-3-clip-preview",
+      "providerSlug": "openrouter",
+      "providerName": "OpenRouter",
+      "displayName": "google: lyria 3 clip preview",
+      "detailPath": "/models/openrouter/google-lyria-3-clip-preview",
+      "score": 46,
+      "contextTokens": 1048576,
+      "modalities": [
+        "audio",
+        "image",
+        "text"
+      ],
+      "rateLimitText": "200 req/day (free tier)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-03-30T21:47:35.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/llm7-io/gpt-oss-20b",
+      "providerSlug": "llm7-io",
+      "providerName": "LLM7.io",
+      "displayName": "gpt-oss:20b",
+      "detailPath": "/models/llm7-io/gpt-oss-20b",
+      "score": 45,
+      "contextTokens": 128000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Not published",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-08-05T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cloudflare-workers-ai/cf-meta-llama-4-scout-17b-16e-instruct",
+      "providerSlug": "cloudflare-workers-ai",
+      "providerName": "Cloudflare Workers AI",
+      "displayName": "@cf/meta/llama-4-scout-17b-16e-instruct",
+      "detailPath": "/models/cloudflare-workers-ai/cf-meta-llama-4-scout-17b-16e-instruct",
+      "score": 45,
+      "contextTokens": 131000,
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "rateLimitText": "10K neurons/day (shared)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-04-05T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cloudflare-workers-ai/cf-mistralai-mistral-small-3-1-24b-instruct",
+      "providerSlug": "cloudflare-workers-ai",
+      "providerName": "Cloudflare Workers AI",
+      "displayName": "@cf/mistralai/mistral-small-3.1-24b-instruct",
+      "detailPath": "/models/cloudflare-workers-ai/cf-mistralai-mistral-small-3-1-24b-instruct",
+      "score": 45,
+      "contextTokens": 128000,
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "rateLimitText": "10K neurons/day (shared)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-03-17T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/ovhcloud-ai-endpoints/gpt-oss-120b",
+      "providerSlug": "ovhcloud-ai-endpoints",
+      "providerName": "OVHcloud AI Endpoints",
+      "displayName": "gpt-oss-120b",
+      "detailPath": "/models/ovhcloud-ai-endpoints/gpt-oss-120b",
+      "score": 45,
+      "contextTokens": 131000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "2 RPM (anonymous)",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2025-08-05T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cohere/aya-expanse-32b",
+      "providerSlug": "cohere",
+      "providerName": "Cohere",
+      "displayName": "aya expanse 32b",
+      "detailPath": "/models/cohere/aya-expanse-32b",
+      "score": 45,
+      "contextTokens": 128000,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "20 RPM",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2024-10-24T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/google-gemini/gemini-2-5-flash-lite",
+      "providerSlug": "google-gemini",
+      "providerName": "Google Gemini",
+      "displayName": "gemini 2.5 flash-lite",
+      "detailPath": "/models/google-gemini/gemini-2-5-flash-lite",
+      "score": 45,
+      "contextTokens": 1048576,
+      "modalities": [
+        "audio",
+        "image",
+        "pdf",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-06-17T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/stepfun-ai-step-3-5-flash",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "stepfun-ai/step-3.5-flash",
+      "detailPath": "/models/modelscope/stepfun-ai-step-3-5-flash",
+      "score": 45,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-04-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/z-ai-zhipu-ai/glm-4-5-flash",
+      "providerSlug": "z-ai-zhipu-ai",
+      "providerName": "Z AI (Zhipu AI)",
+      "displayName": "glm-4.5-flash",
+      "detailPath": "/models/z-ai-zhipu-ai/glm-4-5-flash",
+      "score": 45,
+      "contextTokens": 128000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "1 concurrent request",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-07-28T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/groq/openai-gpt-oss-120b-2",
+      "providerSlug": "groq",
+      "providerName": "Groq",
+      "displayName": "gpt-oss 120b",
+      "detailPath": "/models/groq/openai-gpt-oss-120b-2",
+      "score": 45,
+      "contextTokens": 131072,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "30 RPM, 1,000 RPD, 8,000 TPM, 200,000 TPD",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-08-05T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cloudflare-workers-ai/cf-baai-bge-m3",
+      "providerSlug": "cloudflare-workers-ai",
+      "providerName": "Cloudflare Workers AI",
+      "displayName": "@cf/baai/bge-m3",
+      "detailPath": "/models/cloudflare-workers-ai/cf-baai-bge-m3",
+      "score": 44,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cloudflare-workers-ai/cf-ibm-granite-granite-4-0-h-micro",
+      "providerSlug": "cloudflare-workers-ai",
+      "providerName": "Cloudflare Workers AI",
+      "displayName": "@cf/ibm-granite/granite-4.0-h-micro",
+      "detailPath": "/models/cloudflare-workers-ai/cf-ibm-granite-granite-4-0-h-micro",
+      "score": 44,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cloudflare-workers-ai/cf-baai-bge-small-en-v1-5",
+      "providerSlug": "cloudflare-workers-ai",
+      "providerName": "Cloudflare Workers AI",
+      "displayName": "@cf/baai/bge-small-en-v1.5",
+      "detailPath": "/models/cloudflare-workers-ai/cf-baai-bge-small-en-v1-5",
+      "score": 44,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cloudflare-workers-ai/cf-baai-bge-base-en-v1-5",
+      "providerSlug": "cloudflare-workers-ai",
+      "providerName": "Cloudflare Workers AI",
+      "displayName": "@cf/baai/bge-base-en-v1.5",
+      "detailPath": "/models/cloudflare-workers-ai/cf-baai-bge-base-en-v1-5",
+      "score": 44,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cloudflare-workers-ai/cf-aisingapore-gemma-sea-lion-v4-27b-it",
+      "providerSlug": "cloudflare-workers-ai",
+      "providerName": "Cloudflare Workers AI",
+      "displayName": "@cf/aisingapore/gemma-sea-lion-v4-27b-it",
+      "detailPath": "/models/cloudflare-workers-ai/cf-aisingapore-gemma-sea-lion-v4-27b-it",
+      "score": 44,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cloudflare-workers-ai/cf-openai-gpt-oss-20b",
+      "providerSlug": "cloudflare-workers-ai",
+      "providerName": "Cloudflare Workers AI",
+      "displayName": "@cf/openai/gpt-oss-20b",
+      "detailPath": "/models/cloudflare-workers-ai/cf-openai-gpt-oss-20b",
+      "score": 44,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cloudflare-workers-ai/cf-moondream-moondream3-1-9b-a2b",
+      "providerSlug": "cloudflare-workers-ai",
+      "providerName": "Cloudflare Workers AI",
+      "displayName": "@cf/moondream/moondream3.1-9b-a2b",
+      "detailPath": "/models/cloudflare-workers-ai/cf-moondream-moondream3-1-9b-a2b",
+      "score": 44,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cloudflare-workers-ai/cf-zai-org-glm-5-3",
+      "providerSlug": "cloudflare-workers-ai",
+      "providerName": "Cloudflare Workers AI",
+      "displayName": "@cf/zai-org/glm-5.3",
+      "detailPath": "/models/cloudflare-workers-ai/cf-zai-org-glm-5-3",
+      "score": 44,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cloudflare-workers-ai/cf-thinkingmachines-inkling-2-small",
+      "providerSlug": "cloudflare-workers-ai",
+      "providerName": "Cloudflare Workers AI",
+      "displayName": "@cf/thinkingmachines/inkling-2-small",
+      "detailPath": "/models/cloudflare-workers-ai/cf-thinkingmachines-inkling-2-small",
+      "score": 44,
+      "contextTokens": 8192,
+      "modalities": [
+        "reasoning"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cline/cline-free-nemotron-3-5-super-vl",
+      "providerSlug": "cline",
+      "providerName": "Cline",
+      "displayName": "cline-free/nemotron-3.5-super-vl",
+      "detailPath": "/models/cline/cline-free-nemotron-3-5-super-vl",
+      "score": 44,
+      "contextTokens": 0,
+      "modalities": [
+        "text",
+        "vision"
+      ],
+      "rateLimitText": "See provider page",
+      "noCreditCard": false,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-10-15T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/aion-labs/aion-labs-aion-3-0",
+      "providerSlug": "aion-labs",
+      "providerName": "Aion Labs",
+      "displayName": "aion-labs/aion-3.0",
+      "detailPath": "/models/aion-labs/aion-labs-aion-3-0",
+      "score": 44,
+      "contextTokens": 128000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "15 RPM, 20K TPD",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-05-05T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/medaibase-antangelmed",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "medaibase/antangelmed",
+      "detailPath": "/models/modelscope/medaibase-antangelmed",
+      "score": 44,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/musepublic-qwen-image-edit",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "musepublic/qwen-image-edit",
+      "detailPath": "/models/modelscope/musepublic-qwen-image-edit",
+      "score": 44,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/opengvlab-internvl3-5-241b-a28b",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "opengvlab/internvl3_5-241b-a28b",
+      "detailPath": "/models/modelscope/opengvlab-internvl3-5-241b-a28b",
+      "score": 44,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/paddlepaddle-ernie-4-5-21b-a3b-pt",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "paddlepaddle/ernie-4.5-21b-a3b-pt",
+      "detailPath": "/models/modelscope/paddlepaddle-ernie-4-5-21b-a3b-pt",
+      "score": 44,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/paddlepaddle-ernie-4-5-300b-a47b-pt",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "paddlepaddle/ernie-4.5-300b-a47b-pt",
+      "detailPath": "/models/modelscope/paddlepaddle-ernie-4-5-300b-a47b-pt",
+      "score": 44,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/paddlepaddle-ernie-4-5-vl-28b-a3b-pt",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "paddlepaddle/ernie-4.5-vl-28b-a3b-pt",
+      "detailPath": "/models/modelscope/paddlepaddle-ernie-4-5-vl-28b-a3b-pt",
+      "score": 44,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/qwen-qwen-image-edit",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "qwen/qwen-image-edit",
+      "detailPath": "/models/modelscope/qwen-qwen-image-edit",
+      "score": 44,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/shanghai-ai-laboratory-intern-s1",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "shanghai_ai_laboratory/intern-s1",
+      "detailPath": "/models/modelscope/shanghai-ai-laboratory-intern-s1",
+      "score": 44,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/shanghai-ai-laboratory-intern-s2-preview",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "shanghai_ai_laboratory/intern-s2-preview",
+      "detailPath": "/models/modelscope/shanghai-ai-laboratory-intern-s2-preview",
+      "score": 44,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/early-access-ea-29b-a4b",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "early-access/ea-29b-a4b",
+      "detailPath": "/models/modelscope/early-access-ea-29b-a4b",
+      "score": 44,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/mistral-ai/mistral-small-4",
+      "providerSlug": "mistral-ai",
+      "providerName": "Mistral AI",
+      "displayName": "mistral small 4",
+      "detailPath": "/models/mistral-ai/mistral-small-4",
+      "score": 44,
+      "contextTokens": 256000,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "~1 RPS, 500K TPM",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-03-16T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cohere/aya-vision-32b",
+      "providerSlug": "cohere",
+      "providerName": "Cohere",
+      "displayName": "aya vision 32b",
+      "detailPath": "/models/cohere/aya-vision-32b",
+      "score": 44,
+      "contextTokens": 16000,
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "rateLimitText": "20 RPM",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2025-03-04T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/llm7-io/nemotron-3-nano-30b",
+      "providerSlug": "llm7-io",
+      "providerName": "LLM7.io",
+      "displayName": "nemotron-3-nano:30b",
+      "detailPath": "/models/llm7-io/nemotron-3-nano-30b",
+      "score": 44,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "60 RPM, 250 req/hr (free token)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-12-15T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/zhipuai-glm-4-7-flash",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "glm-4.7-flashx",
+      "detailPath": "/models/modelscope/zhipuai-glm-4-7-flash",
+      "score": 43,
+      "contextTokens": 200000,
+      "modalities": [
+        "reasoning"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-01-19T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/mistralai-mistral-large-2-instruct",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "mistralai/mistral-large-2-instruct",
+      "detailPath": "/models/nvidia-nim/mistralai-mistral-large-2-instruct",
+      "score": 43,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2024-11-18T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/aion-labs/aion-labs-aion-3-0-mini",
+      "providerSlug": "aion-labs",
+      "providerName": "Aion Labs",
+      "displayName": "aion-labs/aion-3.0-mini",
+      "detailPath": "/models/aion-labs/aion-labs-aion-3-0-mini",
+      "score": 43,
+      "contextTokens": 128000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "15 RPM, 20K TPD",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-05-14T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/groq/openai-gpt-oss-20b-2",
+      "providerSlug": "groq",
+      "providerName": "Groq",
+      "displayName": "gpt-oss 20b",
+      "detailPath": "/models/groq/openai-gpt-oss-20b-2",
+      "score": 43,
+      "contextTokens": 131072,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "30 RPM, 1,000 RPD, 8,000 TPM, 200,000 TPD",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-08-05T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-llama-3-1-nemotron-ultra-253b-v1",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/llama-3.1-nemotron-ultra-253b-v1",
+      "detailPath": "/models/nvidia-nim/nvidia-llama-3-1-nemotron-ultra-253b-v1",
+      "score": 43,
+      "contextTokens": 131072,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-04-07T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cohere/command-a-111b",
+      "providerSlug": "cohere",
+      "providerName": "Cohere",
+      "displayName": "command a (111b)",
+      "detailPath": "/models/cohere/command-a-111b",
+      "score": 43,
+      "contextTokens": 256000,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "20 RPM",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2025-03-13T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cohere/command-a-reasoning",
+      "providerSlug": "cohere",
+      "providerName": "Cohere",
+      "displayName": "command a reasoning",
+      "detailPath": "/models/cohere/command-a-reasoning",
+      "score": 43,
+      "contextTokens": 256000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "20 RPM",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2025-03-13T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cloudflare-workers-ai/cf-mistral-mistral-7b-instruct-v0-2-lora",
+      "providerSlug": "cloudflare-workers-ai",
+      "providerName": "Cloudflare Workers AI",
+      "displayName": "@cf/mistral/mistral-7b-instruct-v0.2-lora",
+      "detailPath": "/models/cloudflare-workers-ai/cf-mistral-mistral-7b-instruct-v0-2-lora",
+      "score": 43,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cloudflare-workers-ai/cf-daily-co-phonellm-mini-alpha-2",
+      "providerSlug": "cloudflare-workers-ai",
+      "providerName": "Cloudflare Workers AI",
+      "displayName": "@cf/daily-co/phonellm-mini-alpha-2",
+      "detailPath": "/models/cloudflare-workers-ai/cf-daily-co-phonellm-mini-alpha-2",
+      "score": 43,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/kilo-code/nvidia-nemotron-3-5-content-safety-free",
+      "providerSlug": "kilo-code",
+      "providerName": "Kilo Code",
+      "displayName": "nvidia/nemotron-3.5-content-safety:free",
+      "detailPath": "/models/kilo-code/nvidia-nemotron-3-5-content-safety-free",
+      "score": 43,
+      "contextTokens": 128000,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "200 req/hr",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2026-06-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/siliconflow/xingchenagi-xing4-0-29b",
+      "providerSlug": "siliconflow",
+      "providerName": "SiliconFlow",
+      "displayName": "xingchenagi/xing4.0-29b",
+      "detailPath": "/models/siliconflow/xingchenagi-xing4-0-29b",
+      "score": 43,
+      "contextTokens": 0,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/shanghai-ai-laboratory-intern-s1-mini",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "shanghai_ai_laboratory/intern-s1-mini",
+      "detailPath": "/models/modelscope/shanghai-ai-laboratory-intern-s1-mini",
+      "score": 43,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/nex-agi-nex-n2-5-mini",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "nex-agi/nex-n2.5-mini",
+      "detailPath": "/models/modelscope/nex-agi-nex-n2-5-mini",
+      "score": 43,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-llama-3-1-nemotron-70b-instruct",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/llama-3.1-nemotron-70b-instruct",
+      "detailPath": "/models/nvidia-nim/nvidia-llama-3-1-nemotron-70b-instruct",
+      "score": 43,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2024-10-15T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/gonka-broker/baai-bge-m3",
+      "providerSlug": "gonka-broker",
+      "providerName": "Gonka Broker",
+      "displayName": "baai/bge-m3",
+      "detailPath": "/models/gonka-broker/baai-bge-m3",
+      "score": 43,
+      "contextTokens": 8000,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "~1M tokens/month (shared, varies by model)",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2024-01-30T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/mistral-ai/open-mixtral-8x7b",
+      "providerSlug": "mistral-ai",
+      "providerName": "Mistral AI",
+      "displayName": "mixtral 8x7b",
+      "detailPath": "/models/mistral-ai/open-mixtral-8x7b",
+      "score": 42,
+      "contextTokens": 32768,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "See provider page",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2023-12-11T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cohere/command-a-218b",
+      "providerSlug": "cohere",
+      "providerName": "Cohere",
+      "displayName": "command a+ (218b)",
+      "detailPath": "/models/cohere/command-a-218b",
+      "score": 42,
+      "contextTokens": 128000,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "20 RPM",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2025-03-13T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cohere/command-a-vision",
+      "providerSlug": "cohere",
+      "providerName": "Cohere",
+      "displayName": "command a vision",
+      "detailPath": "/models/cohere/command-a-vision",
+      "score": 42,
+      "contextTokens": 128000,
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "rateLimitText": "20 RPM",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2025-03-13T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/chutes-ai/deepseek-ai-deepseek-r1",
+      "providerSlug": "chutes-ai",
+      "providerName": "Chutes.ai",
+      "displayName": "deepseek-r1",
+      "detailPath": "/models/chutes-ai/deepseek-ai-deepseek-r1",
+      "score": 42,
+      "contextTokens": 131072,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Community-powered, no hard cap",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2025-05-28T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/glhf-chat/mistralai-mixtral-8x7b-instruct-v0-1",
+      "providerSlug": "glhf-chat",
+      "providerName": "Glhf.chat",
+      "displayName": "mixtral 8x7b",
+      "detailPath": "/models/glhf-chat/mistralai-mixtral-8x7b-instruct-v0-1",
+      "score": 42,
+      "contextTokens": 32768,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Unlimited for free models",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2023-12-11T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-nemotron-nano-3-30b-a3b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/nemotron-nano-3-30b-a3b",
+      "detailPath": "/models/nvidia-nim/nvidia-nemotron-nano-3-30b-a3b",
+      "score": 42,
+      "contextTokens": 131072,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-12-15T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/openai-gpt-oss-20b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "gpt oss 20b",
+      "detailPath": "/models/nvidia-nim/openai-gpt-oss-20b",
+      "score": 42,
+      "contextTokens": 131072,
+      "modalities": [
+        "reasoning"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-08-05T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/ai21labs-jamba-1-5-large-instruct",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "ai21labs/jamba-1.5-large-instruct",
+      "detailPath": "/models/nvidia-nim/ai21labs-jamba-1-5-large-instruct",
+      "score": 42,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2024-08-22T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-nemotron-3-5-content-safety",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/nemotron-3.5-content-safety",
+      "detailPath": "/models/nvidia-nim/nvidia-nemotron-3-5-content-safety",
+      "score": 42,
+      "contextTokens": 131072,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-06-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/z-ai-zhipu-ai/glm-4-5-air",
+      "providerSlug": "z-ai-zhipu-ai",
+      "providerName": "Z AI (Zhipu AI)",
+      "displayName": "glm-4.5-air",
+      "detailPath": "/models/z-ai-zhipu-ai/glm-4-5-air",
+      "score": 42,
+      "contextTokens": 131072,
+      "modalities": [
+        "reasoning"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-07-28T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/databricks-dbrx-instruct",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "databricks/dbrx-instruct",
+      "detailPath": "/models/nvidia-nim/databricks-dbrx-instruct",
+      "score": 41,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2024-03-27T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/meta-llama2-70b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "meta/llama2-70b",
+      "detailPath": "/models/nvidia-nim/meta-llama2-70b",
+      "score": 41,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2023-07-18T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/siliconflow/tencent-hunyuan-mt-7b",
+      "providerSlug": "siliconflow",
+      "providerName": "SiliconFlow",
+      "displayName": "tencent/hunyuan-mt-7b",
+      "detailPath": "/models/siliconflow/tencent-hunyuan-mt-7b",
+      "score": 41,
+      "contextTokens": 0,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/mistralai-mistral-7b-instruct-v0-3",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "mistralai/mistral-7b-instruct-v0.3",
+      "detailPath": "/models/nvidia-nim/mistralai-mistral-7b-instruct-v0-3",
+      "score": 41,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2024-05-22T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/openrouter/openrouter-free",
+      "providerSlug": "openrouter",
+      "providerName": "OpenRouter",
+      "displayName": "free models router",
+      "detailPath": "/models/openrouter/openrouter-free",
+      "score": 41,
+      "contextTokens": 200000,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "200 req/day (free tier)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-02-01T03:43:47.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/mistral-ai/mistral-medium-3",
+      "providerSlug": "mistral-ai",
+      "providerName": "Mistral AI",
+      "displayName": "mistral medium 3",
+      "detailPath": "/models/mistral-ai/mistral-medium-3",
+      "score": 41,
+      "contextTokens": 128000,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "~1 RPS, 500K TPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-05-07T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/mistral-ai/open-mistral-7b",
+      "providerSlug": "mistral-ai",
+      "providerName": "Mistral AI",
+      "displayName": "mistral 7b",
+      "detailPath": "/models/mistral-ai/open-mistral-7b",
+      "score": 41,
+      "contextTokens": 32768,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "See provider page",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2023-09-27T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/ovhcloud-ai-endpoints/meta-llama-3-3-70b-instruct",
+      "providerSlug": "ovhcloud-ai-endpoints",
+      "providerName": "OVHcloud AI Endpoints",
+      "displayName": "meta-llama-3_3-70b-instruct",
+      "detailPath": "/models/ovhcloud-ai-endpoints/meta-llama-3-3-70b-instruct",
+      "score": 41,
+      "contextTokens": 131000,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "2 RPM (anonymous)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2024-12-06T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/opencode/space-bunny-free",
+      "providerSlug": "opencode",
+      "providerName": "OpenCode Zen",
+      "displayName": "space-bunny-free",
+      "detailPath": "/models/opencode/space-bunny-free",
+      "score": 41,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/opencode/big-pickle",
+      "providerSlug": "opencode",
+      "providerName": "OpenCode Zen",
+      "displayName": "big-pickle",
+      "detailPath": "/models/opencode/big-pickle",
+      "score": 40,
+      "contextTokens": null,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cohere/command-a-translate",
+      "providerSlug": "cohere",
+      "providerName": "Cohere",
+      "displayName": "command a translate",
+      "detailPath": "/models/cohere/command-a-translate",
+      "score": 40,
+      "contextTokens": 8000,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "20 RPM",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2025-03-13T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/perch-ai/perch-ai-crouton-alpha",
+      "providerSlug": "perch-ai",
+      "providerName": "Perch AI",
+      "displayName": "crouton alpha",
+      "detailPath": "/models/perch-ai/perch-ai-crouton-alpha",
+      "score": 40,
+      "contextTokens": 0,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "See provider page",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/mistral-ai/mistral-large-3",
+      "providerSlug": "mistral-ai",
+      "providerName": "Mistral AI",
+      "displayName": "mistral large 3",
+      "detailPath": "/models/mistral-ai/mistral-large-3",
+      "score": 40,
+      "contextTokens": 256000,
+      "modalities": [
+        "pdf",
+        "text"
+      ],
+      "rateLimitText": "~1 RPS, 500K TPM",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2025-12-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/groq/allam-2-7b",
+      "providerSlug": "groq",
+      "providerName": "Groq",
+      "displayName": "allam-2-7b",
+      "detailPath": "/models/groq/allam-2-7b",
+      "score": 40,
+      "contextTokens": 8192,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-01-23T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-embed-qa-4",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/embed-qa-4",
+      "detailPath": "/models/nvidia-nim/nvidia-embed-qa-4",
+      "score": 40,
+      "contextTokens": 131072,
+      "modalities": [
+        "embedding"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-llama-3-2-nemoretriever-1b-vlm-embed-v1",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1",
+      "detailPath": "/models/nvidia-nim/nvidia-llama-3-2-nemoretriever-1b-vlm-embed-v1",
+      "score": 40,
+      "contextTokens": 131072,
+      "modalities": [
+        "embedding",
+        "rerank"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-llama-3-2-nv-embedqa-1b-v1",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/llama-3.2-nv-embedqa-1b-v1",
+      "detailPath": "/models/nvidia-nim/nvidia-llama-3-2-nv-embedqa-1b-v1",
+      "score": 40,
+      "contextTokens": 131072,
+      "modalities": [
+        "embedding"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-nemotron-3-5-embed-1b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/nemotron-3.5-embed-1b",
+      "detailPath": "/models/nvidia-nim/nvidia-nemotron-3-5-embed-1b",
+      "score": 40,
+      "contextTokens": 131072,
+      "modalities": [
+        "embedding"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-nemotron-3-5-embed-8b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/nemotron-3.5-embed-8b",
+      "detailPath": "/models/nvidia-nim/nvidia-nemotron-3-5-embed-8b",
+      "score": 40,
+      "contextTokens": 131072,
+      "modalities": [
+        "embedding"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-nv-embedqa-mistral-7b-v2",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/nv-embedqa-mistral-7b-v2",
+      "detailPath": "/models/nvidia-nim/nvidia-nv-embedqa-mistral-7b-v2",
+      "score": 40,
+      "contextTokens": 131072,
+      "modalities": [
+        "embedding"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/snowflake-arctic-embed-l",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "snowflake/arctic-embed-l",
+      "detailPath": "/models/nvidia-nim/snowflake-arctic-embed-l",
+      "score": 40,
+      "contextTokens": 131072,
+      "modalities": [
+        "embedding"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-nemotron-3-embed-1b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/nemotron-3-embed-1b",
+      "detailPath": "/models/nvidia-nim/nvidia-nemotron-3-embed-1b",
+      "score": 40,
+      "contextTokens": 131072,
+      "modalities": [
+        "embedding"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/aion-labs/aion-labs-aion-2-0",
+      "providerSlug": "aion-labs",
+      "providerName": "Aion Labs",
+      "displayName": "aion-labs/aion-2.0",
+      "detailPath": "/models/aion-labs/aion-labs-aion-2-0",
+      "score": 40,
+      "contextTokens": 128000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "15 RPM, 20K TPD",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2025-12-21T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/grok-xai/grok-2-mini",
+      "providerSlug": "grok-(xai)",
+      "providerName": "Grok (xAI)",
+      "displayName": "grok-2 mini",
+      "detailPath": "/models/grok-xai/grok-2-mini",
+      "score": 39,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "$25/month free credits, resets monthly",
+      "noCreditCard": false,
+      "verified": false,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/meituan-longcat-longcat-flash-lite",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "meituan-longcat/longcat-flash-lite",
+      "detailPath": "/models/modelscope/meituan-longcat-longcat-flash-lite",
+      "score": 39,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-01-28T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/opencode/nemotron-3-5-lightning-free",
+      "providerSlug": "opencode",
+      "providerName": "OpenCode Zen",
+      "displayName": "nemotron 3.5 lightning 30b a3b",
+      "detailPath": "/models/opencode/nemotron-3-5-lightning-free",
+      "score": 39,
+      "contextTokens": 262144,
+      "modalities": [
+        "reasoning"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": false,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/chutes-ai/meta-llama-meta-llama-3-1-70b-instruct",
+      "providerSlug": "chutes-ai",
+      "providerName": "Chutes.ai",
+      "displayName": "llama 3.1 70b",
+      "detailPath": "/models/chutes-ai/meta-llama-meta-llama-3-1-70b-instruct",
+      "score": 39,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Community-powered, no hard cap",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2024-07-23T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/groq/whisper-large-v3",
+      "providerSlug": "groq",
+      "providerName": "Groq",
+      "displayName": "whisper-large-v3",
+      "detailPath": "/models/groq/whisper-large-v3",
+      "score": 38,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "20 RPM, 2,000 RPD",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2023-11-06T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/groq/whisper-large-v3-turbo",
+      "providerSlug": "groq",
+      "providerName": "Groq",
+      "displayName": "whisper-large-v3-turbo",
+      "detailPath": "/models/groq/whisper-large-v3-turbo",
+      "score": 38,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "20 RPM, 2,000 RPD",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2024-10-01T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/mistral-ai/ministral-3-14b",
+      "providerSlug": "mistral-ai",
+      "providerName": "Mistral AI",
+      "displayName": "ministral 3 14b",
+      "detailPath": "/models/mistral-ai/ministral-3-14b",
+      "score": 38,
+      "contextTokens": 256000,
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "rateLimitText": "~1 RPS, 500K TPM",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2025-12-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cloudflare-workers-ai/cf-meta-llama-3-3-70b-instruct-fp8-fast",
+      "providerSlug": "cloudflare-workers-ai",
+      "providerName": "Cloudflare Workers AI",
+      "displayName": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "detailPath": "/models/cloudflare-workers-ai/cf-meta-llama-3-3-70b-instruct-fp8-fast",
+      "score": 38,
+      "contextTokens": 24000,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "10K neurons/day (shared)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2024-12-06T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/glhf-chat/meta-llama-meta-llama-3-1-70b-instruct-2",
+      "providerSlug": "glhf-chat",
+      "providerName": "Glhf.chat",
+      "displayName": "llama 3.1 70b",
+      "detailPath": "/models/glhf-chat/meta-llama-meta-llama-3-1-70b-instruct-2",
+      "score": 37,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Unlimited for free models",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2024-07-23T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/minimax-minimax-m1-80k",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "minimax/minimax-m1-80k",
+      "detailPath": "/models/modelscope/minimax-minimax-m1-80k",
+      "score": 37,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-06-17T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/meta-llama-3-2-90b-vision-instruct",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "meta/llama-3.2-90b-vision-instruct",
+      "detailPath": "/models/nvidia-nim/meta-llama-3-2-90b-vision-instruct",
+      "score": 37,
+      "contextTokens": 8192,
+      "modalities": [
+        "text",
+        "vision"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2024-09-25T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/paddlepaddle-ernie-4-5-0-3b-pt",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "paddlepaddle/ernie-4.5-0.3b-pt",
+      "detailPath": "/models/modelscope/paddlepaddle-ernie-4-5-0-3b-pt",
+      "score": 37,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/mistral-ai/ministral-3-8b",
+      "providerSlug": "mistral-ai",
+      "providerName": "Mistral AI",
+      "displayName": "ministral 3 8b",
+      "detailPath": "/models/mistral-ai/ministral-3-8b",
+      "score": 37,
+      "contextTokens": 256000,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "~1 RPS, 500K TPM",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2025-12-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/aion-labs/aion-labs-aion-rp-llama-3-1-8b",
+      "providerSlug": "aion-labs",
+      "providerName": "Aion Labs",
+      "displayName": "aion-labs/aion-rp-llama-3.1-8b",
+      "detailPath": "/models/aion-labs/aion-labs-aion-rp-llama-3-1-8b",
+      "score": 37,
+      "contextTokens": 32000,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "15 RPM, 20K TPD",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2025-02-04T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-llama-nemotron-embed-vl-1b-v2",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/llama-nemotron-embed-vl-1b-v2",
+      "detailPath": "/models/nvidia-nim/nvidia-llama-nemotron-embed-vl-1b-v2",
+      "score": 37,
+      "contextTokens": 131072,
+      "modalities": [
+        "embedding",
+        "image",
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-12-18T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/modelscope/mistralai-mistral-large-instruct-2407",
+      "providerSlug": "modelscope",
+      "providerName": "ModelScope",
+      "displayName": "mistralai/mistral-large-instruct-2407",
+      "detailPath": "/models/modelscope/mistralai-mistral-large-instruct-2407",
+      "score": 37,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2024-07-24T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/meta-llama-guard-4-12b",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "meta/llama-guard-4-12b",
+      "detailPath": "/models/nvidia-nim/meta-llama-guard-4-12b",
+      "score": 36,
+      "contextTokens": 163840,
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-04-29T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/mistral-ai/ministral-3-3b",
+      "providerSlug": "mistral-ai",
+      "providerName": "Mistral AI",
+      "displayName": "ministral 3 3b",
+      "detailPath": "/models/mistral-ai/ministral-3-3b",
+      "score": 36,
+      "contextTokens": 256000,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "~1 RPS, 500K TPM",
+      "noCreditCard": true,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2025-12-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/google-gemini/gemini-embedding-2",
+      "providerSlug": "google-gemini",
+      "providerName": "Google Gemini",
+      "displayName": "gemini embedding 2",
+      "detailPath": "/models/google-gemini/gemini-embedding-2",
+      "score": 35,
+      "contextTokens": 8192,
+      "modalities": [
+        "audio",
+        "embedding",
+        "vision"
+      ],
+      "rateLimitText": "Varies by model and account",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-04-22T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-llama-3-1-nemoguard-8b-content-safety",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/llama-3.1-nemoguard-8b-content-safety",
+      "detailPath": "/models/nvidia-nim/nvidia-llama-3-1-nemoguard-8b-content-safety",
+      "score": 35,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cloudflare-workers-ai/cf-qwen-qwen2-5-coder-32b-instruct",
+      "providerSlug": "cloudflare-workers-ai",
+      "providerName": "Cloudflare Workers AI",
+      "displayName": "@cf/qwen/qwen2.5-coder-32b-instruct",
+      "detailPath": "/models/cloudflare-workers-ai/cf-qwen-qwen2-5-coder-32b-instruct",
+      "score": 34,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2024-11-11T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/groq/openai-gpt-oss-safeguard-20b-2",
+      "providerSlug": "groq",
+      "providerName": "Groq",
+      "displayName": "gpt-oss safeguard 20b",
+      "detailPath": "/models/groq/openai-gpt-oss-safeguard-20b-2",
+      "score": 34,
+      "contextTokens": 131072,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "3 RPM, 1,000 RPD, 2,000 TPM, 200,000 TPD",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-10-29T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/groq/meta-llama-llama-prompt-guard-2-22m",
+      "providerSlug": "groq",
+      "providerName": "Groq",
+      "displayName": "meta-llama/llama-prompt-guard-2-22m",
+      "detailPath": "/models/groq/meta-llama-llama-prompt-guard-2-22m",
+      "score": 33,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/groq/meta-llama-llama-prompt-guard-2-86m",
+      "providerSlug": "groq",
+      "providerName": "Groq",
+      "displayName": "meta-llama/llama-prompt-guard-2-86m",
+      "detailPath": "/models/groq/meta-llama-llama-prompt-guard-2-86m",
+      "score": 33,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cline/nvidia-nemotron-3-5-lightning-free",
+      "providerSlug": "cline",
+      "providerName": "Cline",
+      "displayName": "nemotron 3.5 lightning",
+      "detailPath": "/models/cline/nvidia-nemotron-3-5-lightning-free",
+      "score": 33,
+      "contextTokens": 0,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "See provider page",
+      "noCreditCard": false,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-llama-3-1-nemotron-safety-guard-8b-v3",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "llama 3.1 nemotron safety guard 8b v3",
+      "detailPath": "/models/nvidia-nim/nvidia-llama-3-1-nemotron-safety-guard-8b-v3",
+      "score": 33,
+      "contextTokens": 128000,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-10-28T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/mistralai-mistral-large-3-675b-instruct-2512",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "mistralai/mistral-large-3-675b-instruct-2512",
+      "detailPath": "/models/nvidia-nim/mistralai-mistral-large-3-675b-instruct-2512",
+      "score": 32,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": false,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2024-07-24T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cloudflare-workers-ai/cf-meta-llama-guard-3-8b",
+      "providerSlug": "cloudflare-workers-ai",
+      "providerName": "Cloudflare Workers AI",
+      "displayName": "@cf/meta/llama-guard-3-8b",
+      "detailPath": "/models/cloudflare-workers-ai/cf-meta-llama-guard-3-8b",
+      "score": 32,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cloudflare-workers-ai/cf-qwen-qwen3-embedding-0-6b",
+      "providerSlug": "cloudflare-workers-ai",
+      "providerName": "Cloudflare Workers AI",
+      "displayName": "@cf/qwen/qwen3-embedding-0.6b",
+      "detailPath": "/models/cloudflare-workers-ai/cf-qwen-qwen3-embedding-0-6b",
+      "score": 32,
+      "contextTokens": 8192,
+      "modalities": [
+        "embedding"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/cloudflare-workers-ai/cf-pfnet-plamo-embedding-1b",
+      "providerSlug": "cloudflare-workers-ai",
+      "providerName": "Cloudflare Workers AI",
+      "displayName": "@cf/pfnet/plamo-embedding-1b",
+      "detailPath": "/models/cloudflare-workers-ai/cf-pfnet-plamo-embedding-1b",
+      "score": 32,
+      "contextTokens": 8192,
+      "modalities": [
+        "embedding"
+      ],
+      "rateLimitText": null,
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/grok-xai/grok-2",
+      "providerSlug": "grok-(xai)",
+      "providerName": "Grok (xAI)",
+      "displayName": "grok-2",
+      "detailPath": "/models/grok-xai/grok-2",
+      "score": 31,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "$25/month free credits, resets monthly",
+      "noCreditCard": false,
+      "verified": false,
+      "free": true,
+      "releasedAt": "2024-12-12T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/nvidia-nim/nvidia-llama-3-1-nemoguard-8b-topic-control",
+      "providerSlug": "nvidia-nim",
+      "providerName": "NVIDIA NIM",
+      "displayName": "nvidia/llama-3.1-nemoguard-8b-topic-control",
+      "detailPath": "/models/nvidia-nim/nvidia-llama-3-1-nemoguard-8b-topic-control",
+      "score": 30,
+      "contextTokens": 8192,
+      "modalities": [],
+      "rateLimitText": null,
+      "noCreditCard": false,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/google-gemini/gemini-embedding-001",
+      "providerSlug": "google-gemini",
+      "providerName": "Google Gemini",
+      "displayName": "gemini embedding 001",
+      "detailPath": "/models/google-gemini/gemini-embedding-001",
+      "score": 30,
+      "contextTokens": 2048,
+      "modalities": [
+        "embedding",
+        "text"
+      ],
+      "rateLimitText": "Varies by model and account",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-05-20T00:00:00.000Z",
+      "statusText": "Online"
+    }
+  ]
+}
