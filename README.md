@@ -1,16 +1,64 @@
-# finder
+# FreeLLM Finder
 
-A new Flutter project.
+اپ اندروید برای مرور، جست‌وجو و تست مدل‌های رایگان LLM از ده‌ها پرووایدر — با رابط فارسی (RTL).
 
-## Getting Started
+## دانلود
 
-This project is a starting point for a Flutter application.
+آخرین نسخهٔ APK را از بخش [Releases](../../releases) دانلود کن.
 
-A few resources to get you started if this is your first Flutter project:
+## نصب
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+1. فایل `app-release.apk` را روی گوشی اندروید کپی کن.
+2. اگر پیام «نصب از منابع ناشناس» آمد، اجازه بده.
+3. نصب کن و اپ را باز کن.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+نیازمندی: اندروید ۶.۰ (API 23) یا بالاتر.
+
+## چه کاری می‌کند
+
+- **مرور و جست‌وجو**ی ~۲۹۴ مدل رایگان از ~۲۳ پرووایدر، با فیلتر: پرووایدر، بدون کارت اعتباری، تأییدشده، مودالیتی.
+- **صفحهٔ جزئیات** هر مدل: امتیاز، اندازهٔ context، سقف نرخ، وضعیت، مودالیتی، و جزئیات API (Model ID، Base URL، فرمت API) + لینک دریافت کلید.
+- **دکمهٔ تست**: با کلید API خودت یک درخواست واقعی می‌فرستد و ثبت می‌کند «این مدل در فلان تاریخ جواب داد».
+- **تاریخچهٔ تست**: همهٔ تست‌ها با تاریخ، موفقیت/خطا و تأخیر.
+- **مدیریت کلیدها**: ذخیرهٔ امن کلید هر پرووایدر (رمزنگاری‌شده، هرگز نمایش داده نمی‌شود).
+- **کش آفلاین**: لیست بدون اینترنت هم کار می‌کند؛ تاریخ آخرین به‌روزرسانی و هشدار «داده کهنه است» همیشه شفاف است.
+
+## منابع داده
+
+همه رایگان و بدون کلید:
+
+- `status.json` از ریپوی [open-free-llm-api/awesome-freellm-apis](https://github.com/open-free-llm-api/awesome-freellm-apis) — سطح پرووایدر.
+- جدول [freellm.net/models](https://freellm.net/models/) — سطح مدل (سقف نرخ، context، مودالیتی).
+- `models.json` از ریپوی [free-llm-models](https://github.com/open-free-llm-api/free-llm-models) — fallback.
+- [OpenRouter API](https://openrouter.ai/api/v1/models) — غنی‌سازی مدل‌های رایگان.
+
+اگر پارس شکست بخورد، از snapshot داخل بسته استفاده می‌شود و صادقانه هشدار «داده کهنه است» نمایش داده می‌شود.
+
+## آداپتورهای تست
+
+- **OpenAI-compatible** (پیش‌فرض، بیشتر پرووایدرها)
+- **Gemini native**
+- **Cohere v2**
+
+پرووایدرهای **Cloudflare Workers AI** (نیاز به account_id) و **Aion Labs** (پروتکل غیرمستند) دکمهٔ تستشان با توضیح شفاف غیرفعال است.
+
+## ساخت از سورس
+
+```bash
+flutter pub get
+flutter test
+flutter build apk --release
+```
+
+خروجی: `build/app/outputs/flutter-apk/app-release.apk`
+
+## محدودیت‌ها (v1)
+
+- بدون چت با مدل‌ها داخل اپ.
+- بدون اعلان مدل‌های جدید.
+- فقط APK شخصی (sideload)، بدون انتشار در Play Store.
+- اعداد سقف نرخ ممکن است تغییر کنند؛ همیشه با منبع و تاریخ نمایش داده می‌شوند.
+
+## مجوز
+
+استفادهٔ شخصی.
