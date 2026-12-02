@@ -132,6 +132,7 @@ Widget _app(
       externalUrlLauncherProvider.overrideWithValue(
         launcher ?? (_) async => true,
       ),
+      savedKeysProvider.overrideWith((ref) async => const {'openrouter'}),
     ],
     child: MaterialApp(
       home: ModelDetailScreen(rowId: rowId),

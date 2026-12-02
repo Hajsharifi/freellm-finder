@@ -64,6 +64,12 @@ void main() {
       expect(result.ok, isFalse);
       expect(result.message, contains('کلید نامعتبر'));
       expect(result.message, isNot(contains('sk-test-123')));
+      expect(result.httpStatus, 401);
+      expect(
+        result.endpoint,
+        'https://api.example.com/v1/chat/completions',
+      );
+      expect(result.technicalDetail, contains('bad key'));
     });
 
     test('maps 429 to a rate-limit message', () async {
@@ -215,6 +221,8 @@ void main() {
       expect(result.ok, isFalse);
       expect(result.message, contains('زمان پاسخ'));
       expect(result.message, isNot(contains('sk-test-123')));
+      expect(result.endpoint, isNot(contains('sk-test-123')));
+      expect(result.endpoint, contains('generateContent'));
     });
   });
 

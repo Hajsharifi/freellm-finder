@@ -242,9 +242,24 @@ void main() {
         expect(result, isNotNull, reason: entry.key);
         expect(result!.ok, isFalse, reason: entry.key);
         expect(result.message, isNot(contains(key)), reason: entry.key);
+        expect(
+          result.technicalDetail ?? '',
+          isNot(contains(key)),
+          reason: '${entry.key} technicalDetail',
+        );
+        expect(
+          result.endpoint ?? '',
+          isNot(contains(key)),
+          reason: '${entry.key} endpoint',
+        );
 
         final rows = await db.select(db.probes).get();
         expect(rows.last.message, isNot(contains(key)), reason: entry.key);
+        expect(
+          rows.last.technicalDetail ?? '',
+          isNot(contains(key)),
+          reason: '${entry.key} stored technicalDetail',
+        );
       }
     });
 
@@ -269,6 +284,8 @@ void main() {
 
       expect(result.ok, isFalse);
       expect(result.message, isNot(contains(key)));
+      expect(result.endpoint ?? '', isNot(contains(key)));
+      expect(result.technicalDetail ?? '', isNot(contains(key)));
     });
   });
 }

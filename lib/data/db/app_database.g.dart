@@ -1167,9 +1167,20 @@ class $ProbesTable extends Probes with TableInfo<$ProbesTable, ProbeRow> {
   late final GeneratedColumn<DateTime> probedAt = GeneratedColumn<DateTime>(
       'probed_at', aliasedName, false,
       type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _stageMeta = const VerificationMeta('stage');
+  @override
+  late final GeneratedColumn<String> stage = GeneratedColumn<String>(
+      'stage', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _technicalDetailMeta =
+      const VerificationMeta('technicalDetail');
+  @override
+  late final GeneratedColumn<String> technicalDetail = GeneratedColumn<String>(
+      'technical_detail', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns =>
-      [id, rowId, ok, message, latencyMs, probedAt];
+      [id, rowId, ok, message, latencyMs, probedAt, stage, technicalDetail];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1212,6 +1223,16 @@ class $ProbesTable extends Probes with TableInfo<$ProbesTable, ProbeRow> {
     } else if (isInserting) {
       context.missing(_probedAtMeta);
     }
+    if (data.containsKey('stage')) {
+      context.handle(
+          _stageMeta, stage.isAcceptableOrUnknown(data['stage']!, _stageMeta));
+    }
+    if (data.containsKey('technical_detail')) {
+      context.handle(
+          _technicalDetailMeta,
+          technicalDetail.isAcceptableOrUnknown(
+              data['technical_detail']!, _technicalDetailMeta));
+    }
     return context;
   }
 
@@ -1233,6 +1254,10 @@ class $ProbesTable extends Probes with TableInfo<$ProbesTable, ProbeRow> {
           .read(DriftSqlType.int, data['${effectivePrefix}latency_ms'])!,
       probedAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}probed_at'])!,
+      stage: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}stage']),
+      technicalDetail: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}technical_detail']),
     );
   }
 
@@ -1249,13 +1274,21 @@ class ProbeRow extends DataClass implements Insertable<ProbeRow> {
   final String message;
   final int latencyMs;
   final DateTime probedAt;
+
+  /// Which probe stage produced the result, e.g. `request` or `response`.
+  final String? stage;
+
+  /// Redacted technical detail (response snippet or exception type).
+  final String? technicalDetail;
   const ProbeRow(
       {required this.id,
       required this.rowId,
       required this.ok,
       required this.message,
       required this.latencyMs,
-      required this.probedAt});
+      required this.probedAt,
+      this.stage,
+      this.technicalDetail});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -1265,6 +1298,12 @@ class ProbeRow extends DataClass implements Insertable<ProbeRow> {
     map['message'] = Variable<String>(message);
     map['latency_ms'] = Variable<int>(latencyMs);
     map['probed_at'] = Variable<DateTime>(probedAt);
+    if (!nullToAbsent || stage != null) {
+      map['stage'] = Variable<String>(stage);
+    }
+    if (!nullToAbsent || technicalDetail != null) {
+      map['technical_detail'] = Variable<String>(technicalDetail);
+    }
     return map;
   }
 
@@ -1276,6 +1315,11 @@ class ProbeRow extends DataClass implements Insertable<ProbeRow> {
       message: Value(message),
       latencyMs: Value(latencyMs),
       probedAt: Value(probedAt),
+      stage:
+          stage == null && nullToAbsent ? const Value.absent() : Value(stage),
+      technicalDetail: technicalDetail == null && nullToAbsent
+          ? const Value.absent()
+          : Value(technicalDetail),
     );
   }
 
@@ -1289,6 +1333,8 @@ class ProbeRow extends DataClass implements Insertable<ProbeRow> {
       message: serializer.fromJson<String>(json['message']),
       latencyMs: serializer.fromJson<int>(json['latencyMs']),
       probedAt: serializer.fromJson<DateTime>(json['probedAt']),
+      stage: serializer.fromJson<String?>(json['stage']),
+      technicalDetail: serializer.fromJson<String?>(json['technicalDetail']),
     );
   }
   @override
@@ -1301,6 +1347,8 @@ class ProbeRow extends DataClass implements Insertable<ProbeRow> {
       'message': serializer.toJson<String>(message),
       'latencyMs': serializer.toJson<int>(latencyMs),
       'probedAt': serializer.toJson<DateTime>(probedAt),
+      'stage': serializer.toJson<String?>(stage),
+      'technicalDetail': serializer.toJson<String?>(technicalDetail),
     };
   }
 
@@ -1310,7 +1358,9 @@ class ProbeRow extends DataClass implements Insertable<ProbeRow> {
           bool? ok,
           String? message,
           int? latencyMs,
-          DateTime? probedAt}) =>
+          DateTime? probedAt,
+          Value<String?> stage = const Value.absent(),
+          Value<String?> technicalDetail = const Value.absent()}) =>
       ProbeRow(
         id: id ?? this.id,
         rowId: rowId ?? this.rowId,
@@ -1318,6 +1368,10 @@ class ProbeRow extends DataClass implements Insertable<ProbeRow> {
         message: message ?? this.message,
         latencyMs: latencyMs ?? this.latencyMs,
         probedAt: probedAt ?? this.probedAt,
+        stage: stage.present ? stage.value : this.stage,
+        technicalDetail: technicalDetail.present
+            ? technicalDetail.value
+            : this.technicalDetail,
       );
   ProbeRow copyWithCompanion(ProbesCompanion data) {
     return ProbeRow(
@@ -1327,6 +1381,10 @@ class ProbeRow extends DataClass implements Insertable<ProbeRow> {
       message: data.message.present ? data.message.value : this.message,
       latencyMs: data.latencyMs.present ? data.latencyMs.value : this.latencyMs,
       probedAt: data.probedAt.present ? data.probedAt.value : this.probedAt,
+      stage: data.stage.present ? data.stage.value : this.stage,
+      technicalDetail: data.technicalDetail.present
+          ? data.technicalDetail.value
+          : this.technicalDetail,
     );
   }
 
@@ -1338,13 +1396,16 @@ class ProbeRow extends DataClass implements Insertable<ProbeRow> {
           ..write('ok: $ok, ')
           ..write('message: $message, ')
           ..write('latencyMs: $latencyMs, ')
-          ..write('probedAt: $probedAt')
+          ..write('probedAt: $probedAt, ')
+          ..write('stage: $stage, ')
+          ..write('technicalDetail: $technicalDetail')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, rowId, ok, message, latencyMs, probedAt);
+  int get hashCode => Object.hash(
+      id, rowId, ok, message, latencyMs, probedAt, stage, technicalDetail);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1354,7 +1415,9 @@ class ProbeRow extends DataClass implements Insertable<ProbeRow> {
           other.ok == this.ok &&
           other.message == this.message &&
           other.latencyMs == this.latencyMs &&
-          other.probedAt == this.probedAt);
+          other.probedAt == this.probedAt &&
+          other.stage == this.stage &&
+          other.technicalDetail == this.technicalDetail);
 }
 
 class ProbesCompanion extends UpdateCompanion<ProbeRow> {
@@ -1364,6 +1427,8 @@ class ProbesCompanion extends UpdateCompanion<ProbeRow> {
   final Value<String> message;
   final Value<int> latencyMs;
   final Value<DateTime> probedAt;
+  final Value<String?> stage;
+  final Value<String?> technicalDetail;
   const ProbesCompanion({
     this.id = const Value.absent(),
     this.rowId = const Value.absent(),
@@ -1371,6 +1436,8 @@ class ProbesCompanion extends UpdateCompanion<ProbeRow> {
     this.message = const Value.absent(),
     this.latencyMs = const Value.absent(),
     this.probedAt = const Value.absent(),
+    this.stage = const Value.absent(),
+    this.technicalDetail = const Value.absent(),
   });
   ProbesCompanion.insert({
     this.id = const Value.absent(),
@@ -1379,6 +1446,8 @@ class ProbesCompanion extends UpdateCompanion<ProbeRow> {
     required String message,
     required int latencyMs,
     required DateTime probedAt,
+    this.stage = const Value.absent(),
+    this.technicalDetail = const Value.absent(),
   })  : rowId = Value(rowId),
         ok = Value(ok),
         message = Value(message),
@@ -1391,6 +1460,8 @@ class ProbesCompanion extends UpdateCompanion<ProbeRow> {
     Expression<String>? message,
     Expression<int>? latencyMs,
     Expression<DateTime>? probedAt,
+    Expression<String>? stage,
+    Expression<String>? technicalDetail,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1399,6 +1470,8 @@ class ProbesCompanion extends UpdateCompanion<ProbeRow> {
       if (message != null) 'message': message,
       if (latencyMs != null) 'latency_ms': latencyMs,
       if (probedAt != null) 'probed_at': probedAt,
+      if (stage != null) 'stage': stage,
+      if (technicalDetail != null) 'technical_detail': technicalDetail,
     });
   }
 
@@ -1408,7 +1481,9 @@ class ProbesCompanion extends UpdateCompanion<ProbeRow> {
       Value<bool>? ok,
       Value<String>? message,
       Value<int>? latencyMs,
-      Value<DateTime>? probedAt}) {
+      Value<DateTime>? probedAt,
+      Value<String?>? stage,
+      Value<String?>? technicalDetail}) {
     return ProbesCompanion(
       id: id ?? this.id,
       rowId: rowId ?? this.rowId,
@@ -1416,6 +1491,8 @@ class ProbesCompanion extends UpdateCompanion<ProbeRow> {
       message: message ?? this.message,
       latencyMs: latencyMs ?? this.latencyMs,
       probedAt: probedAt ?? this.probedAt,
+      stage: stage ?? this.stage,
+      technicalDetail: technicalDetail ?? this.technicalDetail,
     );
   }
 
@@ -1440,6 +1517,12 @@ class ProbesCompanion extends UpdateCompanion<ProbeRow> {
     if (probedAt.present) {
       map['probed_at'] = Variable<DateTime>(probedAt.value);
     }
+    if (stage.present) {
+      map['stage'] = Variable<String>(stage.value);
+    }
+    if (technicalDetail.present) {
+      map['technical_detail'] = Variable<String>(technicalDetail.value);
+    }
     return map;
   }
 
@@ -1451,7 +1534,9 @@ class ProbesCompanion extends UpdateCompanion<ProbeRow> {
           ..write('ok: $ok, ')
           ..write('message: $message, ')
           ..write('latencyMs: $latencyMs, ')
-          ..write('probedAt: $probedAt')
+          ..write('probedAt: $probedAt, ')
+          ..write('stage: $stage, ')
+          ..write('technicalDetail: $technicalDetail')
           ..write(')'))
         .toString();
   }
@@ -2170,6 +2255,8 @@ typedef $$ProbesTableCreateCompanionBuilder = ProbesCompanion Function({
   required String message,
   required int latencyMs,
   required DateTime probedAt,
+  Value<String?> stage,
+  Value<String?> technicalDetail,
 });
 typedef $$ProbesTableUpdateCompanionBuilder = ProbesCompanion Function({
   Value<int> id,
@@ -2178,6 +2265,8 @@ typedef $$ProbesTableUpdateCompanionBuilder = ProbesCompanion Function({
   Value<String> message,
   Value<int> latencyMs,
   Value<DateTime> probedAt,
+  Value<String?> stage,
+  Value<String?> technicalDetail,
 });
 
 class $$ProbesTableFilterComposer
@@ -2206,6 +2295,13 @@ class $$ProbesTableFilterComposer
 
   ColumnFilters<DateTime> get probedAt => $composableBuilder(
       column: $table.probedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get stage => $composableBuilder(
+      column: $table.stage, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get technicalDetail => $composableBuilder(
+      column: $table.technicalDetail,
+      builder: (column) => ColumnFilters(column));
 }
 
 class $$ProbesTableOrderingComposer
@@ -2234,6 +2330,13 @@ class $$ProbesTableOrderingComposer
 
   ColumnOrderings<DateTime> get probedAt => $composableBuilder(
       column: $table.probedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get stage => $composableBuilder(
+      column: $table.stage, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get technicalDetail => $composableBuilder(
+      column: $table.technicalDetail,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$ProbesTableAnnotationComposer
@@ -2262,6 +2365,12 @@ class $$ProbesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get probedAt =>
       $composableBuilder(column: $table.probedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get stage =>
+      $composableBuilder(column: $table.stage, builder: (column) => column);
+
+  GeneratedColumn<String> get technicalDetail => $composableBuilder(
+      column: $table.technicalDetail, builder: (column) => column);
 }
 
 class $$ProbesTableTableManager extends RootTableManager<
@@ -2293,6 +2402,8 @@ class $$ProbesTableTableManager extends RootTableManager<
             Value<String> message = const Value.absent(),
             Value<int> latencyMs = const Value.absent(),
             Value<DateTime> probedAt = const Value.absent(),
+            Value<String?> stage = const Value.absent(),
+            Value<String?> technicalDetail = const Value.absent(),
           }) =>
               ProbesCompanion(
             id: id,
@@ -2301,6 +2412,8 @@ class $$ProbesTableTableManager extends RootTableManager<
             message: message,
             latencyMs: latencyMs,
             probedAt: probedAt,
+            stage: stage,
+            technicalDetail: technicalDetail,
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
@@ -2309,6 +2422,8 @@ class $$ProbesTableTableManager extends RootTableManager<
             required String message,
             required int latencyMs,
             required DateTime probedAt,
+            Value<String?> stage = const Value.absent(),
+            Value<String?> technicalDetail = const Value.absent(),
           }) =>
               ProbesCompanion.insert(
             id: id,
@@ -2317,6 +2432,8 @@ class $$ProbesTableTableManager extends RootTableManager<
             message: message,
             latencyMs: latencyMs,
             probedAt: probedAt,
+            stage: stage,
+            technicalDetail: technicalDetail,
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

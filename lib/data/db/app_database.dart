@@ -52,6 +52,12 @@ class Probes extends Table {
   TextColumn get message => text()();
   IntColumn get latencyMs => integer()();
   DateTimeColumn get probedAt => dateTime()();
+
+  /// Which probe stage produced the result, e.g. `request` or `response`.
+  TextColumn get stage => text().nullable()();
+
+  /// Redacted technical detail (response snippet or exception type).
+  TextColumn get technicalDetail => text().nullable()();
 }
 
 /// Small key/value store for catalog metadata such as `sourceUpdatedAt`.
@@ -72,7 +78,18 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(_openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) async => m.createAll(),
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.addColumn(probes, probes.stage);
+            await m.addColumn(probes, probes.technicalDetail);
+          }
+        },
+      );
 }
 
 QueryExecutor _openConnection() {

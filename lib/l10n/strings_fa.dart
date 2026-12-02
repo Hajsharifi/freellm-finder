@@ -86,6 +86,21 @@ class StringsFa {
   static const probeUnsupported = 'تست برای این پرووایدر پشتیبانی نمی‌شود';
   static const probeErrorPrefix = '✗ خطا';
   static const manageKeys = 'مدیریت کلیدها';
+  static const technicalDetails = 'جزئیات فنی';
+  static const probeStage = 'مرحله';
+  static const probeHttpStatus = 'کد وضعیت HTTP';
+  static const probeEndpoint = 'آدرس درخواست';
+  static const probeTechnicalDetail = 'جزئیات فنی';
+  static const probeStageDetail = 'دریافت جزئیات API';
+  static const probeStageKey = 'کلید API';
+  static const probeStageAdapter = 'انتخاب آداپتر';
+  static const probeStageRequest = 'ارسال درخواست';
+  static const probeStageResponse = 'پاسخ پرووایدر';
+  static const testNeedsKey =
+      'برای تست، ابتدا کلید این پرووایدر را در تنظیمات وارد کن';
+  static const detailFetchFailed = 'دریافت جزئیات API از freellm.net ناموفق بود';
+  static const baseUrlMissing =
+      'آدرس پایهٔ این پرووایدر در کاتالوگ نیست؛ کاتالوگ را به‌روزرسانی کن';
 
   static String probeStatusError(int statusCode) =>
       'خطا در پاسخ پرووایدر (کد $statusCode)';

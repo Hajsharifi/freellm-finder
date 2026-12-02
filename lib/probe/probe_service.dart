@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:drift/drift.dart' show Value;
 
 import 'package:freellm_finder/data/db/app_database.dart';
 import 'package:freellm_finder/data/models/free_model.dart';
@@ -61,7 +62,8 @@ class ProbeService implements ProbeRunner {
   /// Probes [model] using the connection details in [detail].
   ///
   /// Every outcome is recorded in the `Probes` table. The stored API key is
-  /// never included in the returned message or in any recorded row.
+  /// never included in the returned message, technical detail, endpoint, or
+  /// in any recorded row.
   @override
   Future<ProbeResult> runProbe(FreeModel model, ModelDetail detail) async {
     final stopwatch = Stopwatch()..start();
@@ -75,6 +77,7 @@ class ProbeService implements ProbeRunner {
           ok: false,
           message: StringsFa.probeMissingKey,
           latency: Duration.zero,
+          stage: ProbeStage.key,
         );
       } else {
         final adapter = adapterFor(
@@ -87,6 +90,7 @@ class ProbeService implements ProbeRunner {
             ok: false,
             message: StringsFa.probeUnsupported,
             latency: Duration.zero,
+            stage: ProbeStage.adapter,
           );
         } else {
           result = await adapter.probe(
@@ -96,11 +100,13 @@ class ProbeService implements ProbeRunner {
           );
         }
       }
-    } catch (_) {
+    } catch (error, _) {
       result = ProbeResult(
         ok: false,
         message: StringsFa.probeUnknownError,
         latency: stopwatch.elapsed,
+        stage: ProbeStage.request,
+        technicalDetail: error.runtimeType.toString(),
       );
     }
 
@@ -110,6 +116,10 @@ class ProbeService implements ProbeRunner {
       ok: result.ok,
       message: _redact(result.message, apiKey),
       latency: result.latency,
+      stage: result.stage,
+      httpStatus: result.httpStatus,
+      endpoint: _redactNullable(result.endpoint, apiKey),
+      technicalDetail: _redactNullable(result.technicalDetail, apiKey),
     );
 
     await _db.into(_db.probes).insert(
@@ -119,6 +129,8 @@ class ProbeService implements ProbeRunner {
             message: safeResult.message,
             latencyMs: safeResult.latency.inMilliseconds,
             probedAt: DateTime.now(),
+            stage: Value(safeResult.stage.name),
+            technicalDetail: Value(safeResult.technicalDetail),
           ),
         );
 
@@ -135,5 +147,10 @@ class ProbeService implements ProbeRunner {
       redacted = redacted.replaceAll(encoded, '***');
     }
     return redacted;
+  }
+
+  static String? _redactNullable(String? value, String? apiKey) {
+    if (value == null) return null;
+    return _redact(value, apiKey);
   }
 }

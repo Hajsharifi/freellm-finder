@@ -126,13 +126,17 @@ Widget _app(
   CatalogSnapshot snapshot, {
   required String rowId,
   required ProbeRunner probe,
+  Set<String> savedKeys = const {'openrouter'},
+  DetailHtmlLoader? loader,
 }) {
   return ProviderScope(
     overrides: [
       catalogProvider.overrideWith((ref) => Stream.value(snapshot)),
-      detailHtmlLoaderProvider.overrideWithValue((_) async => _detailHtml),
+      detailHtmlLoaderProvider
+          .overrideWithValue(loader ?? (_) async => _detailHtml),
       externalUrlLauncherProvider.overrideWithValue((_) async => true),
       probeServiceProvider.overrideWithValue(probe),
+      savedKeysProvider.overrideWith((ref) async => savedKeys),
     ],
     child: MaterialApp(
       home: ModelDetailScreen(rowId: rowId),
@@ -217,13 +221,40 @@ void main() {
     expect(fake.calls, 0);
   });
 
-  testWidgets('missing key shows a helpful message and a keys shortcut',
-      (tester) async {
+  testWidgets('test button is disabled until a key is saved', (tester) async {
     final fake = _FakeProbeRunner(
       const ProbeResult(
-        ok: false,
-        message: StringsFa.probeMissingKey,
-        latency: Duration.zero,
+        ok: true,
+        message: StringsFa.probeSuccess,
+        latency: Duration(seconds: 1),
+      ),
+    );
+
+    await tester.pumpWidget(
+      _app(
+        _snapshot(),
+        rowId: _openRouterRowId,
+        probe: fake,
+        savedKeys: const {},
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final button = tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, StringsFa.test),
+    );
+    expect(button.onPressed, isNull);
+    expect(find.text(StringsFa.testNeedsKey), findsOneWidget);
+    expect(find.text(StringsFa.manageKeys), findsOneWidget);
+    expect(fake.calls, 0);
+  });
+
+  testWidgets('test button is enabled once a key is saved', (tester) async {
+    final fake = _FakeProbeRunner(
+      const ProbeResult(
+        ok: true,
+        message: StringsFa.probeSuccess,
+        latency: Duration(seconds: 1),
       ),
     );
 
@@ -232,9 +263,67 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final button = tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, StringsFa.test),
+    );
+    expect(button.onPressed, isNotNull);
+  });
+
+  testWidgets('detail load failure shows a precise message', (tester) async {
+    final fake = _FakeProbeRunner(
+      const ProbeResult(
+        ok: true,
+        message: StringsFa.probeSuccess,
+        latency: Duration(seconds: 1),
+      ),
+    );
+
+    await tester.pumpWidget(
+      _app(
+        _snapshot(),
+        rowId: _openRouterRowId,
+        probe: fake,
+        loader: (_) async => throw Exception('network down'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
     await _tapTest(tester);
 
-    expect(find.textContaining(StringsFa.probeMissingKey), findsOneWidget);
-    expect(find.text(StringsFa.manageKeys), findsOneWidget);
+    expect(fake.calls, 0);
+    expect(find.textContaining(StringsFa.detailFetchFailed), findsOneWidget);
+  });
+
+  testWidgets('detail is loaded on demand when the first fetch failed',
+      (tester) async {
+    var calls = 0;
+    final fake = _FakeProbeRunner(
+      const ProbeResult(
+        ok: true,
+        message: StringsFa.probeSuccess,
+        latency: Duration(seconds: 1),
+      ),
+    );
+
+    await tester.pumpWidget(
+      _app(
+        _snapshot(),
+        rowId: _openRouterRowId,
+        probe: fake,
+        loader: (_) async {
+          calls++;
+          if (calls == 1) throw Exception('first fetch failed');
+          return _detailHtml;
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await _tapTest(tester);
+
+    expect(calls, greaterThanOrEqualTo(2));
+    expect(fake.calls, 1);
+    expect(fake.lastDetail?.modelId, 'baidu/ernie-5.5-flash-preview:free');
+    expect(find.textContaining(StringsFa.probeSuccess), findsOneWidget);
   });
 }

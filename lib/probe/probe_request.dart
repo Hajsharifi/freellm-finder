@@ -18,7 +18,8 @@ String joinProbeUrl(String baseUrl, String path) {
 ///
 /// The request URL, headers, body, and any underlying exception are never
 /// copied into the returned message, so an API key cannot leak through a
-/// probe result.
+/// probe result. [ProbeResult.endpoint] is stripped of its query string
+/// because some providers (Gemini) carry the key there.
 Future<ProbeResult> sendProbeRequest({
   required Dio dio,
   required String url,
@@ -27,6 +28,7 @@ Future<ProbeResult> sendProbeRequest({
   required Duration timeout,
 }) async {
   final stopwatch = Stopwatch()..start();
+  final endpoint = _safeEndpoint(url);
   try {
     final response = await dio
         .post<dynamic>(
@@ -50,12 +52,19 @@ Future<ProbeResult> sendProbeRequest({
           ok: false,
           message: StringsFa.probeMalformed,
           latency: stopwatch.elapsed,
+          stage: ProbeStage.response,
+          httpStatus: status,
+          endpoint: endpoint,
+          technicalDetail: 'non-JSON body: ${_snippet(response.data)}',
         );
       }
       return ProbeResult(
         ok: true,
         message: StringsFa.probeSuccess,
         latency: stopwatch.elapsed,
+        stage: ProbeStage.response,
+        httpStatus: status,
+        endpoint: endpoint,
       );
     }
 
@@ -63,24 +72,41 @@ Future<ProbeResult> sendProbeRequest({
       ok: false,
       message: _messageForStatus(status),
       latency: stopwatch.elapsed,
+      stage: ProbeStage.response,
+      httpStatus: status,
+      endpoint: endpoint,
+      technicalDetail: _snippet(response.data),
     );
   } on TimeoutException {
     return ProbeResult(
       ok: false,
       message: StringsFa.probeTimeout,
       latency: stopwatch.elapsed,
+      stage: ProbeStage.request,
+      endpoint: endpoint,
+      technicalDetail: 'timeout after ${timeout.inSeconds}s',
     );
   } on DioException catch (error) {
+    final isResponseError = error.type == DioExceptionType.badResponse;
     return ProbeResult(
       ok: false,
       message: _messageForDioException(error),
       latency: stopwatch.elapsed,
+      stage: isResponseError ? ProbeStage.response : ProbeStage.request,
+      httpStatus: error.response?.statusCode,
+      endpoint: endpoint,
+      technicalDetail: isResponseError
+          ? _snippet(error.response?.data)
+          : '${error.type.name}: ${error.message ?? ''}',
     );
-  } catch (_) {
+  } catch (error) {
     return ProbeResult(
       ok: false,
       message: StringsFa.probeNetworkError,
       latency: stopwatch.elapsed,
+      stage: ProbeStage.request,
+      endpoint: endpoint,
+      technicalDetail: error.runtimeType.toString(),
     );
   }
 }
@@ -99,6 +125,36 @@ bool _isMalformed(Object? data) {
   } on FormatException {
     return true;
   }
+}
+
+/// Returns a short, whitespace-collapsed snippet of [data] for diagnostics.
+///
+/// Maps and lists are JSON-encoded first. The snippet is capped at 300
+/// characters so a large error body cannot flood the UI or the database.
+String _snippet(Object? data) {
+  if (data == null) return '';
+  String text;
+  if (data is Map || data is List) {
+    try {
+      text = jsonEncode(data);
+    } on JsonUnsupportedObjectError {
+      text = data.toString();
+    }
+  } else {
+    text = data.toString();
+  }
+  final collapsed = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+  if (collapsed.length <= 300) return collapsed;
+  return collapsed.substring(0, 300);
+}
+
+/// Removes the query string and fragment from [url].
+///
+/// Gemini sends its key as a `?key=` query parameter, so the endpoint shown
+/// to the user must never include the query string.
+String _safeEndpoint(String url) {
+  final withoutFragment = url.split('#').first;
+  return withoutFragment.split('?').first;
 }
 
 String _messageForStatus(int status) {

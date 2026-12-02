@@ -99,6 +99,7 @@ class _DetailBody extends ConsumerWidget {
             model: model,
             provider: provider,
             detailAsync: detailAsync,
+            detailUrl: detailUrl,
           ),
         ],
       ),
@@ -340,11 +341,13 @@ class _Actions extends ConsumerStatefulWidget {
     required this.model,
     required this.provider,
     required this.detailAsync,
+    required this.detailUrl,
   });
 
   final FreeModel model;
   final ProviderInfo? provider;
   final AsyncValue<ModelDetail>? detailAsync;
+  final String? detailUrl;
 
   @override
   ConsumerState<_Actions> createState() => _ActionsState();
@@ -355,8 +358,7 @@ class _ActionsState extends ConsumerState<_Actions> {
   ProbeResult? _result;
 
   Future<void> _runProbe() async {
-    final detail = widget.detailAsync?.valueOrNull;
-    if (detail == null || _busy) return;
+    if (_busy) return;
 
     setState(() {
       _busy = true;
@@ -365,16 +367,75 @@ class _ActionsState extends ConsumerState<_Actions> {
 
     ProbeResult result;
     try {
-      result =
-          await ref.read(probeServiceProvider).runProbe(widget.model, detail);
-    } catch (_) {
-      result = const ProbeResult(
+      var detail = widget.detailAsync?.valueOrNull;
+      if (detail == null) {
+        final detailUrl = widget.detailUrl;
+        if (detailUrl != null) {
+          ref.invalidate(modelDetailProvider(detailUrl));
+          try {
+            detail = await ref.read(modelDetailProvider(detailUrl).future);
+          } catch (error) {
+            _finish(
+              ProbeResult(
+                ok: false,
+                message: StringsFa.detailFetchFailed,
+                latency: Duration.zero,
+                stage: ProbeStage.detail,
+                technicalDetail: error.toString(),
+              ),
+            );
+            return;
+          }
+        } else {
+          final baseUrl = widget.provider?.baseUrl;
+          if (baseUrl == null || baseUrl.trim().isEmpty) {
+            _finish(
+              const ProbeResult(
+                ok: false,
+                message: StringsFa.baseUrlMissing,
+                latency: Duration.zero,
+                stage: ProbeStage.detail,
+              ),
+            );
+            return;
+          }
+          detail = ModelDetail(
+            modelId: widget.model.rowId,
+            baseUrl: baseUrl,
+            apiFormat: _inferredApiFormat(),
+          );
+        }
+      }
+
+      final resolvedDetail = detail;
+      if (resolvedDetail == null) {
+        _finish(
+          const ProbeResult(
+            ok: false,
+            message: StringsFa.detailFetchFailed,
+            latency: Duration.zero,
+            stage: ProbeStage.detail,
+          ),
+        );
+        return;
+      }
+
+      result = await ref
+          .read(probeServiceProvider)
+          .runProbe(widget.model, resolvedDetail);
+    } catch (error) {
+      result = ProbeResult(
         ok: false,
         message: StringsFa.probeUnknownError,
         latency: Duration.zero,
+        technicalDetail: error.runtimeType.toString(),
       );
     }
 
+    _finish(result);
+  }
+
+  void _finish(ProbeResult result) {
     if (!mounted) return;
     setState(() {
       _busy = false;
@@ -382,12 +443,26 @@ class _ActionsState extends ConsumerState<_Actions> {
     });
   }
 
+  /// Best-effort API format when the freellm detail page is unavailable.
+  String _inferredApiFormat() {
+    switch (widget.model.providerSlug) {
+      case 'google-gemini':
+        return 'Gemini generateContent';
+      case 'cohere':
+        return 'Cohere v2';
+      default:
+        return 'OpenAI Chat Completions';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final apiKeyUrl = widget.provider?.apiKeyUrl;
     final testBlockedReason = _testBlockedReason(widget.provider?.slug);
-    final detail = widget.detailAsync?.valueOrNull;
+    final savedAsync = ref.watch(savedKeysProvider);
+    final hasKey =
+        savedAsync.valueOrNull?.contains(widget.model.providerSlug) ?? false;
     final freellmUrl = widget.model.detailPath.isEmpty
         ? null
         : '$_freellmBaseUrl${widget.model.detailPath}';
@@ -402,7 +477,7 @@ class _ActionsState extends ConsumerState<_Actions> {
         ),
         const SizedBox(height: 8),
         OutlinedButton(
-          onPressed: testBlockedReason == null && !_busy && detail != null
+          onPressed: testBlockedReason == null && !_busy && hasKey
               ? _runProbe
               : null,
           child: _busy
@@ -426,6 +501,22 @@ class _ActionsState extends ConsumerState<_Actions> {
             testBlockedReason,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ] else if (!hasKey) ...[
+          const SizedBox(height: 6),
+          Text(
+            StringsFa.testNeedsKey,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: () => context.push('/keys'),
+              icon: const Icon(Icons.vpn_key_outlined, size: 18),
+              label: const Text(StringsFa.manageKeys),
             ),
           ),
         ],
@@ -484,6 +575,9 @@ class _ProbeResultView extends StatelessWidget {
     final text = result.ok
         ? '${result.message} — $latency'
         : '${StringsFa.probeErrorPrefix}: ${result.message} — $latency';
+    final hasDetails = result.technicalDetail != null ||
+        result.httpStatus != null ||
+        result.endpoint != null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -516,7 +610,132 @@ class _ProbeResultView extends StatelessWidget {
             ),
           ),
         ],
+        if (hasDetails) ...[
+          const SizedBox(height: 4),
+          _TechnicalDetails(result: result),
+        ],
       ],
+    );
+  }
+}
+
+/// Collapsible diagnostics for a probe result.
+///
+/// Every value shown here has already been redacted by [ProbeService], so the
+/// API key can never appear in the expanded section.
+class _TechnicalDetails extends StatefulWidget {
+  const _TechnicalDetails({required this.result});
+
+  final ProbeResult result;
+
+  @override
+  State<_TechnicalDetails> createState() => _TechnicalDetailsState();
+}
+
+class _TechnicalDetailsState extends State<_TechnicalDetails> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final result = widget.result;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            onPressed: () => setState(() => _expanded = !_expanded),
+            icon: Icon(
+              _expanded ? Icons.expand_less : Icons.expand_more,
+              size: 18,
+            ),
+            label: const Text(StringsFa.technicalDetails),
+          ),
+        ),
+        if (_expanded)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _TechnicalRow(
+                  label: StringsFa.probeStage,
+                  value: _stageLabel(result.stage),
+                ),
+                if (result.httpStatus != null)
+                  _TechnicalRow(
+                    label: StringsFa.probeHttpStatus,
+                    value: '${result.httpStatus}',
+                  ),
+                if (result.endpoint != null)
+                  _TechnicalRow(
+                    label: StringsFa.probeEndpoint,
+                    value: result.endpoint!,
+                  ),
+                if (result.technicalDetail != null)
+                  _TechnicalRow(
+                    label: StringsFa.probeTechnicalDetail,
+                    value: result.technicalDetail!,
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  static String _stageLabel(ProbeStage stage) {
+    switch (stage) {
+      case ProbeStage.detail:
+        return StringsFa.probeStageDetail;
+      case ProbeStage.key:
+        return StringsFa.probeStageKey;
+      case ProbeStage.adapter:
+        return StringsFa.probeStageAdapter;
+      case ProbeStage.request:
+        return StringsFa.probeStageRequest;
+      case ProbeStage.response:
+        return StringsFa.probeStageResponse;
+    }
+  }
+}
+
+class _TechnicalRow extends StatelessWidget {
+  const _TechnicalRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontFamily: 'monospace',
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
