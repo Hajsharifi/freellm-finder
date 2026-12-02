@@ -65,6 +65,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final snapshotAsync = ref.watch(catalogProvider);
     final filter = ref.watch(filterProvider);
     final models = ref.watch(filteredModelsProvider);
+    final newIds = ref.watch(newModelIdsProvider).valueOrNull ?? const <String>{};
 
     return Scaffold(
       appBar: AppBar(
@@ -123,6 +124,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
             ),
+            if (newIds.isNotEmpty)
+              _NewModelsBanner(
+                count: newIds.length,
+                onMarkSeen: () async {
+                  await ref.read(catalogRepositoryProvider).markNewModelsSeen();
+                  ref.invalidate(newModelIdsProvider);
+                },
+              ),
             if (snapshot.isStale) _StaleBanner(snapshot: snapshot),
             Expanded(
               child: RefreshIndicator(
@@ -140,6 +149,49 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _NewModelsBanner extends StatelessWidget {
+  const _NewModelsBanner({required this.count, required this.onMarkSeen});
+
+  final int count;
+  final Future<void> Function() onMarkSeen;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 6, 6),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.fiber_new,
+            size: 20,
+            color: theme.colorScheme.onSecondaryContainer,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              StringsFa.newModelsBanner(count),
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: theme.colorScheme.onSecondaryContainer,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: onMarkSeen,
+            child: const Text(StringsFa.markSeen),
+          ),
+        ],
       ),
     );
   }

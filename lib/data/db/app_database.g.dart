@@ -1729,6 +1729,318 @@ class MetaCompanion extends UpdateCompanion<MetaRow> {
   }
 }
 
+class $ModelDetailsTable extends ModelDetails
+    with TableInfo<$ModelDetailsTable, ModelDetailRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ModelDetailsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _detailUrlMeta =
+      const VerificationMeta('detailUrl');
+  @override
+  late final GeneratedColumn<String> detailUrl = GeneratedColumn<String>(
+      'detail_url', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _modelIdMeta =
+      const VerificationMeta('modelId');
+  @override
+  late final GeneratedColumn<String> modelId = GeneratedColumn<String>(
+      'model_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _baseUrlMeta =
+      const VerificationMeta('baseUrl');
+  @override
+  late final GeneratedColumn<String> baseUrl = GeneratedColumn<String>(
+      'base_url', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _apiFormatMeta =
+      const VerificationMeta('apiFormat');
+  @override
+  late final GeneratedColumn<String> apiFormat = GeneratedColumn<String>(
+      'api_format', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _fetchedAtMeta =
+      const VerificationMeta('fetchedAt');
+  @override
+  late final GeneratedColumn<DateTime> fetchedAt = GeneratedColumn<DateTime>(
+      'fetched_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [detailUrl, modelId, baseUrl, apiFormat, fetchedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'model_details';
+  @override
+  VerificationContext validateIntegrity(Insertable<ModelDetailRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('detail_url')) {
+      context.handle(_detailUrlMeta,
+          detailUrl.isAcceptableOrUnknown(data['detail_url']!, _detailUrlMeta));
+    } else if (isInserting) {
+      context.missing(_detailUrlMeta);
+    }
+    if (data.containsKey('model_id')) {
+      context.handle(_modelIdMeta,
+          modelId.isAcceptableOrUnknown(data['model_id']!, _modelIdMeta));
+    } else if (isInserting) {
+      context.missing(_modelIdMeta);
+    }
+    if (data.containsKey('base_url')) {
+      context.handle(_baseUrlMeta,
+          baseUrl.isAcceptableOrUnknown(data['base_url']!, _baseUrlMeta));
+    } else if (isInserting) {
+      context.missing(_baseUrlMeta);
+    }
+    if (data.containsKey('api_format')) {
+      context.handle(_apiFormatMeta,
+          apiFormat.isAcceptableOrUnknown(data['api_format']!, _apiFormatMeta));
+    } else if (isInserting) {
+      context.missing(_apiFormatMeta);
+    }
+    if (data.containsKey('fetched_at')) {
+      context.handle(_fetchedAtMeta,
+          fetchedAt.isAcceptableOrUnknown(data['fetched_at']!, _fetchedAtMeta));
+    } else if (isInserting) {
+      context.missing(_fetchedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {detailUrl};
+  @override
+  ModelDetailRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ModelDetailRow(
+      detailUrl: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}detail_url'])!,
+      modelId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}model_id'])!,
+      baseUrl: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}base_url'])!,
+      apiFormat: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}api_format'])!,
+      fetchedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}fetched_at'])!,
+    );
+  }
+
+  @override
+  $ModelDetailsTable createAlias(String alias) {
+    return $ModelDetailsTable(attachedDatabase, alias);
+  }
+}
+
+class ModelDetailRow extends DataClass implements Insertable<ModelDetailRow> {
+  final String detailUrl;
+  final String modelId;
+  final String baseUrl;
+  final String apiFormat;
+  final DateTime fetchedAt;
+  const ModelDetailRow(
+      {required this.detailUrl,
+      required this.modelId,
+      required this.baseUrl,
+      required this.apiFormat,
+      required this.fetchedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['detail_url'] = Variable<String>(detailUrl);
+    map['model_id'] = Variable<String>(modelId);
+    map['base_url'] = Variable<String>(baseUrl);
+    map['api_format'] = Variable<String>(apiFormat);
+    map['fetched_at'] = Variable<DateTime>(fetchedAt);
+    return map;
+  }
+
+  ModelDetailsCompanion toCompanion(bool nullToAbsent) {
+    return ModelDetailsCompanion(
+      detailUrl: Value(detailUrl),
+      modelId: Value(modelId),
+      baseUrl: Value(baseUrl),
+      apiFormat: Value(apiFormat),
+      fetchedAt: Value(fetchedAt),
+    );
+  }
+
+  factory ModelDetailRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ModelDetailRow(
+      detailUrl: serializer.fromJson<String>(json['detailUrl']),
+      modelId: serializer.fromJson<String>(json['modelId']),
+      baseUrl: serializer.fromJson<String>(json['baseUrl']),
+      apiFormat: serializer.fromJson<String>(json['apiFormat']),
+      fetchedAt: serializer.fromJson<DateTime>(json['fetchedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'detailUrl': serializer.toJson<String>(detailUrl),
+      'modelId': serializer.toJson<String>(modelId),
+      'baseUrl': serializer.toJson<String>(baseUrl),
+      'apiFormat': serializer.toJson<String>(apiFormat),
+      'fetchedAt': serializer.toJson<DateTime>(fetchedAt),
+    };
+  }
+
+  ModelDetailRow copyWith(
+          {String? detailUrl,
+          String? modelId,
+          String? baseUrl,
+          String? apiFormat,
+          DateTime? fetchedAt}) =>
+      ModelDetailRow(
+        detailUrl: detailUrl ?? this.detailUrl,
+        modelId: modelId ?? this.modelId,
+        baseUrl: baseUrl ?? this.baseUrl,
+        apiFormat: apiFormat ?? this.apiFormat,
+        fetchedAt: fetchedAt ?? this.fetchedAt,
+      );
+  ModelDetailRow copyWithCompanion(ModelDetailsCompanion data) {
+    return ModelDetailRow(
+      detailUrl: data.detailUrl.present ? data.detailUrl.value : this.detailUrl,
+      modelId: data.modelId.present ? data.modelId.value : this.modelId,
+      baseUrl: data.baseUrl.present ? data.baseUrl.value : this.baseUrl,
+      apiFormat: data.apiFormat.present ? data.apiFormat.value : this.apiFormat,
+      fetchedAt: data.fetchedAt.present ? data.fetchedAt.value : this.fetchedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ModelDetailRow(')
+          ..write('detailUrl: $detailUrl, ')
+          ..write('modelId: $modelId, ')
+          ..write('baseUrl: $baseUrl, ')
+          ..write('apiFormat: $apiFormat, ')
+          ..write('fetchedAt: $fetchedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(detailUrl, modelId, baseUrl, apiFormat, fetchedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ModelDetailRow &&
+          other.detailUrl == this.detailUrl &&
+          other.modelId == this.modelId &&
+          other.baseUrl == this.baseUrl &&
+          other.apiFormat == this.apiFormat &&
+          other.fetchedAt == this.fetchedAt);
+}
+
+class ModelDetailsCompanion extends UpdateCompanion<ModelDetailRow> {
+  final Value<String> detailUrl;
+  final Value<String> modelId;
+  final Value<String> baseUrl;
+  final Value<String> apiFormat;
+  final Value<DateTime> fetchedAt;
+  final Value<int> rowid;
+  const ModelDetailsCompanion({
+    this.detailUrl = const Value.absent(),
+    this.modelId = const Value.absent(),
+    this.baseUrl = const Value.absent(),
+    this.apiFormat = const Value.absent(),
+    this.fetchedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ModelDetailsCompanion.insert({
+    required String detailUrl,
+    required String modelId,
+    required String baseUrl,
+    required String apiFormat,
+    required DateTime fetchedAt,
+    this.rowid = const Value.absent(),
+  })  : detailUrl = Value(detailUrl),
+        modelId = Value(modelId),
+        baseUrl = Value(baseUrl),
+        apiFormat = Value(apiFormat),
+        fetchedAt = Value(fetchedAt);
+  static Insertable<ModelDetailRow> custom({
+    Expression<String>? detailUrl,
+    Expression<String>? modelId,
+    Expression<String>? baseUrl,
+    Expression<String>? apiFormat,
+    Expression<DateTime>? fetchedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (detailUrl != null) 'detail_url': detailUrl,
+      if (modelId != null) 'model_id': modelId,
+      if (baseUrl != null) 'base_url': baseUrl,
+      if (apiFormat != null) 'api_format': apiFormat,
+      if (fetchedAt != null) 'fetched_at': fetchedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ModelDetailsCompanion copyWith(
+      {Value<String>? detailUrl,
+      Value<String>? modelId,
+      Value<String>? baseUrl,
+      Value<String>? apiFormat,
+      Value<DateTime>? fetchedAt,
+      Value<int>? rowid}) {
+    return ModelDetailsCompanion(
+      detailUrl: detailUrl ?? this.detailUrl,
+      modelId: modelId ?? this.modelId,
+      baseUrl: baseUrl ?? this.baseUrl,
+      apiFormat: apiFormat ?? this.apiFormat,
+      fetchedAt: fetchedAt ?? this.fetchedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (detailUrl.present) {
+      map['detail_url'] = Variable<String>(detailUrl.value);
+    }
+    if (modelId.present) {
+      map['model_id'] = Variable<String>(modelId.value);
+    }
+    if (baseUrl.present) {
+      map['base_url'] = Variable<String>(baseUrl.value);
+    }
+    if (apiFormat.present) {
+      map['api_format'] = Variable<String>(apiFormat.value);
+    }
+    if (fetchedAt.present) {
+      map['fetched_at'] = Variable<DateTime>(fetchedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ModelDetailsCompanion(')
+          ..write('detailUrl: $detailUrl, ')
+          ..write('modelId: $modelId, ')
+          ..write('baseUrl: $baseUrl, ')
+          ..write('apiFormat: $apiFormat, ')
+          ..write('fetchedAt: $fetchedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1736,12 +2048,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ModelsTable models = $ModelsTable(this);
   late final $ProbesTable probes = $ProbesTable(this);
   late final $MetaTable meta = $MetaTable(this);
+  late final $ModelDetailsTable modelDetails = $ModelDetailsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities =>
-      [providers, models, probes, meta];
+      [providers, models, probes, meta, modelDetails];
 }
 
 typedef $$ProvidersTableCreateCompanionBuilder = ProvidersCompanion Function({
@@ -2572,6 +2885,179 @@ typedef $$MetaTableProcessedTableManager = ProcessedTableManager<
     (MetaRow, BaseReferences<_$AppDatabase, $MetaTable, MetaRow>),
     MetaRow,
     PrefetchHooks Function()>;
+typedef $$ModelDetailsTableCreateCompanionBuilder = ModelDetailsCompanion
+    Function({
+  required String detailUrl,
+  required String modelId,
+  required String baseUrl,
+  required String apiFormat,
+  required DateTime fetchedAt,
+  Value<int> rowid,
+});
+typedef $$ModelDetailsTableUpdateCompanionBuilder = ModelDetailsCompanion
+    Function({
+  Value<String> detailUrl,
+  Value<String> modelId,
+  Value<String> baseUrl,
+  Value<String> apiFormat,
+  Value<DateTime> fetchedAt,
+  Value<int> rowid,
+});
+
+class $$ModelDetailsTableFilterComposer
+    extends Composer<_$AppDatabase, $ModelDetailsTable> {
+  $$ModelDetailsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get detailUrl => $composableBuilder(
+      column: $table.detailUrl, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get modelId => $composableBuilder(
+      column: $table.modelId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get baseUrl => $composableBuilder(
+      column: $table.baseUrl, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get apiFormat => $composableBuilder(
+      column: $table.apiFormat, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get fetchedAt => $composableBuilder(
+      column: $table.fetchedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$ModelDetailsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ModelDetailsTable> {
+  $$ModelDetailsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get detailUrl => $composableBuilder(
+      column: $table.detailUrl, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get modelId => $composableBuilder(
+      column: $table.modelId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get baseUrl => $composableBuilder(
+      column: $table.baseUrl, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get apiFormat => $composableBuilder(
+      column: $table.apiFormat, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get fetchedAt => $composableBuilder(
+      column: $table.fetchedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$ModelDetailsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ModelDetailsTable> {
+  $$ModelDetailsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get detailUrl =>
+      $composableBuilder(column: $table.detailUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get modelId =>
+      $composableBuilder(column: $table.modelId, builder: (column) => column);
+
+  GeneratedColumn<String> get baseUrl =>
+      $composableBuilder(column: $table.baseUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get apiFormat =>
+      $composableBuilder(column: $table.apiFormat, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get fetchedAt =>
+      $composableBuilder(column: $table.fetchedAt, builder: (column) => column);
+}
+
+class $$ModelDetailsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $ModelDetailsTable,
+    ModelDetailRow,
+    $$ModelDetailsTableFilterComposer,
+    $$ModelDetailsTableOrderingComposer,
+    $$ModelDetailsTableAnnotationComposer,
+    $$ModelDetailsTableCreateCompanionBuilder,
+    $$ModelDetailsTableUpdateCompanionBuilder,
+    (
+      ModelDetailRow,
+      BaseReferences<_$AppDatabase, $ModelDetailsTable, ModelDetailRow>
+    ),
+    ModelDetailRow,
+    PrefetchHooks Function()> {
+  $$ModelDetailsTableTableManager(_$AppDatabase db, $ModelDetailsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ModelDetailsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ModelDetailsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ModelDetailsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> detailUrl = const Value.absent(),
+            Value<String> modelId = const Value.absent(),
+            Value<String> baseUrl = const Value.absent(),
+            Value<String> apiFormat = const Value.absent(),
+            Value<DateTime> fetchedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ModelDetailsCompanion(
+            detailUrl: detailUrl,
+            modelId: modelId,
+            baseUrl: baseUrl,
+            apiFormat: apiFormat,
+            fetchedAt: fetchedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String detailUrl,
+            required String modelId,
+            required String baseUrl,
+            required String apiFormat,
+            required DateTime fetchedAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ModelDetailsCompanion.insert(
+            detailUrl: detailUrl,
+            modelId: modelId,
+            baseUrl: baseUrl,
+            apiFormat: apiFormat,
+            fetchedAt: fetchedAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$ModelDetailsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $ModelDetailsTable,
+    ModelDetailRow,
+    $$ModelDetailsTableFilterComposer,
+    $$ModelDetailsTableOrderingComposer,
+    $$ModelDetailsTableAnnotationComposer,
+    $$ModelDetailsTableCreateCompanionBuilder,
+    $$ModelDetailsTableUpdateCompanionBuilder,
+    (
+      ModelDetailRow,
+      BaseReferences<_$AppDatabase, $ModelDetailsTable, ModelDetailRow>
+    ),
+    ModelDetailRow,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2583,4 +3069,6 @@ class $AppDatabaseManager {
   $$ProbesTableTableManager get probes =>
       $$ProbesTableTableManager(_db, _db.probes);
   $$MetaTableTableManager get meta => $$MetaTableTableManager(_db, _db.meta);
+  $$ModelDetailsTableTableManager get modelDetails =>
+      $$ModelDetailsTableTableManager(_db, _db.modelDetails);
 }

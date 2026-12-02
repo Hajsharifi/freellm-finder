@@ -103,6 +103,10 @@ class StringsFa {
   static const baseUrlMissing =
       'آدرس پایهٔ این پرووایدر در کاتالوگ نیست؛ کاتالوگ را به‌روزرسانی کن';
 
+  static const newBadge = 'جدید';
+  static const markSeen = 'دیده شد';
+  static String newModelsBanner(int count) =>
+      '$count مدل جدید از آخرین بازدید';
   static const lastTested = 'آخرین تست';
   static const needsRetest = 'نیاز به تست مجدد';
   static const neverTested = 'تست نشده';

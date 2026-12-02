@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -76,11 +78,49 @@ final externalUrlLauncherProvider = Provider<ExternalUrlLauncher>((ref) {
 });
 
 /// Parsed API details for a freellm model detail page URL.
+///
+/// The parsed result is cached in the database, so the detail screen and the
+/// test button keep working without re-fetching the page every time.
 final modelDetailProvider =
     FutureProvider.family<ModelDetail, String>((ref, url) async {
+  final db = ref.watch(databaseProvider);
+
+  // The cache is best-effort: if the database is unavailable or slow the
+  // detail is still fetched from the network.
+  const cacheTimeout = Duration(milliseconds: 500);
+  try {
+    final cached = await db.getModelDetail(url).timeout(cacheTimeout);
+    if (cached != null) {
+      return ModelDetail(
+        modelId: cached.modelId,
+        baseUrl: cached.baseUrl,
+        apiFormat: cached.apiFormat,
+      );
+    }
+  } catch (_) {
+    // Fall through to the network.
+  }
+
   final loader = ref.watch(detailHtmlLoaderProvider);
   final html = await loader(url);
-  return ModelDetailSource.parse(html);
+  final detail = ModelDetailSource.parse(html);
+  try {
+    await db.putModelDetail(url, detail).timeout(cacheTimeout);
+  } catch (_) {
+    // Caching is best-effort.
+  }
+  return detail;
+});
+
+/// Row IDs that appeared since the previous successful refresh.
+final newModelIdsProvider = StreamProvider<Set<String>>((ref) {
+  final db = ref.watch(databaseProvider);
+  return db.select(db.meta).watch().map((rows) {
+    final row = rows.where((r) => r.key == 'new_model_ids').firstOrNull;
+    if (row == null) return <String>{};
+    final decoded = jsonDecode(row.value);
+    return (decoded as List<dynamic>).cast<String>().toSet();
+  });
 });
 
 /// Platform-backed secure storage used for provider API keys.

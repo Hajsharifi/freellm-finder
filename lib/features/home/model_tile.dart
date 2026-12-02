@@ -19,6 +19,9 @@ class ModelTile extends ConsumerWidget {
     final theme = Theme.of(context);
     final score = model.score;
     final probe = ref.watch(latestProbesProvider).valueOrNull?[model.rowId];
+    final isNew =
+        ref.watch(newModelIdsProvider).valueOrNull?.contains(model.rowId) ??
+            false;
 
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 4),
@@ -71,6 +74,12 @@ class ModelTile extends ConsumerWidget {
                 runSpacing: 6,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
+                  if (isNew)
+                    const _MetaChip(
+                      icon: Icons.fiber_new,
+                      label: StringsFa.newBadge,
+                      highlighted: true,
+                    ),
                   if (probe != null) _ProbeBadge(probe: probe),
                   if (model.contextTokens != null)
                     _MetaChip(

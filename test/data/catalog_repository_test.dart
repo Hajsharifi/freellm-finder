@@ -123,6 +123,67 @@ void main() {
         isFalse);
   });
 
+  test('a suspiciously small HTML parse falls back and marks stale', () async {
+    final repository = repositoryWith(
+      MockClient((request) async {
+        final path = request.url.path;
+        if (path.endsWith('/status.json')) {
+          return _utf8Response(statusBody);
+        }
+        if (path.endsWith('models.json')) {
+          return _utf8Response(modelsJsonBody);
+        }
+        if (path == '/models/' || path.endsWith('/models/')) {
+          return _utf8Response(_tinyHtml);
+        }
+        return http.Response('not found', 404);
+      }),
+    );
+
+    final snapshot = await repository.refresh();
+
+    expect(snapshot.isStale, isTrue);
+    expect(snapshot.staleReason, contains('پارسر HTML'));
+    expect(snapshot.models.length, equals(537));
+  });
+
+  test('new models are detected across refreshes and can be marked seen',
+      () async {
+    // First healthy refresh: nothing is new on the first run.
+    await repositoryWith(successClient()).refresh();
+    var meta = await db.select(db.meta).get();
+    var newRow = meta.firstWhere((row) => row.key == 'new_model_ids');
+    expect(jsonDecode(newRow.value), isEmpty);
+
+    // Second refresh with one extra row.
+    final htmlWithNew = htmlBody.replaceFirst(
+      '</table>',
+      '$_extraRow</table>',
+    );
+    final second = repositoryWith(
+      MockClient((request) async {
+        final path = request.url.path;
+        if (path.endsWith('/status.json')) {
+          return _utf8Response(statusBody);
+        }
+        if (path == '/models/' || path.endsWith('/models/')) {
+          return _utf8Response(htmlWithNew);
+        }
+        return http.Response('not found', 404);
+      }),
+    );
+    await second.refresh();
+
+    meta = await db.select(db.meta).get();
+    newRow = meta.firstWhere((row) => row.key == 'new_model_ids');
+    expect(jsonDecode(newRow.value), contains('/models/test/new-model'));
+
+    await second.markNewModelsSeen();
+    meta = await db.select(db.meta).get();
+    newRow = meta.firstWhere((row) => row.key == 'new_model_ids');
+    expect(jsonDecode(newRow.value), isEmpty);
+  });
+
   test('watch emits a snapshot after refresh', () async {
     final repository = repositoryWith(successClient());
 
@@ -147,3 +208,14 @@ http.Response _utf8Response(String body) {
     headers: const {'content-type': 'text/html; charset=utf-8'},
   );
 }
+
+const _tinyHtml = '''
+<table id="modelsTable"><tbody>
+<tr class="model-row" data-href="/models/a/1" data-name="a1" data-provider="A" data-provider-slug="a" data-modality="text" data-free="1" data-nocard="1" data-verified="0" data-score="10" data-context="1000" data-released="0"><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td><span class="status-badge status-online">Online</span></td></tr>
+<tr class="model-row" data-href="/models/a/2" data-name="a2" data-provider="A" data-provider-slug="a" data-modality="text" data-free="1" data-nocard="1" data-verified="0" data-score="9" data-context="1000" data-released="0"><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td><span class="status-badge status-online">Online</span></td></tr>
+<tr class="model-row" data-href="/models/a/3" data-name="a3" data-provider="A" data-provider-slug="a" data-modality="text" data-free="1" data-nocard="1" data-verified="0" data-score="8" data-context="1000" data-released="0"><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td><span class="status-badge status-online">Online</span></td></tr>
+</tbody></table>
+''';
+
+const _extraRow =
+    '<tr class="model-row" data-href="/models/test/new-model" data-name="new model" data-provider="Test" data-provider-slug="test" data-modality="text" data-free="1" data-nocard="1" data-verified="0" data-score="50" data-context="1000" data-released="0"><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td><span class="status-badge status-online">Online</span></td></tr>';

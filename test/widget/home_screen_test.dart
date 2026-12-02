@@ -1,16 +1,19 @@
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:freellm_finder/app.dart';
 import 'package:freellm_finder/data/catalog_repository.dart';
-import 'package:freellm_finder/data/db/app_database.dart' show ProbeRow;
+import 'package:freellm_finder/data/db/app_database.dart';
 import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/features/home/home_screen.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/providers.dart';
 import 'package:freellm_finder/utils/formatters.dart';
+
+import '../support/sqlite_test_config.dart';
 
 const _longName =
     'A very long model name that should never overflow the model tile layout';
@@ -127,11 +130,16 @@ CatalogSnapshot _snapshot() {
 Widget _app(
   CatalogSnapshot snapshot, {
   Map<String, ProbeRow> probes = const {},
+  Set<String> newModelIds = const {},
 }) {
+  final db = AppDatabase(NativeDatabase.memory());
+  addTearDown(db.close);
   return ProviderScope(
     overrides: [
+      databaseProvider.overrideWithValue(db),
       catalogProvider.overrideWith((ref) => Stream.value(snapshot)),
       latestProbesProvider.overrideWith((ref) => Stream.value(probes)),
+      newModelIdsProvider.overrideWith((ref) => Stream.value(newModelIds)),
       detailHtmlLoaderProvider.overrideWithValue((_) async => _detailHtml),
       externalUrlLauncherProvider.overrideWithValue((_) async => true),
     ],
@@ -155,6 +163,8 @@ ProbeRow _probe({
 }
 
 void main() {
+  setUpAll(configureSqliteForTests);
+
   testWidgets('renders every model from the snapshot', (tester) async {
     await tester.pumpWidget(_app(_snapshot()));
     await tester.pumpAndSettle();
@@ -285,6 +295,19 @@ void main() {
 
     expect(find.text(StringsFa.needsRetest), findsOneWidget);
     expect(find.text(formatProbeDate(probedAt)), findsNothing);
+  });
+
+  testWidgets('shows the new-model badge and banner', (tester) async {
+    const rowId = '/models/gemini/gemini-2-flash';
+
+    await tester.pumpWidget(
+      _app(_snapshot(), newModelIds: const {rowId}),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(StringsFa.newBadge), findsOneWidget);
+    expect(find.text(StringsFa.newModelsBanner(1)), findsOneWidget);
+    expect(find.text(StringsFa.markSeen), findsOneWidget);
   });
 
   testWidgets('shows a failure icon for the latest failed probe',

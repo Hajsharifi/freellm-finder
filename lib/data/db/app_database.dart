@@ -5,6 +5,8 @@ import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'package:freellm_finder/data/sources/model_detail_source.dart';
+
 part 'app_database.g.dart';
 
 /// Cached provider catalog entries from `status.json`.
@@ -70,7 +72,20 @@ class Meta extends Table {
   Set<Column> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [Providers, Models, Probes, Meta])
+/// Cached API details parsed from a freellm.net model detail page.
+@DataClassName('ModelDetailRow')
+class ModelDetails extends Table {
+  TextColumn get detailUrl => text()();
+  TextColumn get modelId => text()();
+  TextColumn get baseUrl => text()();
+  TextColumn get apiFormat => text()();
+  DateTimeColumn get fetchedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {detailUrl};
+}
+
+@DriftDatabase(tables: [Providers, Models, Probes, Meta, ModelDetails])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
@@ -78,7 +93,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(_openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -88,7 +103,27 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(probes, probes.stage);
             await m.addColumn(probes, probes.technicalDetail);
           }
+          if (from < 3) {
+            await m.createTable(modelDetails);
+          }
         },
+      );
+
+  /// Returns the cached detail for [detailUrl], or `null` when not cached.
+  Future<ModelDetailRow?> getModelDetail(String detailUrl) =>
+      (select(modelDetails)..where((t) => t.detailUrl.equals(detailUrl)))
+          .getSingleOrNull();
+
+  /// Inserts or replaces the cached detail for [detailUrl].
+  Future<void> putModelDetail(String detailUrl, ModelDetail detail) =>
+      into(modelDetails).insertOnConflictUpdate(
+        ModelDetailsCompanion.insert(
+          detailUrl: detailUrl,
+          modelId: detail.modelId,
+          baseUrl: detail.baseUrl,
+          apiFormat: detail.apiFormat,
+          fetchedAt: DateTime.now(),
+        ),
       );
 }
 

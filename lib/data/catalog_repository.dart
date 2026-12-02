@@ -53,6 +53,12 @@ class CatalogRepository {
   static const String _sourceUpdatedAtKey = 'sourceUpdatedAt';
   static const String _isStaleKey = 'isStale';
   static const String _staleReasonKey = 'staleReason';
+  static const String _seenModelIdsKey = 'seen_model_ids';
+  static const String _newModelIdsKey = 'new_model_ids';
+
+  /// A healthy freellm table has hundreds of rows. A much smaller parse means
+  /// the page markup changed, so the result is treated as a failure.
+  static const int minHealthyModelCount = 100;
 
   final AppDatabase _db;
   final http.Client _httpClient;
@@ -88,20 +94,29 @@ class CatalogRepository {
     final statusBody = await _tryFetch(statusUrl);
     final htmlBody = await _tryFetch(modelsHtmlUrl);
 
-    if (statusBody != null && htmlBody != null) {
+    // Guard against a silently broken parser: a tiny result is treated as a
+    // failure so the app falls back instead of showing an almost-empty list.
+    List<FreeModel>? htmlModels;
+    if (htmlBody != null) {
+      final parsed = FreellmHtmlSource.parse(htmlBody);
+      if (parsed.length >= minHealthyModelCount) {
+        htmlModels = parsed;
+      }
+    }
+
+    if (statusBody != null && htmlModels != null) {
       final providers = StatusJsonSource.parse(statusBody);
-      final models = FreellmHtmlSource.parse(htmlBody);
       final now = DateTime.now().toUtc();
       await _writeCatalog(
         providers,
-        models,
+        htmlModels,
         now,
         isStale: false,
         staleReason: null,
       );
       return CatalogSnapshot(
         providers: providers,
-        models: models,
+        models: htmlModels,
         sourceUpdatedAt: now,
         isStale: false,
         staleReason: null,
@@ -116,15 +131,16 @@ class CatalogRepository {
     List<FreeModel>? models;
     String? staleReason;
 
-    if (htmlBody != null) {
-      models = FreellmHtmlSource.parse(htmlBody);
+    if (htmlModels != null) {
+      models = htmlModels;
       staleReason = 'status.json unavailable';
     } else {
       final modelsJsonBody = await _tryFetch(modelsJsonUrl);
       if (modelsJsonBody != null) {
         models = ModelsJsonSource.parse(modelsJsonBody);
-        staleReason =
-            'freellm.net models page unavailable; using models.json fallback';
+        staleReason = htmlBody != null
+            ? 'پارسر HTML تعداد غیرعادی کمی ردیف برگرداند'
+            : 'freellm.net models page unavailable; using models.json fallback';
       }
     }
 
@@ -218,7 +234,31 @@ class CatalogRepository {
       await _setMeta(_sourceUpdatedAtKey, updatedAt.toUtc().toIso8601String());
       await _setMeta(_isStaleKey, isStale.toString());
       await _setMeta(_staleReasonKey, staleReason ?? '');
+
+      // Only a healthy refresh updates the "new since last visit" markers, so
+      // switching to a fallback source does not mark the whole catalog as new.
+      if (!isStale) {
+        final currentIds = models.map((model) => model.rowId).toSet();
+        final seenRaw = await _getMeta(_seenModelIdsKey);
+        final seenIds = seenRaw == null
+            ? <String>{}
+            : (jsonDecode(seenRaw) as List<dynamic>).cast<String>().toSet();
+        final newIds =
+            seenIds.isEmpty ? <String>{} : currentIds.difference(seenIds);
+        await _setMeta(_newModelIdsKey, jsonEncode(newIds.toList()));
+        await _setMeta(_seenModelIdsKey, jsonEncode(currentIds.toList()));
+      }
     });
+  }
+
+  /// Clears the "new since last visit" markers without touching the seen set.
+  Future<void> markNewModelsSeen() => _setMeta(_newModelIdsKey, '[]');
+
+  Future<String?> _getMeta(String key) async {
+    final row = await (_db.select(_db.meta)
+          ..where((table) => table.key.equals(key)))
+        .getSingleOrNull();
+    return row?.value;
   }
 
   Future<void> _setMeta(String key, String value) {
