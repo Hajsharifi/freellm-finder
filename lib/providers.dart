@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
@@ -8,6 +9,7 @@ import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/sources/model_detail_source.dart';
 import 'package:freellm_finder/features/home/model_filter.dart';
 import 'package:freellm_finder/keys/key_store.dart';
+import 'package:freellm_finder/probe/probe_service.dart';
 
 /// On-device SQLite cache. Opened lazily on first use.
 final databaseProvider = Provider<AppDatabase>((ref) {
@@ -93,4 +95,20 @@ final keyStoreProvider = Provider<KeyStore>((ref) {
 /// Slugs of providers that currently have a saved API key.
 final savedKeysProvider = FutureProvider<Set<String>>((ref) {
   return ref.watch(keyStoreProvider).savedProviderSlugs();
+});
+
+/// Shared HTTP client used by the probe engine.
+final dioProvider = Provider<Dio>((ref) {
+  final dio = Dio();
+  ref.onDispose(() => dio.close());
+  return dio;
+});
+
+/// Runs availability probes and records their history.
+final probeServiceProvider = Provider<ProbeService>((ref) {
+  return ProbeService(
+    dio: ref.watch(dioProvider),
+    db: ref.watch(databaseProvider),
+    keys: ref.watch(keyStoreProvider),
+  );
 });

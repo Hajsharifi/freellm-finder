@@ -72,6 +72,19 @@ class StringsFa {
       'تست برای Aion Labs در دسترس نیست؛ API آن با OpenAI سازگار نیست.';
   static const openLinkError = 'باز کردن پیوند ممکن نشد';
 
+  static const probeSuccess = '✓ پاسخ دریافت شد';
+  static const probeInvalidKey = 'کلید نامعتبر است';
+  static const probeRateLimited = 'محدودیت نرخ';
+  static const probeTimeout = 'زمان پاسخ به پایان رسید';
+  static const probeNetworkError = 'ارتباط با پرووایدر ممکن نشد';
+  static const probeMalformed = 'پاسخ نامعتبر از پرووایدر';
+  static const probeUnknownError = 'خطای نامشخص در تست مدل';
+  static const probeMissingKey = 'کلید API ثبت نشده است';
+  static const probeUnsupported = 'تست برای این پرووایدر پشتیبانی نمی‌شود';
+
+  static String probeStatusError(int statusCode) =>
+      'خطا در پاسخ پرووایدر (کد $statusCode)';
+
   static const Map<String, String> modalityLabels = {
     'text': 'متن',
     'vision': 'بینایی',

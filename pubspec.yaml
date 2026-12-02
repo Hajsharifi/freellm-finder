@@ -33,6 +33,7 @@ dependencies:
 
   # Network requests
   http: ^1.2.2
+  dio: ^5.7.0
 
   # HTML parsing
   html: ^0.15.4
