@@ -71,6 +71,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         title: const Text(StringsFa.appName),
         actions: [
           IconButton(
+            tooltip: StringsFa.history,
+            onPressed: () => context.push('/history'),
+            icon: const Icon(Icons.history),
+          ),
+          IconButton(
             tooltip: StringsFa.apiKeys,
             onPressed: () => context.push('/keys'),
             icon: const Icon(Icons.vpn_key_outlined),

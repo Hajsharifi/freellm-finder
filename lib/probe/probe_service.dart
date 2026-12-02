@@ -10,8 +10,16 @@ import 'package:freellm_finder/probe/gemini_native_adapter.dart';
 import 'package:freellm_finder/probe/openai_chat_adapter.dart';
 import 'package:freellm_finder/probe/probe_adapter.dart';
 
+/// Runs a probe for [model] using the connection details in [detail].
+///
+/// [ProbeService] is the production implementation. Widget tests override
+/// `probeServiceProvider` with a fake so no network request is made.
+abstract class ProbeRunner {
+  Future<ProbeResult> runProbe(FreeModel model, ModelDetail detail);
+}
+
 /// Runs availability probes and records their outcomes.
-class ProbeService {
+class ProbeService implements ProbeRunner {
   ProbeService({
     required Dio dio,
     required AppDatabase db,
@@ -54,6 +62,7 @@ class ProbeService {
   ///
   /// Every outcome is recorded in the `Probes` table. The stored API key is
   /// never included in the returned message or in any recorded row.
+  @override
   Future<ProbeResult> runProbe(FreeModel model, ModelDetail detail) async {
     final stopwatch = Stopwatch()..start();
     String? apiKey;

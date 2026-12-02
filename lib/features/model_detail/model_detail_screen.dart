@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/data/sources/model_detail_source.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
+import 'package:freellm_finder/probe/probe_adapter.dart';
 import 'package:freellm_finder/providers.dart';
 import 'package:freellm_finder/utils/formatters.dart';
 
@@ -93,7 +95,11 @@ class _DetailBody extends ConsumerWidget {
           const SizedBox(height: 12),
           _ApiDetailsCard(detailAsync: detailAsync),
           const SizedBox(height: 16),
-          _Actions(model: model, provider: provider),
+          _Actions(
+            model: model,
+            provider: provider,
+            detailAsync: detailAsync,
+          ),
         ],
       ),
     );
@@ -329,19 +335,62 @@ class _ApiDetailsUnavailable extends StatelessWidget {
   }
 }
 
-class _Actions extends ConsumerWidget {
-  const _Actions({required this.model, required this.provider});
+class _Actions extends ConsumerStatefulWidget {
+  const _Actions({
+    required this.model,
+    required this.provider,
+    required this.detailAsync,
+  });
 
   final FreeModel model;
   final ProviderInfo? provider;
+  final AsyncValue<ModelDetail>? detailAsync;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_Actions> createState() => _ActionsState();
+}
+
+class _ActionsState extends ConsumerState<_Actions> {
+  bool _busy = false;
+  ProbeResult? _result;
+
+  Future<void> _runProbe() async {
+    final detail = widget.detailAsync?.valueOrNull;
+    if (detail == null || _busy) return;
+
+    setState(() {
+      _busy = true;
+      _result = null;
+    });
+
+    ProbeResult result;
+    try {
+      result =
+          await ref.read(probeServiceProvider).runProbe(widget.model, detail);
+    } catch (_) {
+      result = const ProbeResult(
+        ok: false,
+        message: StringsFa.probeUnknownError,
+        latency: Duration.zero,
+      );
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _result = result;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final apiKeyUrl = provider?.apiKeyUrl;
-    final testBlockedReason = _testBlockedReason(provider?.slug);
-    final freellmUrl =
-        model.detailPath.isEmpty ? null : '$_freellmBaseUrl${model.detailPath}';
+    final apiKeyUrl = widget.provider?.apiKeyUrl;
+    final testBlockedReason = _testBlockedReason(widget.provider?.slug);
+    final detail = widget.detailAsync?.valueOrNull;
+    final freellmUrl = widget.model.detailPath.isEmpty
+        ? null
+        : '$_freellmBaseUrl${widget.model.detailPath}';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -353,10 +402,23 @@ class _Actions extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         OutlinedButton(
-          onPressed: testBlockedReason == null
-              ? () => _showTestComingSoon(context)
+          onPressed: testBlockedReason == null && !_busy && detail != null
+              ? _runProbe
               : null,
-          child: const Text(StringsFa.test),
+          child: _busy
+              ? const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                    SizedBox(width: 8),
+                    Text(StringsFa.test),
+                  ],
+                )
+              : const Text(StringsFa.test),
         ),
         if (testBlockedReason != null) ...[
           const SizedBox(height: 6),
@@ -366,6 +428,10 @@ class _Actions extends ConsumerWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
+        ],
+        if (_result != null) ...[
+          const SizedBox(height: 10),
+          _ProbeResultView(result: _result!),
         ],
         const SizedBox(height: 8),
         OutlinedButton(
@@ -402,10 +468,55 @@ class _Actions extends ConsumerWidget {
       );
     }
   }
+}
 
-  void _showTestComingSoon(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text(StringsFa.testComingSoon)),
+class _ProbeResultView extends StatelessWidget {
+  const _ProbeResultView({required this.result});
+
+  final ProbeResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color =
+        result.ok ? theme.colorScheme.primary : theme.colorScheme.error;
+    final latency = formatLatency(result.latency);
+    final text = result.ok
+        ? '${result.message} — $latency'
+        : '${StringsFa.probeErrorPrefix}: ${result.message} — $latency';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              result.ok ? Icons.check_circle : Icons.error_outline,
+              size: 18,
+              color: color,
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                text,
+                style: theme.textTheme.bodyMedium?.copyWith(color: color),
+              ),
+            ),
+          ],
+        ),
+        if (!result.ok && result.message == StringsFa.probeMissingKey) ...[
+          const SizedBox(height: 4),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: () => context.push('/keys'),
+              icon: const Icon(Icons.vpn_key_outlined, size: 18),
+              label: const Text(StringsFa.manageKeys),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

@@ -105,7 +105,7 @@ final dioProvider = Provider<Dio>((ref) {
 });
 
 /// Runs availability probes and records their history.
-final probeServiceProvider = Provider<ProbeService>((ref) {
+final probeServiceProvider = Provider<ProbeRunner>((ref) {
   return ProbeService(
     dio: ref.watch(dioProvider),
     db: ref.watch(databaseProvider),

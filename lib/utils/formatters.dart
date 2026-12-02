@@ -36,3 +36,29 @@ String formatDateTime(DateTime? value) {
       '${local.minute.toString().padLeft(2, '0')}';
   return '$date $time';
 }
+
+/// Formats a probe latency for display, e.g. `۲ ثانیه` or `۴۵۰ میلی‌ثانیه`.
+String formatLatency(Duration latency) {
+  final milliseconds = latency.inMilliseconds;
+  if (milliseconds < 1000) {
+    return '${_toPersianDigits('$milliseconds')} میلی‌ثانیه';
+  }
+  final seconds = milliseconds / 1000;
+  final text = seconds == seconds.roundToDouble()
+      ? seconds.toStringAsFixed(0)
+      : seconds.toStringAsFixed(1);
+  return '${_toPersianDigits(text)} ثانیه';
+}
+
+const _latinDigits = '0123456789';
+const _persianDigits = '۰۱۲۳۴۵۶۷۸۹';
+
+String _toPersianDigits(String value) {
+  final buffer = StringBuffer();
+  for (final rune in value.runes) {
+    final char = String.fromCharCode(rune);
+    final index = _latinDigits.indexOf(char);
+    buffer.write(index == -1 ? char : _persianDigits[index]);
+  }
+  return buffer.toString();
+}

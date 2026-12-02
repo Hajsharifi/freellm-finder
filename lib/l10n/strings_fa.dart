@@ -47,6 +47,9 @@ class StringsFa {
   static const keysSecurityNote =
       'کلیدها به‌صورت امن روی دستگاه ذخیره می‌شوند و هرگز نمایش داده نمی‌شوند.';
   static const history = 'تاریخچه';
+  static const historyEmpty = 'هنوز تستی انجام نشده است';
+  static const historyEmptyHint =
+      'برای شروع، یک مدل را باز کنید و دکمهٔ تست را بزنید.';
   static const comingSoon = 'این بخش در نسخه‌های بعدی ساخته می‌شود.';
   static const noModels = 'هنوز مدلی در کاتالوگ نیست';
   static const noModelsHint = 'برای دریافت کاتالوگ، صفحه را به پایین بکشید.';
@@ -81,6 +84,8 @@ class StringsFa {
   static const probeUnknownError = 'خطای نامشخص در تست مدل';
   static const probeMissingKey = 'کلید API ثبت نشده است';
   static const probeUnsupported = 'تست برای این پرووایدر پشتیبانی نمی‌شود';
+  static const probeErrorPrefix = '✗ خطا';
+  static const manageKeys = 'مدیریت کلیدها';
 
   static String probeStatusError(int statusCode) =>
       'خطا در پاسخ پرووایدر (کد $statusCode)';
