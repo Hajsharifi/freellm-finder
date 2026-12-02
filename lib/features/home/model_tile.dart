@@ -22,6 +22,9 @@ class ModelTile extends ConsumerWidget {
     final isNew =
         ref.watch(newModelIdsProvider).valueOrNull?.contains(model.rowId) ??
             false;
+    final isFavorite =
+        ref.watch(favoritesProvider).valueOrNull?.contains(model.rowId) ??
+            false;
 
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 4),
@@ -66,6 +69,20 @@ class ModelTile extends ConsumerWidget {
                     const SizedBox(width: 8),
                     _ScoreBadge(score: score),
                   ],
+                  IconButton(
+                    tooltip: isFavorite
+                        ? StringsFa.removeFavorite
+                        : StringsFa.addFavorite,
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () =>
+                        ref.read(databaseProvider).toggleFavorite(model.rowId),
+                    icon: Icon(
+                      isFavorite ? Icons.star : Icons.star_border,
+                      color: isFavorite
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),

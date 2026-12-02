@@ -103,6 +103,15 @@ class StringsFa {
   static const baseUrlMissing =
       'آدرس پایهٔ این پرووایدر در کاتالوگ نیست؛ کاتالوگ را به‌روزرسانی کن';
 
+  static const favoritesOnly = 'فقط موردعلاقه‌ها';
+  static const addFavorite = 'افزودن به موردعلاقه‌ها';
+  static const removeFavorite = 'حذف از موردعلاقه‌ها';
+  static const sortBy = 'مرتب‌سازی';
+  static const sortScore = 'امتیاز';
+  static const sortContext = 'پنجرهٔ زمینه';
+  static const sortReleased = 'تاریخ انتشار';
+  static const sortRateLimit = 'سقف نرخ';
+  static const sortName = 'نام';
   static const newBadge = 'جدید';
   static const markSeen = 'دیده شد';
   static String newModelsBanner(int count) =>

@@ -46,11 +46,20 @@ final filterProvider = StateProvider<ModelFilter>((ref) {
   return const ModelFilter();
 });
 
+/// Row IDs the user starred as favorites.
+final favoritesProvider = StreamProvider<Set<String>>((ref) {
+  final db = ref.watch(databaseProvider);
+  return db.select(db.favorites).watch().map(
+        (rows) => rows.map((row) => row.rowId).toSet(),
+      );
+});
+
 /// Models from the current snapshot after applying [filterProvider].
 final filteredModelsProvider = Provider<List<FreeModel>>((ref) {
   final snapshot = ref.watch(catalogProvider).valueOrNull;
   if (snapshot == null) return const <FreeModel>[];
-  return ref.watch(filterProvider).apply(snapshot.models);
+  final favorites = ref.watch(favoritesProvider).valueOrNull ?? const <String>{};
+  return ref.watch(filterProvider).apply(snapshot.models, favorites: favorites);
 });
 
 /// Loads the raw HTML of a freellm model detail page.

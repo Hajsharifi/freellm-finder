@@ -131,15 +131,18 @@ Widget _app(
   CatalogSnapshot snapshot, {
   Map<String, ProbeRow> probes = const {},
   Set<String> newModelIds = const {},
+  Set<String> favorites = const {},
+  AppDatabase? db,
 }) {
-  final db = AppDatabase(NativeDatabase.memory());
-  addTearDown(db.close);
+  final database = db ?? AppDatabase(NativeDatabase.memory());
+  if (db == null) addTearDown(database.close);
   return ProviderScope(
     overrides: [
-      databaseProvider.overrideWithValue(db),
+      databaseProvider.overrideWithValue(database),
       catalogProvider.overrideWith((ref) => Stream.value(snapshot)),
       latestProbesProvider.overrideWith((ref) => Stream.value(probes)),
       newModelIdsProvider.overrideWith((ref) => Stream.value(newModelIds)),
+      favoritesProvider.overrideWith((ref) => Stream.value(favorites)),
       detailHtmlLoaderProvider.overrideWithValue((_) async => _detailHtml),
       externalUrlLauncherProvider.overrideWithValue((_) async => true),
     ],
@@ -295,6 +298,44 @@ void main() {
 
     expect(find.text(StringsFa.needsRetest), findsOneWidget);
     expect(find.text(formatProbeDate(probedAt)), findsNothing);
+  });
+
+  testWidgets('tapping the star adds the model to favorites', (tester) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    await tester.pumpWidget(_app(_snapshot(), db: db));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.star), findsNothing);
+    expect(find.byIcon(Icons.star_border), findsNWidgets(3));
+
+    await tester.tap(find.byIcon(Icons.star_border).first);
+    await tester.pumpAndSettle();
+
+    final rows = await db.select(db.favorites).get();
+    expect(rows, hasLength(1));
+  });
+
+  testWidgets('favorites-only filter hides non-starred models',
+      (tester) async {
+    const geminiRowId = '/models/gemini/gemini-2-flash';
+
+    await tester.pumpWidget(
+      _app(_snapshot(), favorites: const {geminiRowId}),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.tune));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(StringsFa.favoritesOnly));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Gemini 2.0 Flash'), findsOneWidget);
+    expect(find.text('Paid Model'), findsNothing);
+    expect(find.text(_longName), findsNothing);
   });
 
   testWidgets('shows the new-model badge and banner', (tester) async {

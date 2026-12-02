@@ -81,6 +81,15 @@ class FilterSheet extends ConsumerWidget {
                       filter.copyWith(verifiedOnly: value),
                     ),
                   ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text(StringsFa.favoritesOnly),
+                    value: filter.favoritesOnly,
+                    onChanged: (value) => _update(
+                      ref,
+                      filter.copyWith(favoritesOnly: value),
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   const _SectionTitle(StringsFa.modality),
                   Wrap(
@@ -96,6 +105,21 @@ class FilterSheet extends ConsumerWidget {
                             filter,
                             modality,
                           ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  const _SectionTitle(StringsFa.sortBy),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final sort in ModelSort.values)
+                        ChoiceChip(
+                          label: Text(_sortLabel(sort)),
+                          selected: filter.sort == sort,
+                          onSelected: (_) =>
+                              _update(ref, filter.copyWith(sort: sort)),
                         ),
                     ],
                   ),
@@ -176,6 +200,21 @@ class FilterSheet extends ConsumerWidget {
     final next = Set<String>.from(filter.modalities);
     if (!next.add(modality)) next.remove(modality);
     _update(ref, filter.copyWith(modalities: next));
+  }
+
+  static String _sortLabel(ModelSort sort) {
+    switch (sort) {
+      case ModelSort.score:
+        return StringsFa.sortScore;
+      case ModelSort.context:
+        return StringsFa.sortContext;
+      case ModelSort.released:
+        return StringsFa.sortReleased;
+      case ModelSort.rateLimit:
+        return StringsFa.sortRateLimit;
+      case ModelSort.name:
+        return StringsFa.sortName;
+    }
   }
 }
 

@@ -28,9 +28,23 @@ class ModelDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final snapshotAsync = ref.watch(catalogProvider);
+    final isFavorite =
+        ref.watch(favoritesProvider).valueOrNull?.contains(rowId) ?? false;
 
     return Scaffold(
-      appBar: AppBar(title: const Text(StringsFa.modelDetail)),
+      appBar: AppBar(
+        title: const Text(StringsFa.modelDetail),
+        actions: [
+          IconButton(
+            tooltip: isFavorite
+                ? StringsFa.removeFavorite
+                : StringsFa.addFavorite,
+            onPressed: () =>
+                ref.read(databaseProvider).toggleFavorite(rowId),
+            icon: Icon(isFavorite ? Icons.star : Icons.star_border),
+          ),
+        ],
+      ),
       body: snapshotAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => const _MessageState(

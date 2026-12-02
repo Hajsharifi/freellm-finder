@@ -72,6 +72,16 @@ class Meta extends Table {
   Set<Column> get primaryKey => {key};
 }
 
+/// Models the user starred as favorites.
+@DataClassName('FavoriteRow')
+class Favorites extends Table {
+  TextColumn get rowId => text()();
+  DateTimeColumn get addedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {rowId};
+}
+
 /// Cached API details parsed from a freellm.net model detail page.
 @DataClassName('ModelDetailRow')
 class ModelDetails extends Table {
@@ -85,7 +95,7 @@ class ModelDetails extends Table {
   Set<Column> get primaryKey => {detailUrl};
 }
 
-@DriftDatabase(tables: [Providers, Models, Probes, Meta, ModelDetails])
+@DriftDatabase(tables: [Providers, Models, Probes, Meta, ModelDetails, Favorites])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
@@ -93,7 +103,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(_openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -106,8 +116,26 @@ class AppDatabase extends _$AppDatabase {
           if (from < 3) {
             await m.createTable(modelDetails);
           }
+          if (from < 4) {
+            await m.createTable(favorites);
+          }
         },
       );
+
+  /// Adds [rowId] to the favorites, or removes it when already present.
+  Future<void> toggleFavorite(String rowId) async {
+    final existing = await (select(favorites)
+          ..where((table) => table.rowId.equals(rowId)))
+        .getSingleOrNull();
+    if (existing == null) {
+      await into(favorites).insert(
+        FavoritesCompanion.insert(rowId: rowId, addedAt: DateTime.now()),
+      );
+    } else {
+      await (delete(favorites)..where((table) => table.rowId.equals(rowId)))
+          .go();
+    }
+  }
 
   /// Returns the cached detail for [detailUrl], or `null` when not cached.
   Future<ModelDetailRow?> getModelDetail(String detailUrl) =>

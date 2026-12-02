@@ -1,14 +1,18 @@
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:freellm_finder/data/catalog_repository.dart';
+import 'package:freellm_finder/data/db/app_database.dart';
 import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/features/model_detail/model_detail_screen.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/providers.dart';
+
+import '../support/sqlite_test_config.dart';
 
 const _detailHtml = '''
 <section class="api-details">
@@ -123,9 +127,15 @@ Widget _app(
   required String rowId,
   DetailHtmlLoader? loader,
   ExternalUrlLauncher? launcher,
+  Set<String> favorites = const {},
+  AppDatabase? db,
 }) {
+  final database = db ?? AppDatabase(NativeDatabase.memory());
+  if (db == null) addTearDown(database.close);
   return ProviderScope(
     overrides: [
+      databaseProvider.overrideWithValue(database),
+      favoritesProvider.overrideWith((ref) => Stream.value(favorites)),
       catalogProvider.overrideWith((ref) => Stream.value(snapshot)),
       detailHtmlLoaderProvider.overrideWithValue(
         loader ?? (_) async => _detailHtml,
@@ -157,6 +167,8 @@ List<MethodCall> _captureClipboard(WidgetTester tester) {
 }
 
 void main() {
+  setUpAll(configureSqliteForTests);
+
   testWidgets('shows catalog data and parsed API details', (tester) async {    await tester.pumpWidget(_app(_snapshot(), rowId: _openRouterRowId));
     await tester.pumpAndSettle();
 
@@ -251,6 +263,25 @@ void main() {
       find.widgetWithText(OutlinedButton, StringsFa.test),
     );
     expect(button.onPressed, isNotNull);
+  });
+
+  testWidgets('star button adds the model to favorites', (tester) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    await tester.pumpWidget(
+      _app(_snapshot(), rowId: _openRouterRowId, db: db),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.star_border), findsOneWidget);
+    expect(find.byIcon(Icons.star), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.star_border));
+    await tester.pumpAndSettle();
+
+    final rows = await db.select(db.favorites).get();
+    expect(rows, hasLength(1));
   });
 
   testWidgets('keeps catalog data when the detail fetch fails', (tester) async {
