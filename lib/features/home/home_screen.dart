@@ -36,6 +36,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
+  Future<void> _openRelease(String url) async {
+    final launcher = ref.read(externalUrlLauncherProvider);
+    final opened = await launcher(Uri.parse(url));
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text(StringsFa.openLinkError)),
+      );
+    }
+  }
+
   void _openFilters() {
     showModalBottomSheet<void>(
       context: context,
@@ -66,6 +76,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final filter = ref.watch(filterProvider);
     final models = ref.watch(filteredModelsProvider);
     final newIds = ref.watch(newModelIdsProvider).valueOrNull ?? const <String>{};
+    final update = ref.watch(updateInfoProvider).valueOrNull;
 
     return Scaffold(
       appBar: AppBar(
@@ -129,6 +140,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
             ),
+            if (update != null && update.isNewer)
+              _UpdateBanner(
+                version: update.latestVersion,
+                onOpen: () => _openRelease(update.releaseUrl),
+              ),
             if (newIds.isNotEmpty)
               _NewModelsBanner(
                 count: newIds.length,
@@ -154,6 +170,49 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _UpdateBanner extends StatelessWidget {
+  const _UpdateBanner({required this.version, required this.onOpen});
+
+  final String version;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 6, 6),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.system_update,
+            size: 20,
+            color: theme.colorScheme.onPrimaryContainer,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              StringsFa.updateAvailable(version),
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: theme.colorScheme.onPrimaryContainer,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: onOpen,
+            child: const Text(StringsFa.download),
+          ),
+        ],
       ),
     );
   }

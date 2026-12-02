@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:freellm_finder/data/catalog_repository.dart';
@@ -12,6 +13,7 @@ import 'package:freellm_finder/data/sources/model_detail_source.dart';
 import 'package:freellm_finder/features/home/model_filter.dart';
 import 'package:freellm_finder/keys/key_store.dart';
 import 'package:freellm_finder/probe/probe_service.dart';
+import 'package:freellm_finder/update/update_checker.dart';
 import 'package:freellm_finder/probe/provider_probe_service.dart';
 
 /// On-device SQLite cache. Opened lazily on first use.
@@ -184,4 +186,18 @@ final latestProbesProvider = StreamProvider<Map<String, ProbeRow>>((ref) {
     }
     return latest;
   });
+});
+
+/// Installed app version metadata.
+final packageInfoProvider = FutureProvider<PackageInfo>((ref) {
+  return PackageInfo.fromPlatform();
+});
+
+/// Latest GitHub release compared with the installed version.
+final updateInfoProvider = FutureProvider<UpdateInfo?>((ref) async {
+  final info = await ref.watch(packageInfoProvider.future);
+  return checkForUpdate(
+    currentVersion: info.version,
+    client: ref.watch(httpClientProvider),
+  );
 });

@@ -104,6 +104,12 @@ class StringsFa {
       'آدرس پایهٔ این پرووایدر در کاتالوگ نیست؛ کاتالوگ را به‌روزرسانی کن';
 
   static const settings = 'تنظیمات';
+  static const about = 'درباره';
+  static const version = 'نسخه';
+  static const githubRepo = 'مخزن گیت‌هاب';
+  static const download = 'دریافت';
+  static String updateAvailable(String version) =>
+      'نسخهٔ جدید $version موجود است';
   static const appearance = 'ظاهر';
   static const themeSystem = 'هم‌رنگ سیستم';
   static const themeLight = 'روشن';

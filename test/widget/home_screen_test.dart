@@ -11,6 +11,7 @@ import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/features/home/home_screen.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/providers.dart';
+import 'package:freellm_finder/update/update_checker.dart';
 import 'package:freellm_finder/utils/formatters.dart';
 
 import '../support/sqlite_test_config.dart';
@@ -133,6 +134,7 @@ Widget _app(
   Set<String> newModelIds = const {},
   Set<String> favorites = const {},
   AppDatabase? db,
+  UpdateInfo? update,
 }) {
   final database = db ?? AppDatabase(NativeDatabase.memory());
   if (db == null) addTearDown(database.close);
@@ -143,6 +145,7 @@ Widget _app(
       latestProbesProvider.overrideWith((ref) => Stream.value(probes)),
       newModelIdsProvider.overrideWith((ref) => Stream.value(newModelIds)),
       favoritesProvider.overrideWith((ref) => Stream.value(favorites)),
+      updateInfoProvider.overrideWith((ref) async => update),
       detailHtmlLoaderProvider.overrideWithValue((_) async => _detailHtml),
       externalUrlLauncherProvider.overrideWithValue((_) async => true),
     ],
@@ -336,6 +339,24 @@ void main() {
     expect(find.text('Gemini 2.0 Flash'), findsOneWidget);
     expect(find.text('Paid Model'), findsNothing);
     expect(find.text(_longName), findsNothing);
+  });
+
+  testWidgets('shows an update banner when a newer release exists',
+      (tester) async {
+    await tester.pumpWidget(
+      _app(
+        _snapshot(),
+        update: const UpdateInfo(
+          latestVersion: '1.2.0',
+          releaseUrl: 'https://example.com/release',
+          isNewer: true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(StringsFa.updateAvailable('1.2.0')), findsOneWidget);
+    expect(find.text(StringsFa.download), findsOneWidget);
   });
 
   testWidgets('shows the new-model badge and banner', (tester) async {
