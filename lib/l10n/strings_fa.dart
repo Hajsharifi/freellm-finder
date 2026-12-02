@@ -103,6 +103,11 @@ class StringsFa {
   static const baseUrlMissing =
       'آدرس پایهٔ این پرووایدر در کاتالوگ نیست؛ کاتالوگ را به‌روزرسانی کن';
 
+  static const settings = 'تنظیمات';
+  static const appearance = 'ظاهر';
+  static const themeSystem = 'هم‌رنگ سیستم';
+  static const themeLight = 'روشن';
+  static const themeDark = 'تاریک';
   static const favoritesOnly = 'فقط موردعلاقه‌ها';
   static const addFavorite = 'افزودن به موردعلاقه‌ها';
   static const removeFavorite = 'حذف از موردعلاقه‌ها';

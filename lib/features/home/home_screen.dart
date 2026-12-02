@@ -87,6 +87,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             icon: const Icon(Icons.dns_outlined),
           ),
           IconButton(
+            tooltip: StringsFa.settings,
+            onPressed: () => context.push('/settings'),
+            icon: const Icon(Icons.settings_outlined),
+          ),
+          IconButton(
             tooltip: StringsFa.filter,
             onPressed: _openFilters,
             icon: Badge(

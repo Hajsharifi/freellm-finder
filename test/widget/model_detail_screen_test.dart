@@ -11,6 +11,7 @@ import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/features/model_detail/model_detail_screen.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/providers.dart';
+import 'package:freellm_finder/utils/formatters.dart';
 
 import '../support/sqlite_test_config.dart';
 
@@ -181,7 +182,7 @@ void main() {
     expect(find.text('1.0M'), findsOneWidget);
     expect(find.text('200 req/day (free tier)'), findsOneWidget);
     expect(find.text('Online'), findsOneWidget);
-    expect(find.text('2026/11/23'), findsOneWidget);
+    expect(find.text(formatDate(DateTime.utc(2026, 11, 23))), findsOneWidget);
     expect(find.text(StringsFa.verified), findsOneWidget);
     expect(find.text(StringsFa.noCreditCardShort), findsOneWidget);
 

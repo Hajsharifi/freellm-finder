@@ -8,7 +8,9 @@ import 'package:freellm_finder/features/home/home_screen.dart';
 import 'package:freellm_finder/features/keys/keys_screen.dart';
 import 'package:freellm_finder/features/model_detail/model_detail_screen.dart';
 import 'package:freellm_finder/features/providers/providers_screen.dart';
+import 'package:freellm_finder/features/settings/settings_screen.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
+import 'package:freellm_finder/theme/theme_mode.dart';
 
 /// Application router. Kept in a provider so it is created once and disposed
 /// with the app's provider container.
@@ -38,6 +40,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/history',
         builder: (context, state) => const HistoryScreen(),
       ),
+      GoRoute(
+        path: '/settings',
+        builder: (context, state) => const SettingsScreen(),
+      ),
     ],
   );
   ref.onDispose(router.dispose);
@@ -51,11 +57,14 @@ class FreeLlmFinderApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
+    final themeMode = ref.watch(themeModeProvider);
 
     return MaterialApp.router(
       title: StringsFa.appName,
       debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(),
+      theme: buildAppTheme(Brightness.light),
+      darkTheme: buildAppTheme(Brightness.dark),
+      themeMode: themeMode,
       locale: const Locale('fa'),
       supportedLocales: const [Locale('fa')],
       localizationsDelegates: const [
@@ -73,11 +82,15 @@ class FreeLlmFinderApp extends ConsumerWidget {
 }
 
 /// Material 3 theme tuned for the Persian RTL catalog UI.
-ThemeData buildAppTheme() {
-  final scheme = ColorScheme.fromSeed(seedColor: const Color(0xFF0F766E));
+ThemeData buildAppTheme([Brightness brightness = Brightness.light]) {
+  final scheme = ColorScheme.fromSeed(
+    seedColor: const Color(0xFF0F766E),
+    brightness: brightness,
+  );
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
+    fontFamily: 'Vazirmatn',
     appBarTheme: AppBarTheme(
       centerTitle: false,
       backgroundColor: scheme.surface,

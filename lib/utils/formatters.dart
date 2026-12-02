@@ -1,6 +1,8 @@
 /// Small formatting helpers shared by the catalog UI.
 library;
 
+import 'package:shamsi_date/shamsi_date.dart';
+
 /// Formats a context window size using compact notation, e.g. `1.0M`, `128K`.
 String formatContextTokens(int? tokens) {
   if (tokens == null || tokens <= 0) return '—';
@@ -13,25 +15,26 @@ String formatContextTokens(int? tokens) {
   return '$tokens';
 }
 
-/// Formats a calendar date as `yyyy/MM/dd` without timezone conversion.
+/// Formats a calendar date as a Jalali (Shamsi) `yyyy/MM/dd` string.
 ///
-/// Release dates are published as UTC calendar dates, so converting them to
-/// local time could shift them to the previous day.
+/// Release dates are published as UTC calendar dates, so the date components
+/// are used as-is (no timezone conversion) to avoid shifting the day.
 String formatDate(DateTime? value) {
   if (value == null) return '—';
-  final date = '${value.year.toString().padLeft(4, '0')}/'
-      '${value.month.toString().padLeft(2, '0')}/'
-      '${value.day.toString().padLeft(2, '0')}';
-  return date;
+  final jalali = Jalali.fromDateTime(value);
+  return '${jalali.year}/'
+      '${jalali.month.toString().padLeft(2, '0')}/'
+      '${jalali.day.toString().padLeft(2, '0')}';
 }
 
-/// Formats a timestamp as `yyyy/MM/dd HH:mm` in the device's local time.
+/// Formats a timestamp as a Jalali `yyyy/MM/dd HH:mm` in local time.
 String formatDateTime(DateTime? value) {
   if (value == null) return '—';
   final local = value.toLocal();
-  final date = '${local.year.toString().padLeft(4, '0')}/'
-      '${local.month.toString().padLeft(2, '0')}/'
-      '${local.day.toString().padLeft(2, '0')}';
+  final jalali = Jalali.fromDateTime(local);
+  final date = '${jalali.year}/'
+      '${jalali.month.toString().padLeft(2, '0')}/'
+      '${jalali.day.toString().padLeft(2, '0')}';
   final time = '${local.hour.toString().padLeft(2, '0')}:'
       '${local.minute.toString().padLeft(2, '0')}';
   return '$date $time';
