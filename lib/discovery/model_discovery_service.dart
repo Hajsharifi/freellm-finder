@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 
@@ -258,8 +259,18 @@ class ModelDiscoveryService {
     return DiscoveryResult(
       models: const <DiscoveredModel>[],
       error: StringsFa.discoveryNetworkError,
-      technicalDetail: '${error.type.name}: ${error.message ?? ''}',
+      technicalDetail: _formatDioError(error),
     );
+  }
+
+  static String _formatDioError(DioException error) {
+    final inner = error.error;
+    if (inner is SocketException) {
+      final os = inner.osError;
+      final suffix = os == null ? '' : ' (کد ${os.errorCode}: ${os.message})';
+      return '${error.type.name}: ${inner.message}$suffix';
+    }
+    return '${error.type.name}: ${error.message ?? ''}';
   }
 
   static String _snippet(Object? data) {

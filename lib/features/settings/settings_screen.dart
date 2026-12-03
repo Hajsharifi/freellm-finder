@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:freellm_finder/app_version.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
@@ -82,6 +83,11 @@ class SettingsScreen extends ConsumerWidget {
                   value: dohEnabled,
                   onChanged: (value) =>
                       ref.read(dohProvider.notifier).setEnabled(value),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.network_check),
+                  title: const Text(StringsFa.networkDiagnostics),
+                  onTap: () => context.push('/diagnostics'),
                 ),
               ],
             ),

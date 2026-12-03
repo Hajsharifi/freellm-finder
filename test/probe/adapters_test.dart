@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -106,6 +107,31 @@ void main() {
 
       expect(result.ok, isFalse);
       expect(result.message, contains('زمان پاسخ'));
+    });
+
+    test('includes the OS error code for DNS failures', () async {
+      final fake = FakeHttpClientAdapter(
+        (options, body) => throw DioException(
+          requestOptions: options,
+          type: DioExceptionType.connectionError,
+          error: const SocketException(
+            'Failed host lookup',
+            osError: OSError('No address associated with hostname', 7),
+          ),
+        ),
+      );
+      final adapter = OpenAiChatAdapter(dio: dioWith(fake));
+
+      final result = await adapter.probe(
+        baseUrl: 'https://api.example.com/v1',
+        modelId: 'test/model',
+        apiKey: 'sk-test-123',
+      );
+
+      expect(result.ok, isFalse);
+      expect(result.technicalDetail, contains('Failed host lookup'));
+      expect(result.technicalDetail, contains('7'));
+      expect(result.technicalDetail, isNot(contains('sk-test-123')));
     });
 
     test('maps a real request timeout to a timeout message', () async {

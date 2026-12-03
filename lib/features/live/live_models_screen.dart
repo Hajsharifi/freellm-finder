@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:freellm_finder/data/db/app_database.dart';
 import 'package:freellm_finder/discovery/all_keys_probe_service.dart';
@@ -264,6 +265,18 @@ class _ProviderErrors extends StatelessWidget {
                     ),
                   ),
               ],
+              if (errors.any(
+                (provider) =>
+                    _isDnsError(provider.discovery.technicalDetail),
+              ))
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: () => context.push('/diagnostics'),
+                    icon: const Icon(Icons.network_check, size: 18),
+                    label: const Text(StringsFa.networkDiagnostics),
+                  ),
+                ),
             ],
           ),
         ),

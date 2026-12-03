@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:freellm_finder/features/diagnostics/network_diagnostics_screen.dart';
 import 'package:freellm_finder/features/history/history_screen.dart';
 import 'package:freellm_finder/features/home/home_screen.dart';
 import 'package:freellm_finder/features/keys/keys_screen.dart';
@@ -48,6 +49,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/live',
         builder: (context, state) => const LiveModelsScreen(),
+      ),
+      GoRoute(
+        path: '/diagnostics',
+        builder: (context, state) => const NetworkDiagnosticsScreen(),
       ),
     ],
   );

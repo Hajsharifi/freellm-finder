@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 
@@ -97,7 +98,7 @@ Future<ProbeResult> sendProbeRequest({
       endpoint: endpoint,
       technicalDetail: isResponseError
           ? _snippet(error.response?.data)
-          : '${error.type.name}: ${error.message ?? ''}',
+          : _formatDioError(error),
     );
   } catch (error) {
     return ProbeResult(
@@ -166,6 +167,16 @@ String _messageForStatus(int status) {
     default:
       return StringsFa.probeStatusError(status);
   }
+}
+
+String _formatDioError(DioException error) {
+  final inner = error.error;
+  if (inner is SocketException) {
+    final os = inner.osError;
+    final suffix = os == null ? '' : ' (کد ${os.errorCode}: ${os.message})';
+    return '${error.type.name}: ${inner.message}$suffix';
+  }
+  return '${error.type.name}: ${error.message ?? ''}';
 }
 
 String _messageForDioException(DioException error) {

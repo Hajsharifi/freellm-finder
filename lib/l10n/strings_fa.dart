@@ -106,6 +106,15 @@ class StringsFa {
   static const settings = 'تنظیمات';
   static const network = 'شبکه';
   static const httpProxy = 'پروکسی HTTP';
+  static const networkDiagnostics = 'تشخیص شبکه';
+  static const diagIntro =
+      'چهار مرحله را جدا تست می‌کند: DNS سیستم، DoH، TCP، و HTTPS.';
+  static const diagRun = 'شروع تست';
+  static const diagRunning = 'در حال اجرا…';
+  static const diagSystemDns = 'DNS سیستم';
+  static const diagDoh = 'DNS over HTTPS';
+  static const diagTcp = 'اتصال TCP به 443';
+  static const diagHttps = 'HTTPS /models';
   static const dohTitle = 'DNS over HTTPS';
   static const dohSubtitle = 'برای دور زدن DNS فیلترشده (Cloudflare)';
   static const dnsHint =
