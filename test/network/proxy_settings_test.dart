@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:freellm_finder/network/doh_settings.dart';
 import 'package:freellm_finder/network/proxy_settings.dart';
 
 void main() {
@@ -18,5 +19,16 @@ void main() {
 
     await container.read(proxyProvider.notifier).setProxy('');
     expect(container.read(proxyProvider), isNull);
+  });
+
+  test('setEnabled persists the DoH toggle', () async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    await container.read(dohProvider.notifier).setEnabled(true);
+    expect(container.read(dohProvider), isTrue);
+
+    await container.read(dohProvider.notifier).setEnabled(false);
+    expect(container.read(dohProvider), isFalse);
   });
 }

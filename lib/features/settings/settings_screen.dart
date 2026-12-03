@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:freellm_finder/app_version.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
+import 'package:freellm_finder/network/doh_settings.dart';
 import 'package:freellm_finder/network/proxy_settings.dart';
 import 'package:freellm_finder/providers.dart';
 import 'package:freellm_finder/theme/theme_mode.dart';
@@ -18,6 +19,7 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
     final proxy = ref.watch(proxyProvider);
+    final dohEnabled = ref.watch(dohProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -65,11 +67,23 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           Card(
-            child: ListTile(
-              leading: const Icon(Icons.lan),
-              title: const Text(StringsFa.httpProxy),
-              subtitle: Text(proxy ?? StringsFa.proxyNone),
-              onTap: () => _editProxy(context, ref),
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.lan),
+                  title: const Text(StringsFa.httpProxy),
+                  subtitle: Text(proxy ?? StringsFa.proxyNone),
+                  onTap: () => _editProxy(context, ref),
+                ),
+                SwitchListTile(
+                  secondary: const Icon(Icons.dns_outlined),
+                  title: const Text(StringsFa.dohTitle),
+                  subtitle: const Text(StringsFa.dohSubtitle),
+                  value: dohEnabled,
+                  onChanged: (value) =>
+                      ref.read(dohProvider.notifier).setEnabled(value),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 24),

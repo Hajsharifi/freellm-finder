@@ -372,4 +372,33 @@ void main() {
 
     expect(progress, ['1/2', '2/2']);
   });
+
+  test('a provider base URL override wins over the bundled detail', () async {
+    final runner = _FakeProbeRunner((_, __) async => _okResult);
+    final models = [_model(rowId: 'a', displayName: 'A', score: 10)];
+    final service = ProviderProbeService(
+      probeRunner: runner,
+      detailLoader: (_) async => _detailHtml,
+      bundledDetails: () async => <String, ModelDetail>{
+        '/models/openrouter/a': const ModelDetail(
+          modelId: 'baidu/ernie-5.5-flash-preview:free',
+          baseUrl: 'https://openrouter.ai/api/v1',
+          apiFormat: 'OpenAI Chat Completions',
+        ),
+      },
+    );
+    final overrideProvider =
+        _provider.copyWith(baseUrl: 'https://proxy.example.com/v1');
+
+    await service.runProviderProbe(
+      provider: overrideProvider,
+      models: models,
+    );
+
+    expect(runner.details.single.baseUrl, 'https://proxy.example.com/v1');
+    expect(
+      runner.details.single.modelId,
+      'baidu/ernie-5.5-flash-preview:free',
+    );
+  });
 }

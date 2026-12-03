@@ -19,6 +19,8 @@ import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/sources/model_detail_source.dart';
 import 'package:freellm_finder/features/home/model_filter.dart';
 import 'package:freellm_finder/keys/key_store.dart';
+import 'package:freellm_finder/network/doh_resolver.dart';
+import 'package:freellm_finder/network/doh_settings.dart';
 import 'package:freellm_finder/network/proxy_settings.dart';
 import 'package:freellm_finder/probe/probe_service.dart';
 import 'package:freellm_finder/update/update_checker.dart';
@@ -186,13 +188,23 @@ final savedKeysProvider = FutureProvider<Set<String>>((ref) {
   return ref.watch(keyStoreProvider).savedProviderSlugs();
 });
 
+/// Resolves hostnames through DNS-over-HTTPS when enabled.
+final dohResolverProvider = Provider<DohResolver>((ref) {
+  final resolver = DohResolver();
+  ref.onDispose(resolver.close);
+  return resolver;
+});
+
 /// Shared HTTP client used by the probe engine.
 ///
-/// When an HTTP proxy is configured in settings, every request is routed
-/// through it. This helps when a VPN only covers some apps.
+/// When an HTTP proxy is configured, every request is routed through it.
+/// Otherwise, when DoH is enabled, hostnames are resolved through Cloudflare's
+/// DNS-over-HTTPS endpoint so a filtered system DNS cannot block the app.
 final dioProvider = Provider<Dio>((ref) {
   final proxy = ref.watch(proxyProvider);
+  final dohEnabled = ref.watch(dohProvider);
   final dio = Dio();
+
   if (proxy != null && proxy.isNotEmpty) {
     dio.httpClientAdapter = IOHttpClientAdapter(
       createHttpClient: () {
@@ -201,7 +213,26 @@ final dioProvider = Provider<Dio>((ref) {
         return client;
       },
     );
+  } else if (dohEnabled) {
+    final resolver = ref.watch(dohResolverProvider);
+    dio.httpClientAdapter = IOHttpClientAdapter(
+      createHttpClient: () {
+        final client = HttpClient();
+        client.connectionFactory = (uri, proxyHost, proxyPort) async {
+          final ip = await resolver.resolve(uri.host);
+          final socket = ip == null
+              ? await Socket.connect(uri.host, uri.port)
+              : await Socket.connect(ip, uri.port);
+          return ConnectionTask.fromSocket(
+            Future<Socket>.value(socket),
+            () {},
+          );
+        };
+        return client;
+      },
+    );
   }
+
   ref.onDispose(() => dio.close());
   return dio;
 });

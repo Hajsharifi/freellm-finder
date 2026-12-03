@@ -415,6 +415,14 @@ class _OutcomeRow extends StatelessWidget {
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
+                if (!result.ok && _isDnsError(result.technicalDetail))
+                  Text(
+                    StringsFa.dnsHint,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.error,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -556,4 +564,11 @@ class _ErrorState extends StatelessWidget {
       ),
     );
   }
+}
+
+bool _isDnsError(String? detail) {
+  if (detail == null) return false;
+  final lower = detail.toLowerCase();
+  return lower.contains('failed host lookup') ||
+      lower.contains('connectionerror');
 }

@@ -252,6 +252,17 @@ class _ProviderErrors extends StatelessWidget {
                       ),
                     ),
                   ),
+                if (_isDnsError(provider.discovery.technicalDetail))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(
+                      StringsFa.dnsHint,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onErrorContainer,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
               ],
             ],
           ),
@@ -364,4 +375,11 @@ class _EmptyState extends StatelessWidget {
       ),
     );
   }
+}
+
+bool _isDnsError(String? detail) {
+  if (detail == null) return false;
+  final lower = detail.toLowerCase();
+  return lower.contains('failed host lookup') ||
+      lower.contains('connectionerror');
 }

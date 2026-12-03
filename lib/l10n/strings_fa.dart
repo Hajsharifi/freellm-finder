@@ -106,6 +106,10 @@ class StringsFa {
   static const settings = 'تنظیمات';
   static const network = 'شبکه';
   static const httpProxy = 'پروکسی HTTP';
+  static const dohTitle = 'DNS over HTTPS';
+  static const dohSubtitle = 'برای دور زدن DNS فیلترشده (Cloudflare)';
+  static const dnsHint =
+      'اگر DNS فیلتر است: Private DNS را dns.google کن یا DoH را در تنظیمات روشن کن.';
   static const proxyNone = 'بدون پروکسی';
   static const proxyHint = 'host:port (مثلاً 127.0.0.1:8080)';
   static const editBaseUrl = 'ویرایش Base URL';

@@ -151,7 +151,20 @@ class ProviderProbeService implements ProviderProbeRunner {
     if (model.detailPath.isNotEmpty) {
       final bundled = await _bundledDetails?.call();
       final bundledDetail = bundled?[model.detailPath];
-      if (bundledDetail != null) return bundledDetail;
+      if (bundledDetail != null) {
+        // A user base-URL override must win over the bundled value.
+        final providerBase = provider.baseUrl;
+        if (providerBase != null &&
+            providerBase.trim().isNotEmpty &&
+            providerBase != bundledDetail.baseUrl) {
+          return ModelDetail(
+            modelId: bundledDetail.modelId,
+            baseUrl: providerBase,
+            apiFormat: bundledDetail.apiFormat,
+          );
+        }
+        return bundledDetail;
+      }
 
       final html = await _detailLoader('$_freellmBaseUrl${model.detailPath}');
       return ModelDetailSource.parse(html);
