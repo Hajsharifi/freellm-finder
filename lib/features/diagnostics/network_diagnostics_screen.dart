@@ -156,6 +156,9 @@ class _NetworkDiagnosticsScreenState
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final groqHealth =
+        ref.watch(providerHealthProvider).valueOrNull?.forProvider('groq');
+    final region = groqHealth?.preferred;
     return Scaffold(
       appBar: AppBar(title: const Text(StringsFa.networkDiagnostics)),
       body: ListView(
@@ -181,6 +184,30 @@ class _NetworkDiagnosticsScreenState
               StringsFa.diagVpnHint,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+          if (region != null) ...[
+            const SizedBox(height: 8),
+            Card(
+              child: ListTile(
+                leading: Icon(
+                  groqHealth!.hasOutage
+                      ? Icons.warning_amber_rounded
+                      : Icons.speed,
+                  color: groqHealth.hasOutage
+                      ? theme.colorScheme.error
+                      : theme.colorScheme.primary,
+                ),
+                title: const Text(StringsFa.diagProviderHealth),
+                subtitle: Text(
+                  '${StringsFa.healthLatency(region.p50Ms)} · '
+                  '${StringsFa.healthUptime(region.uptimePct)}'
+                  '${groqHealth.hasOutage ? ' · ${StringsFa.healthOutage}' : ''}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ),
             ),
           ],

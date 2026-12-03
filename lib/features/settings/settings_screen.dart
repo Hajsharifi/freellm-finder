@@ -151,6 +151,12 @@ class SettingsScreen extends ConsumerWidget {
                   subtitle: const Text(_repoUrl),
                   onTap: () => _openRepo(ref),
                 ),
+                ListTile(
+                  leading: const Icon(Icons.speed),
+                  title: const Text(StringsFa.healthSource),
+                  subtitle: const Text(StringsFa.healthSourceSubtitle),
+                  onTap: () => _openHealthSource(ref),
+                ),
               ],
             ),
           ),
@@ -315,6 +321,11 @@ class SettingsScreen extends ConsumerWidget {
   static Future<void> _openRepo(WidgetRef ref) async {
     final launcher = ref.read(externalUrlLauncherProvider);
     await launcher(Uri.parse(_repoUrl));
+  }
+
+  static Future<void> _openHealthSource(WidgetRef ref) async {
+    final launcher = ref.read(externalUrlLauncherProvider);
+    await launcher(Uri.parse('https://llmlatency.dev/data'));
   }
 
   static void _set(WidgetRef ref, ThemeMode? mode) {

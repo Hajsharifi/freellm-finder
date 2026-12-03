@@ -1,0 +1,1150 @@
+{
+  "updated": "2026-12-03T19:16:51Z",
+  "source": "https://llmlatency.dev",
+  "license": "CC-BY-4.0",
+  "regions": {
+    "ap-tokyo": "Asia (Tokyo)",
+    "eu-hetzner": "Europe (Germany)",
+    "sa-west": "South America (Santiago)",
+    "us-central": "US (Central)"
+  },
+  "providers": {
+    "fireworks": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 19,
+          "p95": 55,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 17,
+          "p95": 102,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 267,
+          "p95": 274,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 28,
+          "p95": 78,
+          "uptime": 100
+        }
+      }
+    },
+    "sambanova": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 26,
+          "p95": 68,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 352,
+          "p95": 390,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 330,
+          "p95": 336,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 178,
+          "p95": 230,
+          "uptime": 100
+        }
+      }
+    },
+    "openrouter": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 51,
+          "p95": 103,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 88,
+          "p95": 110,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 56,
+          "p95": 87,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 59,
+          "p95": 119,
+          "uptime": 100
+        }
+      }
+    },
+    "upstage": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 57,
+          "p95": 82,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 534,
+          "p95": 646,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 599,
+          "p95": 685,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 356,
+          "p95": 382,
+          "uptime": 100
+        }
+      }
+    },
+    "google": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 66,
+          "p95": 120,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 83,
+          "p95": 104,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 684,
+          "p95": 712,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 47,
+          "p95": 99,
+          "uptime": 100
+        }
+      },
+      "outages": [
+        {
+          "started": "2026-12-03T17:59:46.375233+00:00",
+          "minutes": 12.8,
+          "errors": [
+            "http 503",
+            "timeout"
+          ]
+        },
+        {
+          "started": "2026-12-03T16:58:43.817754+00:00",
+          "minutes": 9.6,
+          "errors": [
+            "timeout"
+          ]
+        }
+      ]
+    },
+    "glm": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 92,
+          "p95": 137,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 187,
+          "p95": 208,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 440,
+          "p95": 457,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 257,
+          "p95": 304,
+          "uptime": 100
+        }
+      }
+    },
+    "meta-llama": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 113,
+          "p95": 294,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 93,
+          "p95": 120,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 252,
+          "p95": 386,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 103,
+          "p95": 181,
+          "uptime": 100
+        }
+      }
+    },
+    "kimi": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 119,
+          "p95": 166,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 226,
+          "p95": 302,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 342,
+          "p95": 372,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 270,
+          "p95": 358,
+          "uptime": 100
+        }
+      }
+    },
+    "ernie": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 138,
+          "p95": 166,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 328,
+          "p95": 348,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 397,
+          "p95": 430,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 272,
+          "p95": 310,
+          "uptime": 100
+        }
+      }
+    },
+    "typesafe": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 145,
+          "p95": 156,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 151,
+          "p95": 166,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 170,
+          "p95": 179,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 80,
+          "p95": 104,
+          "uptime": 100
+        }
+      }
+    },
+    "qwencloud": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 146,
+          "p95": 196,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 353,
+          "p95": 367,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 725,
+          "p95": 884,
+          "uptime": 99
+        },
+        "us-central": {
+          "p50": 425,
+          "p95": 461,
+          "uptime": 100
+        }
+      }
+    },
+    "novita": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 152,
+          "p95": 218,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 219,
+          "p95": 292,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 213,
+          "p95": 266,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 87,
+          "p95": 161,
+          "uptime": 100
+        }
+      }
+    },
+    "groq": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 156,
+          "p95": 206,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 210,
+          "p95": 299,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 193,
+          "p95": 231,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 124,
+          "p95": 192,
+          "uptime": 100
+        }
+      }
+    },
+    "minimax": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 156,
+          "p95": 191,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 250,
+          "p95": 261,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 438,
+          "p95": 674,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 288,
+          "p95": 314,
+          "uptime": 100
+        }
+      }
+    },
+    "qwen": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 156,
+          "p95": 216,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 356,
+          "p95": 410,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 750,
+          "p95": 891,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 424,
+          "p95": 478,
+          "uptime": 100
+        }
+      }
+    },
+    "baseten": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 166,
+          "p95": 192,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 132,
+          "p95": 153,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 190,
+          "p95": 256,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 56,
+          "p95": 81,
+          "uptime": 100
+        }
+      }
+    },
+    "together": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 167,
+          "p95": 234,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 228,
+          "p95": 302,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 217,
+          "p95": 561,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 123,
+          "p95": 206,
+          "uptime": 100
+        }
+      }
+    },
+    "cohere": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 170,
+          "p95": 220,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 182,
+          "p95": 207,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 187,
+          "p95": 215,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 68,
+          "p95": 121,
+          "uptime": 100
+        }
+      }
+    },
+    "deepseek": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 180,
+          "p95": 259,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 293,
+          "p95": 315,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 454,
+          "p95": 504,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 318,
+          "p95": 382,
+          "uptime": 100
+        }
+      }
+    },
+    "baichuan": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 184,
+          "p95": 326,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 254,
+          "p95": 713,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 473,
+          "p95": 1448,
+          "uptime": 99
+        },
+        "us-central": {
+          "p50": 312,
+          "p95": 453,
+          "uptime": 100
+        }
+      }
+    },
+    "xai": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 202,
+          "p95": 265,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 194,
+          "p95": 283,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 182,
+          "p95": 380,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 98,
+          "p95": 169,
+          "uptime": 100
+        }
+      }
+    },
+    "cerebras": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 205,
+          "p95": 265,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 194,
+          "p95": 212,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 191,
+          "p95": 263,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 74,
+          "p95": 136,
+          "uptime": 100
+        }
+      }
+    },
+    "openai": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 209,
+          "p95": 279,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 212,
+          "p95": 304,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 209,
+          "p95": 255,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 137,
+          "p95": 212,
+          "uptime": 100
+        }
+      }
+    },
+    "perplexity": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 217,
+          "p95": 300,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 191,
+          "p95": 207,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 230,
+          "p95": 470,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 78,
+          "p95": 136,
+          "uptime": 100
+        }
+      }
+    },
+    "anthropic": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 225,
+          "p95": 286,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 192,
+          "p95": 211,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 199,
+          "p95": 252,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 92,
+          "p95": 152,
+          "uptime": 100
+        }
+      }
+    },
+    "stepfun": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 228,
+          "p95": 901,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 195,
+          "p95": 691,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 331,
+          "p95": 1220,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 210,
+          "p95": 854,
+          "uptime": 100
+        }
+      }
+    },
+    "reka": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 231,
+          "p95": 306,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 189,
+          "p95": 206,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 257,
+          "p95": 547,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 88,
+          "p95": 155,
+          "uptime": 100
+        }
+      }
+    },
+    "siliconflow": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 233,
+          "p95": 296,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 147,
+          "p95": 194,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 219,
+          "p95": 305,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 82,
+          "p95": 129,
+          "uptime": 100
+        }
+      }
+    },
+    "writer": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 239,
+          "p95": 281,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 192,
+          "p95": 277,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 272,
+          "p95": 547,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 120,
+          "p95": 171,
+          "uptime": 100
+        }
+      }
+    },
+    "sarvam": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 246,
+          "p95": 269,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 262,
+          "p95": 283,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 670,
+          "p95": 698,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 501,
+          "p95": 527,
+          "uptime": 100
+        }
+      }
+    },
+    "tencent-tokenhub": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 248,
+          "p95": 289,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 460,
+          "p95": 626,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 679,
+          "p95": 725,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 580,
+          "p95": 627,
+          "uptime": 100
+        }
+      }
+    },
+    "iflytek": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 277,
+          "p95": 1585,
+          "uptime": 99
+        },
+        "eu-hetzner": {
+          "p50": 315,
+          "p95": 776,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 706,
+          "p95": 1696,
+          "uptime": 98
+        },
+        "us-central": {
+          "p50": 405,
+          "p95": 1085,
+          "uptime": 100
+        }
+      }
+    },
+    "friendli": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 289,
+          "p95": 614,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 265,
+          "p95": 477,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 275,
+          "p95": 439,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 181,
+          "p95": 414,
+          "uptime": 100
+        }
+      }
+    },
+    "mistral": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 317,
+          "p95": 466,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 103,
+          "p95": 315,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 299,
+          "p95": 515,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 195,
+          "p95": 474,
+          "uptime": 100
+        }
+      }
+    },
+    "replicate": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 322,
+          "p95": 380,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 189,
+          "p95": 276,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 425,
+          "p95": 457,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 69,
+          "p95": 130,
+          "uptime": 100
+        }
+      }
+    },
+    "inference-net": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 334,
+          "p95": 702,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 124,
+          "p95": 400,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 217,
+          "p95": 475,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 93,
+          "p95": 244,
+          "uptime": 100
+        }
+      }
+    },
+    "ai21": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 335,
+          "p95": 456,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 334,
+          "p95": 484,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 434,
+          "p95": 597,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 255,
+          "p95": 384,
+          "uptime": 100
+        }
+      }
+    },
+    "featherless": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 385,
+          "p95": 630,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 538,
+          "p95": 806,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 583,
+          "p95": 1952,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 245,
+          "p95": 453,
+          "uptime": 100
+        }
+      }
+    },
+    "hyperbolic": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 387,
+          "p95": 452,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 594,
+          "p95": 669,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 715,
+          "p95": 838,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 278,
+          "p95": 448,
+          "uptime": 100
+        }
+      }
+    },
+    "sensenova": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 444,
+          "p95": 1143,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 391,
+          "p95": 1083,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 661,
+          "p95": 1662,
+          "uptime": 99
+        },
+        "us-central": {
+          "p50": 399,
+          "p95": 1049,
+          "uptime": 100
+        }
+      },
+      "outages": [
+        {
+          "started": "2026-12-02T03:59:46.590261+00:00",
+          "minutes": 0.5,
+          "errors": [
+            "timeout"
+          ]
+        },
+        {
+          "started": "2026-12-01T13:15:16.544580+00:00",
+          "minutes": 0.0,
+          "errors": [
+            "timeout"
+          ]
+        }
+      ]
+    },
+    "deepinfra": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 447,
+          "p95": 525,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 522,
+          "p95": 598,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 544,
+          "p95": 607,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 160,
+          "p95": 226,
+          "uptime": 100
+        }
+      }
+    },
+    "nebius": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 451,
+          "p95": 493,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 72,
+          "p95": 102,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 439,
+          "p95": 573,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 180,
+          "p95": 221,
+          "uptime": 100
+        }
+      }
+    },
+    "geometric": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 478,
+          "p95": 506,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 13,
+          "p95": 16,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 412,
+          "p95": 414,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 206,
+          "p95": 219,
+          "uptime": 100
+        }
+      }
+    },
+    "nscale": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 498,
+          "p95": 504,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 71,
+          "p95": 85,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 480,
+          "p95": 876,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 238,
+          "p95": 255,
+          "uptime": 100
+        }
+      }
+    },
+    "doubao": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 507,
+          "p95": 1737,
+          "uptime": 99
+        },
+        "eu-hetzner": {
+          "p50": 351,
+          "p95": 805,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 741,
+          "p95": 2273,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 448,
+          "p95": 1090,
+          "uptime": 100
+        }
+      }
+    },
+    "aleph-alpha": {
+      "regions": {
+        "ap-tokyo": {
+          "p50": 534,
+          "p95": 588,
+          "uptime": 100
+        },
+        "eu-hetzner": {
+          "p50": 77,
+          "p95": 103,
+          "uptime": 100
+        },
+        "sa-west": {
+          "p50": 502,
+          "p95": 762,
+          "uptime": 100
+        },
+        "us-central": {
+          "p50": 266,
+          "p95": 374,
+          "uptime": 100
+        }
+      }
+    }
+  }
+}

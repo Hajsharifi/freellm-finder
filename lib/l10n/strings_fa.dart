@@ -193,6 +193,18 @@ class StringsFa {
       'برای تست، ابتدا کلید این پرووایدر را در تنظیمات وارد کن';
   static const providerTestEmpty = 'مدلی برای تست این پرووایدر نیست';
 
+  static const healthSource = 'دادهٔ تأخیر و آپ‌تایم';
+  static const healthSourceSubtitle = 'llmlatency.dev — CC BY 4.0';
+  static String healthLatency(int ms) => '≈${ms}ms';
+  static String healthUptime(double pct) =>
+      '${pct % 1 == 0 ? pct.toStringAsFixed(0) : pct.toStringAsFixed(1)}٪ آپ‌تایم';
+  static String healthTooltip(int p50, int p95, double uptime) =>
+      'تأخیر شبکه از اروپا: میانه ${p50}ms، صدک ۹۵: ${p95}ms، آپ‌تایم: $uptime٪ — منبع: llmlatency.dev';
+  static const healthOutage = 'اختلال تأییدشده';
+  static const healthOutageTooltip =
+      'llmlatency.dev در ۷۲ ساعت گذشته اختلال سمت پرووایدر ثبت کرده است.';
+  static const diagProviderHealth = 'وضعیت پرووایدر (llmlatency.dev)';
+
   static String providerTestSummary(int ok, int total) =>
       '✓ $ok از $total مدل پاسخ دادند';
 

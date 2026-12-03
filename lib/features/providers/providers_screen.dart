@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
+import 'package:freellm_finder/data/provider_health.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/probe/provider_probe_service.dart';
 import 'package:freellm_finder/providers.dart';
@@ -20,6 +21,7 @@ class ProvidersScreen extends ConsumerWidget {
     final savedAsync = ref.watch(savedKeysProvider);
     final overrides =
         ref.watch(providerOverridesProvider).valueOrNull ?? const <String, String>{};
+    final health = ref.watch(providerHealthProvider).valueOrNull;
 
     return Scaffold(
       appBar: AppBar(title: const Text(StringsFa.providers)),
@@ -47,6 +49,7 @@ class ProvidersScreen extends ConsumerWidget {
                 provider: effective,
                 models: snapshot.models,
                 hasSavedKey: saved.contains(provider.slug),
+                health: health?.forProvider(provider.slug),
               );
             },
           );
@@ -62,11 +65,13 @@ class _ProviderCard extends ConsumerStatefulWidget {
     required this.provider,
     required this.models,
     required this.hasSavedKey,
+    this.health,
   });
 
   final ProviderInfo provider;
   final List<FreeModel> models;
   final bool hasSavedKey;
+  final ProviderHealth? health;
 
   @override
   ConsumerState<_ProviderCard> createState() => _ProviderCardState();
@@ -176,6 +181,9 @@ class _ProviderCardState extends ConsumerState<_ProviderCard> {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 _StatusChip(status: provider.status),
+                if (widget.health?.preferred != null)
+                  _HealthChip(region: widget.health!.preferred!),
+                if (widget.health?.hasOutage ?? false) const _OutageChip(),
                 Text(
                   StringsFa.freeModelsCount(provider.freeModelsCount),
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -450,6 +458,75 @@ class _StatusChip extends StatelessWidget {
         status,
         style: theme.textTheme.labelSmall?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+}
+
+class _HealthChip extends StatelessWidget {
+  const _HealthChip({required this.region});
+
+  final RegionHealth region;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final healthy = region.uptimePct >= 99;
+    final color = healthy ? theme.colorScheme.primary : theme.colorScheme.error;
+    return Tooltip(
+      message: StringsFa.healthTooltip(
+        region.p50Ms,
+        region.p95Ms,
+        region.uptimePct,
+      ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.12),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.speed, size: 13, color: color),
+            const SizedBox(width: 4),
+            Text(
+              StringsFa.healthLatency(region.p50Ms),
+              style: theme.textTheme.labelSmall?.copyWith(color: color),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OutageChip extends StatelessWidget {
+  const _OutageChip();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.error;
+    return Tooltip(
+      message: StringsFa.healthOutageTooltip,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.12),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.warning_amber_rounded, size: 13, color: color),
+            const SizedBox(width: 4),
+            Text(
+              StringsFa.healthOutage,
+              style: theme.textTheme.labelSmall?.copyWith(color: color),
+            ),
+          ],
         ),
       ),
     );

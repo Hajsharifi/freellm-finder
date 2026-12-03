@@ -35,6 +35,7 @@
 - **تنظیمات شبکه**: پروکسی HTTP اختیاری (`host:port`)، **DNS over HTTPS** چند-endpoint (Cloudflare `1.1.1.1`/`1.0.0.1` و Google `8.8.8.8`/`8.8.4.4`) با امکان **DoH سفارشی**، و **بازنویسی Base URL** هر پرووایدر برای وقتی که VPN فقط بخشی از ترافیک را route می‌کند یا آدرس کاتالوگ درست نیست.
 - **خطای دقیق شبکه**: در صورت شکست کشف/تست، نوع دقیق خطا (DNS، اتصال، TLS، تایم‌اوت)، هاست، و کد خطای سیستم (`osError`) نمایش داده می‌شود.
 - **صفحهٔ «تشخیص شبکه»**: چهار مرحله را جدا تست می‌کند — DNS سیستم، DoH، اتصال TCP، و HTTPS — تا دقیقاً معلوم شود مشکل از کجاست.
+- **سلامت پرووایدر**: تأخیر شبکه و آپ‌تایم اندازه‌گیری‌شده (از ۴ منطقه) و هشدار اختلال تأییدشدهٔ سمت پرووایدر، از llmlatency.dev — تا وقتی تست شکست می‌خورد بدانی مشکل از پرووایدر است یا از شبکهٔ خودت.
 
 ## منابع داده
 
@@ -44,10 +45,13 @@
 - جدول [freellm.net/models](https://freellm.net/models/) — سطح مدل (سقف نرخ، context، مودالیتی).
 - `models.json` از ریپوی [free-llm-models](https://github.com/open-free-llm-api/free-llm-models) — fallback.
 - [OpenRouter API](https://openrouter.ai/api/v1/models) — غنی‌سازی مدل‌های رایگان.
+- [llmlatency.dev](https://llmlatency.dev/data) — تأخیر شبکه و آپ‌تایم اندازه‌گیری‌شده از ۴ منطقه (CC BY 4.0)؛ با `dart run tool/make_provider_health.dart` در `assets/provider_health.json` بسته‌بندی می‌شود.
 
 اگر پارس شکست بخورد یا تعداد ردیف‌ها غیرعادی کم باشد، از snapshot داخل بسته استفاده می‌شود و صادقانه هشدار «داده کهنه است» نمایش داده می‌شود.
 
 جزئیات API هر مدل (Model ID، Base URL، فرمت) هم داخل بسته (`assets/model_details.json`) ذخیره شده تا تست تک‌مدل حتی وقتی `freellm.net` در دسترس نیست کار کند.
+
+دادهٔ تأخیر و آپ‌تایم پرووایدرها از [llmlatency.dev](https://llmlatency.dev) است و تحت [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) منتشر می‌شود.
 
 ## آداپتورهای تست
 

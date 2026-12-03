@@ -16,6 +16,7 @@ import 'package:freellm_finder/discovery/model_discovery_service.dart';
 import 'package:freellm_finder/discovery/model_probe.dart';
 import 'package:freellm_finder/data/db/app_database.dart' hide Provider;
 import 'package:freellm_finder/data/models/free_model.dart';
+import 'package:freellm_finder/data/provider_health.dart';
 import 'package:freellm_finder/data/sources/model_detail_source.dart';
 import 'package:freellm_finder/features/home/model_filter.dart';
 import 'package:freellm_finder/keys/key_store.dart';
@@ -51,6 +52,20 @@ final catalogRepositoryProvider = Provider<CatalogRepository>((ref) {
 /// Emits the cached catalog whenever the underlying tables change.
 final catalogProvider = StreamProvider<CatalogSnapshot>((ref) {
   return ref.watch(catalogRepositoryProvider).watch();
+});
+
+/// Measured provider latency, uptime and outages bundled from llmlatency.dev.
+///
+/// The data is an asset so the UI never depends on a live request; refresh it
+/// with `dart run tool/make_provider_health.dart`.
+final providerHealthProvider =
+    FutureProvider<ProviderHealthSnapshot>((ref) async {
+  try {
+    final body = await rootBundle.loadString('assets/provider_health.json');
+    return ProviderHealthSnapshot.parse(body);
+  } catch (_) {
+    return ProviderHealthSnapshot.empty;
+  }
 });
 
 /// Current home-screen filter state.
