@@ -115,6 +115,10 @@ class StringsFa {
   static const diagDoh = 'DNS over HTTPS';
   static const diagTcp = 'اتصال TCP به 443';
   static const diagHttps = 'HTTPS /models';
+  static const customDoh = 'DoH سفارشی';
+  static const customDohNone = 'پیش‌فرض (Cloudflare/Google)';
+  static const diagVpnHint =
+      'اگر VPN روشن است ولی اینجا قرمز می‌شود، اپ را به لیست اپ‌های VPN اضافه کن (split tunneling) یا پروکسی VPN را در تنظیمات وارد کن.';
   static const dohTitle = 'DNS over HTTPS';
   static const dohSubtitle = 'برای دور زدن DNS فیلترشده (Cloudflare)';
   static const dnsHint =

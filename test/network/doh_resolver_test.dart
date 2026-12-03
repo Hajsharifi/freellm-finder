@@ -30,6 +30,29 @@ void main() {
     expect(request.options.headers['Accept'], 'application/dns-json');
   });
 
+  test('falls back to the next endpoint when the first fails', () async {
+    var calls = 0;
+    final fake = FakeHttpClientAdapter((options, body) async {
+      calls++;
+      if (calls == 1) {
+        return jsonResponse(<String, dynamic>{'Status': 2}, 200);
+      }
+      return jsonResponse(<String, dynamic>{
+        'Status': 0,
+        'Answer': <dynamic>[
+          <String, dynamic>{'type': 1, 'data': '5.6.7.8'},
+        ],
+      }, 200);
+    });
+    final resolver = DohResolver(dio: dioWith(fake));
+
+    final ip = await resolver.resolve('api.groq.com');
+
+    expect(ip, '5.6.7.8');
+    expect(calls, 2);
+    expect(resolver.lastEndpoint, DohResolver.defaultEndpoints[1]);
+  });
+
   test('returns null when DoH has no answer', () async {
     final fake = FakeHttpClientAdapter(
       (options, body) async =>

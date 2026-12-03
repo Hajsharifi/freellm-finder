@@ -51,12 +51,14 @@ class _NetworkDiagnosticsScreenState
     });
 
     await _runStep(StringsFa.diagDoh, () async {
-      final ip = await ref.read(dohResolverProvider).resolve(_testHost);
+      final resolver = ref.read(dohResolverProvider);
+      final ip = await resolver.resolve(_testHost);
       if (ip == null) {
         throw const SocketException('DoH returned no answer');
       }
       _resolvedIp ??= ip;
-      return ip;
+      final endpoint = resolver.lastEndpoint;
+      return endpoint == null ? ip : '$ip ($endpoint)';
     });
 
     await _runStep(StringsFa.diagTcp, () async {
@@ -153,6 +155,15 @@ class _NetworkDiagnosticsScreenState
           ),
           const SizedBox(height: 16),
           for (final step in _steps) _StepTile(step: step),
+          if (_steps.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              StringsFa.diagVpnHint,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
         ],
       ),
     );

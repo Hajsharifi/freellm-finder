@@ -21,6 +21,7 @@ class SettingsScreen extends ConsumerWidget {
     final themeMode = ref.watch(themeModeProvider);
     final proxy = ref.watch(proxyProvider);
     final dohEnabled = ref.watch(dohProvider);
+    final customDoh = ref.watch(customDohProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -83,6 +84,12 @@ class SettingsScreen extends ConsumerWidget {
                   value: dohEnabled,
                   onChanged: (value) =>
                       ref.read(dohProvider.notifier).setEnabled(value),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.link),
+                  title: const Text(StringsFa.customDoh),
+                  subtitle: Text(customDoh ?? StringsFa.customDohNone),
+                  onTap: () => _editCustomDoh(context, ref),
                 ),
                 ListTile(
                   leading: const Icon(Icons.network_check),
@@ -270,6 +277,39 @@ class SettingsScreen extends ConsumerWidget {
     controller.dispose();
     if (value == null) return;
     await ref.read(proxyProvider.notifier).setProxy(value);
+  }
+
+  static Future<void> _editCustomDoh(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final current = ref.read(customDohProvider);
+    final controller = TextEditingController(text: current ?? '');
+    final value = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text(StringsFa.customDoh),
+        content: TextField(
+          controller: controller,
+          decoration: const InputDecoration(
+            hintText: 'https://example.com/dns-query',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text(StringsFa.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
+            child: const Text(StringsFa.save),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (value == null) return;
+    await ref.read(customDohProvider.notifier).setUrl(value);
   }
 
   static Future<void> _openRepo(WidgetRef ref) async {

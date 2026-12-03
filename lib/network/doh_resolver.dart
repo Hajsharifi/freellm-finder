@@ -1,29 +1,55 @@
 import 'package:dio/dio.dart';
 
-/// Resolves hostnames through DNS-over-HTTPS (Cloudflare by default).
+/// Resolves hostnames through DNS-over-HTTPS.
 ///
-/// The endpoint is an IP address, so it does not need the system DNS. This lets
-/// the app reach provider APIs even when the device's DNS is filtered.
+/// Tries several IP-based JSON endpoints in order, so a network that blocks one
+/// provider (for example Cloudflare's `1.1.1.1`) can still resolve through
+/// another (for example Google's `8.8.8.8`).
 class DohResolver {
   DohResolver({
     Dio? dio,
-    this.endpoint = 'https://1.1.1.1/dns-query',
+    List<String>? endpoints,
     this.ttl = const Duration(minutes: 10),
-  }) : _dio = dio ?? Dio();
+  })  : _dio = dio ?? Dio(),
+        endpoints = endpoints ?? defaultEndpoints;
+
+  /// IP-based JSON DoH endpoints. IPs avoid needing the system DNS.
+  static const List<String> defaultEndpoints = <String>[
+    'https://1.1.1.1/dns-query',
+    'https://1.0.0.1/dns-query',
+    'https://8.8.8.8/resolve',
+    'https://8.8.4.4/resolve',
+  ];
 
   final Dio _dio;
-  final String endpoint;
+  final List<String> endpoints;
   final Duration ttl;
 
   final Map<String, _CacheEntry> _cache = <String, _CacheEntry>{};
 
-  /// Returns the first IPv4 address for [host], or null when resolution fails.
+  /// The endpoint that produced the last successful answer.
+  String? lastEndpoint;
+
+  /// Returns the first IPv4 address for [host], or null when every endpoint
+  /// fails.
   Future<String?> resolve(String host) async {
     final cached = _cache[host];
     if (cached != null && cached.expiresAt.isAfter(DateTime.now())) {
       return cached.ip;
     }
 
+    for (final endpoint in endpoints) {
+      final ip = await _query(endpoint, host);
+      if (ip != null) {
+        lastEndpoint = endpoint;
+        _cache[host] = _CacheEntry(ip, DateTime.now().add(ttl));
+        return ip;
+      }
+    }
+    return null;
+  }
+
+  Future<String?> _query(String endpoint, String host) async {
     try {
       final response = await _dio.get<dynamic>(
         endpoint,
@@ -45,13 +71,7 @@ class DohResolver {
       for (final answer in answers) {
         if (answer is Map && answer['type'] == 1) {
           final ip = answer['data'];
-          if (ip is String && ip.isNotEmpty) {
-            _cache[host] = _CacheEntry(
-              ip,
-              DateTime.now().add(ttl),
-            );
-            return ip;
-          }
+          if (ip is String && ip.isNotEmpty) return ip;
         }
       }
       return null;

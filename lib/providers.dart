@@ -189,8 +189,16 @@ final savedKeysProvider = FutureProvider<Set<String>>((ref) {
 });
 
 /// Resolves hostnames through DNS-over-HTTPS when enabled.
+///
+/// A custom endpoint from settings is tried first, then the built-in IP-based
+/// endpoints.
 final dohResolverProvider = Provider<DohResolver>((ref) {
-  final resolver = DohResolver();
+  final custom = ref.watch(customDohProvider);
+  final endpoints = <String>[
+    if (custom != null && custom.isNotEmpty) custom,
+    ...DohResolver.defaultEndpoints,
+  ];
+  final resolver = DohResolver(endpoints: endpoints);
   ref.onDispose(resolver.close);
   return resolver;
 });
