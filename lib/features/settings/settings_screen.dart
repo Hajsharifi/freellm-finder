@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:freellm_finder/app_version.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
+import 'package:freellm_finder/network/proxy_settings.dart';
 import 'package:freellm_finder/providers.dart';
 import 'package:freellm_finder/theme/theme_mode.dart';
 
@@ -16,6 +17,7 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
+    final proxy = ref.watch(proxyProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -52,6 +54,22 @@ class SettingsScreen extends ConsumerWidget {
                   onChanged: (value) => _set(ref, value),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            StringsFa.network,
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.lan),
+              title: const Text(StringsFa.httpProxy),
+              subtitle: Text(proxy ?? StringsFa.proxyNone),
+              onTap: () => _editProxy(context, ref),
             ),
           ),
           const SizedBox(height: 24),
@@ -204,6 +222,34 @@ class SettingsScreen extends ConsumerWidget {
         );
       }
     }
+  }
+
+  static Future<void> _editProxy(BuildContext context, WidgetRef ref) async {
+    final current = ref.read(proxyProvider);
+    final controller = TextEditingController(text: current ?? '');
+    final value = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text(StringsFa.httpProxy),
+        content: TextField(
+          controller: controller,
+          decoration: const InputDecoration(hintText: StringsFa.proxyHint),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text(StringsFa.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
+            child: const Text(StringsFa.save),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (value == null) return;
+    await ref.read(proxyProvider.notifier).setProxy(value);
   }
 
   static Future<void> _openRepo(WidgetRef ref) async {

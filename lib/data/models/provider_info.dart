@@ -39,6 +39,27 @@ class ProviderInfo {
     return str.isEmpty ? null : str;
   }
 
+  /// Returns a copy with the given fields replaced.
+  ProviderInfo copyWith({
+    String? slug,
+    String? name,
+    String? baseUrl,
+    String? apiKeyUrl,
+    String? status,
+    int? freeModelsCount,
+    List<String>? verifiedProtocols,
+  }) {
+    return ProviderInfo(
+      slug: slug ?? this.slug,
+      name: name ?? this.name,
+      baseUrl: baseUrl ?? this.baseUrl,
+      apiKeyUrl: apiKeyUrl ?? this.apiKeyUrl,
+      status: status ?? this.status,
+      freeModelsCount: freeModelsCount ?? this.freeModelsCount,
+      verifiedProtocols: verifiedProtocols ?? this.verifiedProtocols,
+    );
+  }
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||

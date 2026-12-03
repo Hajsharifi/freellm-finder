@@ -104,6 +104,11 @@ class StringsFa {
       'آدرس پایهٔ این پرووایدر در کاتالوگ نیست؛ کاتالوگ را به‌روزرسانی کن';
 
   static const settings = 'تنظیمات';
+  static const network = 'شبکه';
+  static const httpProxy = 'پروکسی HTTP';
+  static const proxyNone = 'بدون پروکسی';
+  static const proxyHint = 'host:port (مثلاً 127.0.0.1:8080)';
+  static const editBaseUrl = 'ویرایش Base URL';
   static const liveModels = 'مدل‌های زنده';
   static const testAllKeys = 'تست همهٔ کلیدها';
   static const testingAllKeys = 'در حال کشف مدل‌ها…';

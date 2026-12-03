@@ -42,9 +42,16 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
       _error = null;
     });
 
+    final overrides =
+        ref.read(providerOverridesProvider).valueOrNull ?? const <String, String>{};
+    final providers = snapshot.providers.map((provider) {
+      final override = overrides[provider.slug];
+      return override == null ? provider : provider.copyWith(baseUrl: override);
+    }).toList();
+
     try {
       final result = await ref.read(allKeysProbeServiceProvider).run(
-            providers: snapshot.providers,
+            providers: providers,
             catalog: snapshot.models,
             onProgress: (progress) {
               if (mounted) setState(() => _progress = progress);
@@ -226,13 +233,26 @@ class _ProviderErrors extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final provider in errors)
+              for (final provider in errors) ...[
                 Text(
                   '${provider.provider.name}: ${provider.discovery.error}',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onErrorContainer,
                   ),
                 ),
+                if (provider.discovery.technicalDetail != null &&
+                    provider.discovery.technicalDetail!.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2, bottom: 6),
+                    child: Text(
+                      provider.discovery.technicalDetail!,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontFamily: 'monospace',
+                        color: theme.colorScheme.onErrorContainer,
+                      ),
+                    ),
+                  ),
+              ],
             ],
           ),
         ),

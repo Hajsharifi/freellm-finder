@@ -72,6 +72,16 @@ class Meta extends Table {
   Set<Column> get primaryKey => {key};
 }
 
+/// User overrides for a provider's base URL.
+@DataClassName('ProviderOverrideRow')
+class ProviderOverrides extends Table {
+  TextColumn get slug => text()();
+  TextColumn get baseUrl => text()();
+
+  @override
+  Set<Column> get primaryKey => {slug};
+}
+
 /// Models discovered live from a provider's `/models` endpoint.
 @DataClassName('LiveModelRow')
 class LiveModels extends Table {
@@ -111,7 +121,16 @@ class ModelDetails extends Table {
 }
 
 @DriftDatabase(
-  tables: [Providers, Models, Probes, Meta, ModelDetails, Favorites, LiveModels],
+  tables: [
+    Providers,
+    Models,
+    Probes,
+    Meta,
+    ModelDetails,
+    Favorites,
+    LiveModels,
+    ProviderOverrides,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
@@ -120,7 +139,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(_openConnection());
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -139,8 +158,27 @@ class AppDatabase extends _$AppDatabase {
           if (from < 5) {
             await m.createTable(liveModels);
           }
+          if (from < 6) {
+            await m.createTable(providerOverrides);
+          }
         },
       );
+
+  /// Sets or clears the base URL override for [slug].
+  Future<void> setProviderBaseUrl(String slug, String? baseUrl) async {
+    if (baseUrl == null || baseUrl.trim().isEmpty) {
+      await (delete(providerOverrides)
+            ..where((table) => table.slug.equals(slug)))
+          .go();
+    } else {
+      await into(providerOverrides).insertOnConflictUpdate(
+        ProviderOverridesCompanion.insert(
+          slug: slug,
+          baseUrl: baseUrl.trim(),
+        ),
+      );
+    }
+  }
 
   /// Replaces the stored live-model results with [rows].
   Future<void> replaceLiveModels(Iterable<LiveModelsCompanion> rows) async {

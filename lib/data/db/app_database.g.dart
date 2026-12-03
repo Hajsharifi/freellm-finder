@@ -2629,6 +2629,200 @@ class LiveModelsCompanion extends UpdateCompanion<LiveModelRow> {
   }
 }
 
+class $ProviderOverridesTable extends ProviderOverrides
+    with TableInfo<$ProviderOverridesTable, ProviderOverrideRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProviderOverridesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _slugMeta = const VerificationMeta('slug');
+  @override
+  late final GeneratedColumn<String> slug = GeneratedColumn<String>(
+      'slug', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _baseUrlMeta =
+      const VerificationMeta('baseUrl');
+  @override
+  late final GeneratedColumn<String> baseUrl = GeneratedColumn<String>(
+      'base_url', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [slug, baseUrl];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'provider_overrides';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<ProviderOverrideRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('slug')) {
+      context.handle(
+          _slugMeta, slug.isAcceptableOrUnknown(data['slug']!, _slugMeta));
+    } else if (isInserting) {
+      context.missing(_slugMeta);
+    }
+    if (data.containsKey('base_url')) {
+      context.handle(_baseUrlMeta,
+          baseUrl.isAcceptableOrUnknown(data['base_url']!, _baseUrlMeta));
+    } else if (isInserting) {
+      context.missing(_baseUrlMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {slug};
+  @override
+  ProviderOverrideRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProviderOverrideRow(
+      slug: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}slug'])!,
+      baseUrl: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}base_url'])!,
+    );
+  }
+
+  @override
+  $ProviderOverridesTable createAlias(String alias) {
+    return $ProviderOverridesTable(attachedDatabase, alias);
+  }
+}
+
+class ProviderOverrideRow extends DataClass
+    implements Insertable<ProviderOverrideRow> {
+  final String slug;
+  final String baseUrl;
+  const ProviderOverrideRow({required this.slug, required this.baseUrl});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['slug'] = Variable<String>(slug);
+    map['base_url'] = Variable<String>(baseUrl);
+    return map;
+  }
+
+  ProviderOverridesCompanion toCompanion(bool nullToAbsent) {
+    return ProviderOverridesCompanion(
+      slug: Value(slug),
+      baseUrl: Value(baseUrl),
+    );
+  }
+
+  factory ProviderOverrideRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProviderOverrideRow(
+      slug: serializer.fromJson<String>(json['slug']),
+      baseUrl: serializer.fromJson<String>(json['baseUrl']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'slug': serializer.toJson<String>(slug),
+      'baseUrl': serializer.toJson<String>(baseUrl),
+    };
+  }
+
+  ProviderOverrideRow copyWith({String? slug, String? baseUrl}) =>
+      ProviderOverrideRow(
+        slug: slug ?? this.slug,
+        baseUrl: baseUrl ?? this.baseUrl,
+      );
+  ProviderOverrideRow copyWithCompanion(ProviderOverridesCompanion data) {
+    return ProviderOverrideRow(
+      slug: data.slug.present ? data.slug.value : this.slug,
+      baseUrl: data.baseUrl.present ? data.baseUrl.value : this.baseUrl,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProviderOverrideRow(')
+          ..write('slug: $slug, ')
+          ..write('baseUrl: $baseUrl')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(slug, baseUrl);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProviderOverrideRow &&
+          other.slug == this.slug &&
+          other.baseUrl == this.baseUrl);
+}
+
+class ProviderOverridesCompanion extends UpdateCompanion<ProviderOverrideRow> {
+  final Value<String> slug;
+  final Value<String> baseUrl;
+  final Value<int> rowid;
+  const ProviderOverridesCompanion({
+    this.slug = const Value.absent(),
+    this.baseUrl = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProviderOverridesCompanion.insert({
+    required String slug,
+    required String baseUrl,
+    this.rowid = const Value.absent(),
+  })  : slug = Value(slug),
+        baseUrl = Value(baseUrl);
+  static Insertable<ProviderOverrideRow> custom({
+    Expression<String>? slug,
+    Expression<String>? baseUrl,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (slug != null) 'slug': slug,
+      if (baseUrl != null) 'base_url': baseUrl,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProviderOverridesCompanion copyWith(
+      {Value<String>? slug, Value<String>? baseUrl, Value<int>? rowid}) {
+    return ProviderOverridesCompanion(
+      slug: slug ?? this.slug,
+      baseUrl: baseUrl ?? this.baseUrl,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (slug.present) {
+      map['slug'] = Variable<String>(slug.value);
+    }
+    if (baseUrl.present) {
+      map['base_url'] = Variable<String>(baseUrl.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProviderOverridesCompanion(')
+          ..write('slug: $slug, ')
+          ..write('baseUrl: $baseUrl, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2639,12 +2833,22 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ModelDetailsTable modelDetails = $ModelDetailsTable(this);
   late final $FavoritesTable favorites = $FavoritesTable(this);
   late final $LiveModelsTable liveModels = $LiveModelsTable(this);
+  late final $ProviderOverridesTable providerOverrides =
+      $ProviderOverridesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities =>
-      [providers, models, probes, meta, modelDetails, favorites, liveModels];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+        providers,
+        models,
+        probes,
+        meta,
+        modelDetails,
+        favorites,
+        liveModels,
+        providerOverrides
+      ];
 }
 
 typedef $$ProvidersTableCreateCompanionBuilder = ProvidersCompanion Function({
@@ -3970,6 +4174,138 @@ typedef $$LiveModelsTableProcessedTableManager = ProcessedTableManager<
     ),
     LiveModelRow,
     PrefetchHooks Function()>;
+typedef $$ProviderOverridesTableCreateCompanionBuilder
+    = ProviderOverridesCompanion Function({
+  required String slug,
+  required String baseUrl,
+  Value<int> rowid,
+});
+typedef $$ProviderOverridesTableUpdateCompanionBuilder
+    = ProviderOverridesCompanion Function({
+  Value<String> slug,
+  Value<String> baseUrl,
+  Value<int> rowid,
+});
+
+class $$ProviderOverridesTableFilterComposer
+    extends Composer<_$AppDatabase, $ProviderOverridesTable> {
+  $$ProviderOverridesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get slug => $composableBuilder(
+      column: $table.slug, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get baseUrl => $composableBuilder(
+      column: $table.baseUrl, builder: (column) => ColumnFilters(column));
+}
+
+class $$ProviderOverridesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProviderOverridesTable> {
+  $$ProviderOverridesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get slug => $composableBuilder(
+      column: $table.slug, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get baseUrl => $composableBuilder(
+      column: $table.baseUrl, builder: (column) => ColumnOrderings(column));
+}
+
+class $$ProviderOverridesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProviderOverridesTable> {
+  $$ProviderOverridesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get slug =>
+      $composableBuilder(column: $table.slug, builder: (column) => column);
+
+  GeneratedColumn<String> get baseUrl =>
+      $composableBuilder(column: $table.baseUrl, builder: (column) => column);
+}
+
+class $$ProviderOverridesTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $ProviderOverridesTable,
+    ProviderOverrideRow,
+    $$ProviderOverridesTableFilterComposer,
+    $$ProviderOverridesTableOrderingComposer,
+    $$ProviderOverridesTableAnnotationComposer,
+    $$ProviderOverridesTableCreateCompanionBuilder,
+    $$ProviderOverridesTableUpdateCompanionBuilder,
+    (
+      ProviderOverrideRow,
+      BaseReferences<_$AppDatabase, $ProviderOverridesTable,
+          ProviderOverrideRow>
+    ),
+    ProviderOverrideRow,
+    PrefetchHooks Function()> {
+  $$ProviderOverridesTableTableManager(
+      _$AppDatabase db, $ProviderOverridesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProviderOverridesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProviderOverridesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProviderOverridesTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> slug = const Value.absent(),
+            Value<String> baseUrl = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ProviderOverridesCompanion(
+            slug: slug,
+            baseUrl: baseUrl,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String slug,
+            required String baseUrl,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ProviderOverridesCompanion.insert(
+            slug: slug,
+            baseUrl: baseUrl,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$ProviderOverridesTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $ProviderOverridesTable,
+    ProviderOverrideRow,
+    $$ProviderOverridesTableFilterComposer,
+    $$ProviderOverridesTableOrderingComposer,
+    $$ProviderOverridesTableAnnotationComposer,
+    $$ProviderOverridesTableCreateCompanionBuilder,
+    $$ProviderOverridesTableUpdateCompanionBuilder,
+    (
+      ProviderOverrideRow,
+      BaseReferences<_$AppDatabase, $ProviderOverridesTable,
+          ProviderOverrideRow>
+    ),
+    ProviderOverrideRow,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3987,4 +4323,6 @@ class $AppDatabaseManager {
       $$FavoritesTableTableManager(_db, _db.favorites);
   $$LiveModelsTableTableManager get liveModels =>
       $$LiveModelsTableTableManager(_db, _db.liveModels);
+  $$ProviderOverridesTableTableManager get providerOverrides =>
+      $$ProviderOverridesTableTableManager(_db, _db.providerOverrides);
 }

@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -17,6 +19,7 @@ import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/sources/model_detail_source.dart';
 import 'package:freellm_finder/features/home/model_filter.dart';
 import 'package:freellm_finder/keys/key_store.dart';
+import 'package:freellm_finder/network/proxy_settings.dart';
 import 'package:freellm_finder/probe/probe_service.dart';
 import 'package:freellm_finder/update/update_checker.dart';
 import 'package:freellm_finder/probe/provider_probe_service.dart';
@@ -184,8 +187,21 @@ final savedKeysProvider = FutureProvider<Set<String>>((ref) {
 });
 
 /// Shared HTTP client used by the probe engine.
+///
+/// When an HTTP proxy is configured in settings, every request is routed
+/// through it. This helps when a VPN only covers some apps.
 final dioProvider = Provider<Dio>((ref) {
+  final proxy = ref.watch(proxyProvider);
   final dio = Dio();
+  if (proxy != null && proxy.isNotEmpty) {
+    dio.httpClientAdapter = IOHttpClientAdapter(
+      createHttpClient: () {
+        final client = HttpClient();
+        client.findProxy = (uri) => 'PROXY $proxy';
+        return client;
+      },
+    );
+  }
   ref.onDispose(() => dio.close());
   return dio;
 });
@@ -246,6 +262,14 @@ final allKeysProbeServiceProvider = Provider<AllKeysProbeService>((ref) {
 final liveModelsProvider = StreamProvider<List<LiveModelRow>>((ref) {
   final db = ref.watch(databaseProvider);
   return db.select(db.liveModels).watch();
+});
+
+/// User base-URL overrides, keyed by provider slug.
+final providerOverridesProvider = StreamProvider<Map<String, String>>((ref) {
+  final db = ref.watch(databaseProvider);
+  return db.select(db.providerOverrides).watch().map(
+        (rows) => {for (final row in rows) row.slug: row.baseUrl},
+      );
 });
 
 /// Exports and imports probe history and API keys.

@@ -18,6 +18,8 @@ class ProvidersScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final snapshotAsync = ref.watch(catalogProvider);
     final savedAsync = ref.watch(savedKeysProvider);
+    final overrides =
+        ref.watch(providerOverridesProvider).valueOrNull ?? const <String, String>{};
 
     return Scaffold(
       appBar: AppBar(title: const Text(StringsFa.providers)),
@@ -36,9 +38,13 @@ class ProvidersScreen extends ConsumerWidget {
             itemCount: snapshot.providers.length,
             itemBuilder: (context, index) {
               final provider = snapshot.providers[index];
+              final override = overrides[provider.slug];
+              final effective = override == null
+                  ? provider
+                  : provider.copyWith(baseUrl: override);
               return _ProviderCard(
                 key: ValueKey(provider.slug),
-                provider: provider,
+                provider: effective,
                 models: snapshot.models,
                 hasSavedKey: saved.contains(provider.slug),
               );
@@ -156,6 +162,11 @@ class _ProviderCardState extends ConsumerState<_ProviderCard> {
                   ),
                 ),
                 if (widget.hasSavedKey) const _SavedBadge(),
+                IconButton(
+                  tooltip: StringsFa.editBaseUrl,
+                  onPressed: () => _editBaseUrl(context),
+                  icon: const Icon(Icons.edit_outlined, size: 18),
+                ),
               ],
             ),
             const SizedBox(height: 6),
@@ -247,6 +258,38 @@ class _ProviderCardState extends ConsumerState<_ProviderCard> {
         ),
       ),
     );
+  }
+
+  Future<void> _editBaseUrl(BuildContext context) async {
+    final controller =
+        TextEditingController(text: widget.provider.baseUrl ?? '');
+    final value = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text(StringsFa.editBaseUrl),
+        content: TextField(
+          controller: controller,
+          decoration: const InputDecoration(
+            hintText: 'https://api.example.com/v1',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text(StringsFa.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
+            child: const Text(StringsFa.save),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (value == null) return;
+    await ref
+        .read(databaseProvider)
+        .setProviderBaseUrl(widget.provider.slug, value);
   }
 
   static String? _blockedReason(String slug) {
@@ -362,6 +405,16 @@ class _OutcomeRow extends StatelessWidget {
                   '${result.message} — ${formatLatency(result.latency)}',
                   style: theme.textTheme.bodySmall?.copyWith(color: color),
                 ),
+                if (!result.ok &&
+                    result.technicalDetail != null &&
+                    result.technicalDetail!.isNotEmpty)
+                  Text(
+                    result.technicalDetail!,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontFamily: 'monospace',
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
               ],
             ),
           ),

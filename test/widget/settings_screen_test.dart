@@ -34,6 +34,18 @@ void main() {
     expect(container.read(themeModeProvider), ThemeMode.dark);
   });
 
+  testWidgets('shows the proxy setting', (tester) async {
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(home: SettingsScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(StringsFa.httpProxy), findsOneWidget);
+    expect(find.text(StringsFa.proxyNone), findsOneWidget);
+  });
+
   testWidgets('shows the app version in the about section', (tester) async {
     await tester.pumpWidget(
       const ProviderScope(
@@ -41,6 +53,12 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text(StringsFa.about),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
 
     expect(find.text(StringsFa.about), findsOneWidget);
     expect(find.text(appVersion), findsOneWidget);
