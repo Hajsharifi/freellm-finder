@@ -1,4 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Required for the app's own network calls (catalog, provider tests, DoH).
+         The Flutter template only adds this to the debug/profile manifests, so
+         release builds had no network access at all. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="FreeLLM Finder"
         android:name="${applicationName}"

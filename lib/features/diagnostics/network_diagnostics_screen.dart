@@ -54,7 +54,12 @@ class _NetworkDiagnosticsScreenState
       final resolver = ref.read(dohResolverProvider);
       final ip = await resolver.resolve(_testHost);
       if (ip == null) {
-        throw const SocketException('DoH returned no answer');
+        final last = resolver.lastError;
+        throw SocketException(
+          last == null
+              ? 'DoH returned no answer'
+              : 'DoH returned no answer (last error: $last)',
+        );
       }
       _resolvedIp ??= ip;
       final endpoint = resolver.lastEndpoint;
@@ -119,11 +124,26 @@ class _NetworkDiagnosticsScreenState
     }
   }
 
+  // Android's bionic uses the RFC 3493 EAI values for resolver failures
+  // (2 = EAI_AGAIN, 7 = EAI_NODATA, 8 = EAI_NONAME) and errno for connect
+  // failures (101 = ENETUNREACH, 111 = ECONNREFUSED).
+  static const Map<int, String> _errnoHints = <int, String>{
+    2: 'DNS موقتاً پاسخ نداد',
+    7: 'DNS داده‌ای برای این دامنه برنگرداند (فیلتر یا DNS)',
+    8: 'نام دامنه پیدا نشد (فیلتر یا DNS)',
+    101: 'مسیر شبکه در دسترس نیست',
+    111: 'اتصال رد شد',
+  };
+
   static String _formatError(Object error) {
     if (error is SocketException) {
       final os = error.osError;
-      final suffix = os == null ? '' : ' (کد ${os.errorCode}: ${os.message})';
-      return '${error.message}$suffix';
+      if (os == null) return error.message;
+      final hint = _errnoHints[os.errorCode];
+      final suffix = ' (کد ${os.errorCode}: ${os.message})';
+      return hint == null
+          ? '${error.message}$suffix'
+          : '${error.message}$suffix — $hint';
     }
     if (error is DioException) {
       final inner = error.error;

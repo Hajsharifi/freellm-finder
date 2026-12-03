@@ -62,4 +62,15 @@ void main() {
 
     expect(await resolver.resolve('api.groq.com'), isNull);
   });
+
+  test('records why resolution failed for diagnostics', () async {
+    final fake = FakeHttpClientAdapter(
+      (options, body) async =>
+          jsonResponse(<String, dynamic>{'Status': 2}, 200),
+    );
+    final resolver = DohResolver(dio: dioWith(fake));
+
+    expect(await resolver.resolve('api.groq.com'), isNull);
+    expect(resolver.lastError, contains('status: 2'));
+  });
 }

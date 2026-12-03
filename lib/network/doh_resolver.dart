@@ -30,6 +30,9 @@ class DohResolver {
   /// The endpoint that produced the last successful answer.
   String? lastEndpoint;
 
+  /// The last failure seen while resolving, for diagnostics.
+  Object? lastError;
+
   /// Returns the first IPv4 address for [host], or null when every endpoint
   /// fails.
   Future<String?> resolve(String host) async {
@@ -38,6 +41,7 @@ class DohResolver {
       return cached.ip;
     }
 
+    lastError = null;
     for (final endpoint in endpoints) {
       final ip = await _query(endpoint, host);
       if (ip != null) {
@@ -62,11 +66,18 @@ class DohResolver {
           sendTimeout: const Duration(seconds: 5),
         ),
       );
-      if (response.statusCode != 200) return null;
+      if (response.statusCode != 200) {
+        lastError = 'HTTP ${response.statusCode} from $endpoint';
+        return null;
+      }
 
       final data = response.data;
       final answers = data is Map ? data['Answer'] : null;
-      if (answers is! List) return null;
+      if (answers is! List) {
+        final status = data is Map ? data['Status'] : null;
+        lastError = 'no answer from $endpoint (status: $status)';
+        return null;
+      }
 
       for (final answer in answers) {
         if (answer is Map && answer['type'] == 1) {
@@ -74,8 +85,10 @@ class DohResolver {
           if (ip is String && ip.isNotEmpty) return ip;
         }
       }
+      lastError = 'no A record from $endpoint';
       return null;
-    } catch (_) {
+    } catch (error) {
+      lastError = error;
       return null;
     }
   }

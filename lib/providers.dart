@@ -228,13 +228,33 @@ final dioProvider = Provider<Dio>((ref) {
         final client = HttpClient();
         client.connectionFactory = (uri, proxyHost, proxyPort) async {
           final ip = await resolver.resolve(uri.host);
-          final socket = ip == null
-              ? await Socket.connect(uri.host, uri.port)
-              : await Socket.connect(ip, uri.port);
-          return ConnectionTask.fromSocket(
-            Future<Socket>.value(socket),
-            () {},
+          final host = ip ?? uri.host;
+          final socket = await Socket.connect(
+            host,
+            uri.port,
+            timeout: const Duration(seconds: 10),
           );
+          if (uri.scheme != 'https') {
+            return ConnectionTask.fromSocket(
+              Future<Socket>.value(socket),
+              socket.destroy,
+            );
+          }
+          // A raw socket returned from a connection factory is used as-is by
+          // HttpClient: it does not upgrade it for https. The handshake must be
+          // done here, with the original hostname so SNI and certificate
+          // validation stay correct while the TCP connection goes to the
+          // DoH-resolved IP.
+          try {
+            final secure = await SecureSocket.secure(socket, host: uri.host);
+            return ConnectionTask.fromSocket(
+              Future<Socket>.value(secure),
+              socket.destroy,
+            );
+          } catch (_) {
+            socket.destroy();
+            rethrow;
+          }
         };
         return client;
       },
