@@ -2,6 +2,20 @@ import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 
+/// The slug and model ID of a custom provider's probe-history row.
+///
+/// Returns null when [rowId] is not a custom-provider row ID.
+({String slug, String modelId})? parseCustomProbeRowId(String rowId) {
+  if (!rowId.startsWith('custom:')) return null;
+  final rest = rowId.substring('custom:'.length);
+  final separator = rest.indexOf(':');
+  if (separator <= 0 || separator == rest.length - 1) return null;
+  return (
+    slug: rest.substring(0, separator),
+    modelId: rest.substring(separator + 1)
+  );
+}
+
 /// The probe-history row ID for a custom provider's model.
 String customProviderProbeRowId(String providerSlug, String modelId) =>
     'custom:$providerSlug:$modelId';
