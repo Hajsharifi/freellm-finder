@@ -22,8 +22,8 @@ class ProvidersScreen extends ConsumerWidget {
     final snapshotAsync = ref.watch(catalogProvider);
     final savedAsync = ref.watch(savedKeysProvider);
     final providers = ref.watch(effectiveProvidersProvider);
-    final overrides =
-        ref.watch(providerOverridesProvider).valueOrNull ?? const <String, String>{};
+    final overrides = ref.watch(providerOverridesProvider).valueOrNull ??
+        const <String, String>{};
     final health = ref.watch(providerHealthProvider).valueOrNull;
 
     return Scaffold(
@@ -79,9 +79,8 @@ class ProvidersScreen extends ConsumerWidget {
       itemBuilder: (context, index) {
         final provider = providers[index];
         final override = overrides[provider.slug];
-        final effective = override == null
-            ? provider
-            : provider.copyWith(baseUrl: override);
+        final effective =
+            override == null ? provider : provider.copyWith(baseUrl: override);
         return _ProviderCard(
           key: ValueKey(provider.slug),
           provider: effective,
@@ -188,11 +187,14 @@ class _ProviderCardState extends ConsumerState<_ProviderCard> {
     if (confirmed != true) return;
 
     try {
-      await ref.read(customProviderRepositoryProvider).delete(widget.provider.slug);
+      await ref
+          .read(customProviderRepositoryProvider)
+          .delete(widget.provider.slug);
       if (!mounted) return;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text(StringsFa.customProviderDeleted)));
+        ..showSnackBar(
+            const SnackBar(content: Text(StringsFa.customProviderDeleted)));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -426,6 +428,44 @@ class _SummaryView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+
+    if (summary.error != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.error_outline,
+                size: 18,
+                color: theme.colorScheme.error,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  summary.error!,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.error,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (summary.technicalDetail != null &&
+              summary.technicalDetail!.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              summary.technicalDetail!,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ],
+      );
+    }
 
     if (summary.total == 0) {
       return Text(

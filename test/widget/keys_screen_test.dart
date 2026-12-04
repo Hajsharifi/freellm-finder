@@ -145,8 +145,7 @@ void main() {
     expect(find.text(StringsFa.saved), findsOneWidget);
   });
 
-  testWidgets('the stored key is never rendered as plain text',
-      (tester) async {
+  testWidgets('the stored key is never rendered as plain text', (tester) async {
     final store = FakeKeyStore();
     await tester.pumpWidget(_keysApp(store));
     await tester.pumpAndSettle();

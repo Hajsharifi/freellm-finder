@@ -178,7 +178,8 @@ class _CustomProviderFormScreenState
   Future<void> _save() async {
     final name = _name.text.trim();
     final baseUrl = _baseUrl.text.trim();
-    final nameError = name.isEmpty ? StringsFa.customProviderNameRequired : null;
+    final nameError =
+        name.isEmpty ? StringsFa.customProviderNameRequired : null;
     final baseUrlError =
         baseUrl.isEmpty ? StringsFa.customProviderBaseUrlRequired : null;
 
@@ -208,6 +209,11 @@ class _CustomProviderFormScreenState
       }
 
       if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text(StringsFa.customProviderSaved)),
+        );
       context.pop();
     } catch (_) {
       if (!mounted) return;
@@ -619,7 +625,9 @@ class _ConnectionCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(
-                    check.addressFound ? Icons.check_circle : Icons.error_outline,
+                    check.addressFound
+                        ? Icons.check_circle
+                        : Icons.error_outline,
                     size: 18,
                     color: check.addressFound
                         ? theme.colorScheme.primary

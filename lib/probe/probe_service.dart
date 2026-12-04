@@ -12,6 +12,7 @@ import 'package:freellm_finder/probe/openai_chat_adapter.dart';
 import 'package:freellm_finder/probe/probe_adapter.dart';
 import 'package:freellm_finder/probe/probe_auth.dart';
 import 'package:freellm_finder/probe/probe_redaction.dart';
+import 'package:freellm_finder/probe/protocol_resolver.dart';
 
 /// Runs a probe for [model] using the connection details in [detail].
 ///
@@ -37,28 +38,30 @@ class ProbeService implements ProbeRunner {
 
   /// Picks the adapter for [apiFormat]/[providerSlug].
   ///
-  /// Returns null for providers whose APIs cannot be probed with a simple
-  /// bearer-token request.
+  /// The protocol is resolved by [resolveProtocol], the single place that
+  /// decides which API format a provider speaks. Returns null for providers
+  /// whose APIs cannot be probed with a simple bearer-token request.
   static ProbeAdapter? adapterFor(
     String apiFormat,
     String providerSlug, {
     Dio? dio,
   }) {
-    final format = apiFormat.toLowerCase();
     final slug = providerSlug.toLowerCase();
-
     if (slug == 'cloudflare-workers-ai' || slug == 'aion-labs') {
       return null;
     }
-    if (format.contains('gemini') ||
-        format.contains('generatecontent') ||
-        slug == 'google-gemini') {
-      return GeminiNativeAdapter(dio: dio);
+
+    switch (resolveProtocol(
+      apiFormat: apiFormat,
+      providerSlug: providerSlug,
+    )) {
+      case ProviderProtocol.gemini:
+        return GeminiNativeAdapter(dio: dio);
+      case ProviderProtocol.cohere:
+        return CohereV2Adapter(dio: dio);
+      case ProviderProtocol.openAi:
+        return OpenAiChatAdapter(dio: dio);
     }
-    if (format.contains('cohere') || slug == 'cohere') {
-      return CohereV2Adapter(dio: dio);
-    }
-    return OpenAiChatAdapter(dio: dio);
   }
 
   /// Probes [model] using the connection details in [detail].

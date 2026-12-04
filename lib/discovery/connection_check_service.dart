@@ -4,7 +4,9 @@ import 'package:dio/dio.dart';
 
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/probe/probe_auth.dart';
+import 'package:freellm_finder/probe/probe_redaction.dart';
 import 'package:freellm_finder/probe/probe_request.dart';
+import 'package:freellm_finder/probe/protocol_resolver.dart';
 
 /// The outcome of checking a provider's base URL.
 class ConnectionCheckResult {
@@ -70,6 +72,7 @@ class ConnectionCheckService implements ConnectionChecker {
     required String apiFormat,
     required ProbeAuth auth,
   }) async {
+    final protocol = resolveProtocol(apiFormat: apiFormat, providerSlug: '');
     final candidates = _candidates(baseUrl);
     if (candidates.isEmpty) {
       return const ConnectionCheckResult(
@@ -83,12 +86,12 @@ class ConnectionCheckService implements ConnectionChecker {
 
     for (final candidate in candidates) {
       try {
-        final response = await _get(candidate, auth);
+        final response = await _get(candidate, auth, protocol);
         final status = response.statusCode ?? 0;
         lastStatus = status;
 
         if (status >= 200 && status < 300) {
-          final models = _parseModels(response.data, apiFormat);
+          final models = _parseModels(response.data, protocol);
           return ConnectionCheckResult(
             addressFound: true,
             suggestedBaseUrl: candidate,
@@ -104,7 +107,7 @@ class ConnectionCheckService implements ConnectionChecker {
             suggestedBaseUrl: candidate,
             httpStatus: status,
             message: StringsFa.discoveryInvalidKey,
-            technicalDetail: _snippet(response.data),
+            technicalDetail: redactSecret(_snippet(response.data), auth.apiKey),
           );
         }
 
@@ -116,11 +119,11 @@ class ConnectionCheckService implements ConnectionChecker {
             suggestedBaseUrl: candidate,
             httpStatus: status,
             message: StringsFa.discoveryStatusError(status),
-            technicalDetail: _snippet(response.data),
+            technicalDetail: redactSecret(_snippet(response.data), auth.apiKey),
           );
         }
       } on DioException catch (error) {
-        lastDetail = _formatDioError(error);
+        lastDetail = redactSecret(_formatDioError(error), auth.apiKey);
         lastStatus = error.response?.statusCode ?? lastStatus;
       } catch (error) {
         lastDetail = error.runtimeType.toString();
@@ -152,12 +155,28 @@ class ConnectionCheckService implements ConnectionChecker {
     return candidates;
   }
 
-  Future<Response<dynamic>> _get(String baseUrl, ProbeAuth auth) {
-    final url = joinProbeUrl(baseUrl, '/models');
+  /// Requests the model list of [baseUrl].
+  ///
+  /// The Gemini endpoint takes the key in the query string, so a bearer token
+  /// is not sent as a header there.
+  Future<Response<dynamic>> _get(
+    String baseUrl,
+    ProbeAuth auth,
+    ProviderProtocol protocol,
+  ) {
+    var url = joinProbeUrl(baseUrl, '/models');
+    var headers = auth.headers;
+    if (protocol == ProviderProtocol.gemini && !auth.isAnonymous) {
+      url = Uri.parse(url).replace(
+          queryParameters: <String, String>{'key': auth.apiKey}).toString();
+      if (auth.headerName == 'Authorization') {
+        headers = const <String, String>{};
+      }
+    }
     return _dio.get<dynamic>(
       url,
       options: Options(
-        headers: auth.headers,
+        headers: headers,
         responseType: ResponseType.json,
         validateStatus: (_) => true,
         receiveTimeout: _timeout,
@@ -167,13 +186,11 @@ class ConnectionCheckService implements ConnectionChecker {
   }
 
   /// Reads the model IDs from a `/models` response.
-  static List<String> _parseModels(Object? data, String apiFormat) {
+  static List<String> _parseModels(Object? data, ProviderProtocol protocol) {
     if (data is! Map) return const <String>[];
 
-    final format = apiFormat.toLowerCase();
-    final list = format.contains('gemini') || format.contains('cohere')
-        ? data['models']
-        : data['data'];
+    final list =
+        protocol == ProviderProtocol.openAi ? data['data'] : data['models'];
     if (list is! List) return const <String>[];
 
     final models = <String>[];
@@ -190,9 +207,8 @@ class ConnectionCheckService implements ConnectionChecker {
     final inner = error.error;
     if (inner is SocketException) {
       final os = inner.osError;
-      final suffix = os == null
-          ? ''
-          : StringsFa.osErrorSuffix(os.errorCode, os.message);
+      final suffix =
+          os == null ? '' : StringsFa.osErrorSuffix(os.errorCode, os.message);
       return '${error.type.name}: ${inner.message}$suffix';
     }
     return '${error.type.name}: ${error.message ?? ''}';

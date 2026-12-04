@@ -34,8 +34,6 @@ class DiscoveryResult {
   bool get ok => error == null;
 }
 
-enum _Protocol { openai, gemini, cohere }
-
 /// Discovers the models a provider API key can access.
 class ModelDiscoveryService {
   ModelDiscoveryService({
@@ -62,19 +60,17 @@ class ModelDiscoveryService {
     // A custom provider with a hand-written model list needs no request.
     if (provider.isCustom && provider.modelIds.isNotEmpty) {
       return DiscoveryResult(
-        models: provider.modelIds
-            .map((id) => DiscoveredModel(id: id))
-            .toList(),
+        models: provider.modelIds.map((id) => DiscoveredModel(id: id)).toList(),
       );
     }
 
     try {
       switch (_protocolFor(provider)) {
-        case _Protocol.gemini:
+        case ProviderProtocol.gemini:
           return await _discoverGemini(baseUrl, auth);
-        case _Protocol.cohere:
+        case ProviderProtocol.cohere:
           return await _discoverCohere(baseUrl, auth);
-        case _Protocol.openai:
+        case ProviderProtocol.openAi:
           return await _discoverOpenAi(baseUrl, auth);
       }
     } on DioException catch (error) {
@@ -221,19 +217,12 @@ class ModelDiscoveryService {
     );
   }
 
-  static _Protocol _protocolFor(ProviderInfo provider) {
-    switch (resolveProtocol(
+  static ProviderProtocol _protocolFor(ProviderInfo provider) {
+    return resolveProtocol(
       apiFormat: provider.apiFormat,
       providerSlug: provider.slug,
       verifiedProtocols: provider.verifiedProtocols,
-    )) {
-      case ProviderProtocol.gemini:
-        return _Protocol.gemini;
-      case ProviderProtocol.cohere:
-        return _Protocol.cohere;
-      case ProviderProtocol.openAi:
-        return _Protocol.openai;
-    }
+    );
   }
 
   static bool _isNonChat(String id) {

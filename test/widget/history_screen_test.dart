@@ -144,6 +144,37 @@ void main() {
     await _unmount(tester);
   });
 
+  testWidgets('a custom provider probe shows the model and provider name',
+      (tester) async {
+    await db.into(db.customProviders).insert(
+          CustomProvidersCompanion.insert(
+            slug: 'custom-ollama',
+            name: 'Ollama',
+            baseUrl: 'http://192.168.1.10:11434/v1',
+            apiFormat: 'OpenAI Chat Completions',
+            modelIds: '["llama3.2"]',
+            createdAt: DateTime.utc(2026, 12, 4),
+          ),
+        );
+    await _insertProbe(
+      db,
+      rowId: 'custom:custom-ollama:llama3.2',
+      ok: true,
+      message: StringsFa.probeSuccess,
+      latencyMs: 120,
+      probedAt: DateTime(2026, 12, 4, 12, 0),
+    );
+
+    await tester.pumpWidget(_app(db));
+    await tester.pumpAndSettle();
+
+    expect(find.text('llama3.2'), findsOneWidget);
+    expect(find.text('Ollama'), findsOneWidget);
+    expect(find.textContaining('custom:custom-ollama'), findsNothing);
+
+    await _unmount(tester);
+  });
+
   testWidgets('shows the empty state when no probes exist', (tester) async {
     await tester.pumpWidget(_app(db));
     await tester.pumpAndSettle();

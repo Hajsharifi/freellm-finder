@@ -260,7 +260,8 @@ void main() {
         },
       ]);
       expect(
-        (payload['generationConfig'] as Map<String, dynamic>)['maxOutputTokens'],
+        (payload['generationConfig']
+            as Map<String, dynamic>)['maxOutputTokens'],
         16,
       );
     });
@@ -308,8 +309,8 @@ void main() {
   group('Cohere v2 adapter', () {
     test('sends a v2 chat request with bearer auth', () async {
       final fake = FakeHttpClientAdapter(
-        (options, body) async =>
-            jsonResponse(<String, dynamic>{'message': <String, dynamic>{}}, 200),
+        (options, body) async => jsonResponse(
+            <String, dynamic>{'message': <String, dynamic>{}}, 200),
       );
       final adapter = CohereV2Adapter(dio: dioWith(fake));
 

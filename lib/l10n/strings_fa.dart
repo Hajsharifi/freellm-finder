@@ -164,16 +164,14 @@ class StringsFa {
   static const liveModelsEmpty = 'هنوز مدل زنده‌ای کشف نشده';
   static const liveModelsEmptyHint =
       'کلیدهایت را ذخیره کن و «تست همهٔ کلیدها» را بزن.';
-  static const discoveryNoBaseUrl =
-      'آدرس پایهٔ این پرووایدر در کاتالوگ نیست';
+  static const discoveryNoBaseUrl = 'آدرس پایهٔ این پرووایدر در کاتالوگ نیست';
   static const connectionNoBaseUrl = 'آدرس پایه را وارد کنید';
   static const connectionNetworkError =
       'ارتباط با این آدرس ممکن نشد؛ شبکه، DNS یا آدرس را بررسی کنید';
   static String connectionFoundModels(int count) => '$count مدل کشف شد';
   static const discoveryInvalidKey =
       'کلید نامعتبر است یا به این پرووایدر دسترسی ندارد';
-  static const discoveryNoEndpoint =
-      'این پرووایدر endpoint کشف مدل ندارد';
+  static const discoveryNoEndpoint = 'این پرووایدر endpoint کشف مدل ندارد';
   static const discoveryRateLimited = 'محدودیت نرخ (429)';
   static const discoveryNetworkError = 'خطای شبکه/DNS در کشف مدل‌ها';
   static const discoveryMalformed = 'پاسخ نامعتبر از endpoint مدل‌ها';
@@ -212,8 +210,7 @@ class StringsFa {
   static const sortName = 'نام';
   static const newBadge = 'جدید';
   static const markSeen = 'دیده شد';
-  static String newModelsBanner(int count) =>
-      '$count مدل جدید از آخرین بازدید';
+  static String newModelsBanner(int count) => '$count مدل جدید از آخرین بازدید';
   static const lastTested = 'آخرین تست';
   static const needsRetest = 'نیاز به تست مجدد';
   static const neverTested = 'تست نشده';

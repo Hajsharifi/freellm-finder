@@ -118,8 +118,7 @@ Widget _app({
 void main() {
   setUpAll(configureSqliteForTests);
 
-  testWidgets('shows stored live models sorted by coding rank',
-      (tester) async {
+  testWidgets('shows stored live models sorted by coding rank', (tester) async {
     await tester.pumpWidget(
       _app(
         rows: [

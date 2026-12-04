@@ -112,6 +112,46 @@ void main() {
     expect(result.models, <String>['gemini-2.0-flash']);
   });
 
+  test('a Gemini provider sends the key in the query string', () async {
+    final fake = FakeHttpClientAdapter(
+      (options, body) async => jsonResponse(<String, dynamic>{
+        'models': <dynamic>[
+          <String, dynamic>{'name': 'models/gemini-2.0-flash'},
+        ],
+      }, 200),
+    );
+
+    final result = await ConnectionCheckService(dio: dioWith(fake)).check(
+      baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
+      apiFormat: 'Gemini generateContent',
+      auth: ProbeAuth.bearer('AIza-secret'),
+    );
+
+    expect(result.addressFound, isTrue);
+    final request = fake.requests.single.options;
+    expect(request.uri.queryParameters['key'], 'AIza-secret');
+    expect(request.headers.containsKey('Authorization'), isFalse);
+  });
+
+  test('the technical detail never contains the API key', () async {
+    final fake = FakeHttpClientAdapter(
+      (options, body) async => jsonResponse(
+        <String, dynamic>{'error': 'the key AIza-secret was rejected'},
+        401,
+      ),
+    );
+
+    final result = await ConnectionCheckService(dio: dioWith(fake)).check(
+      baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
+      apiFormat: 'Gemini generateContent',
+      auth: ProbeAuth.bearer('AIza-secret'),
+    );
+
+    expect(result.technicalDetail, isNotNull);
+    expect(result.technicalDetail, isNot(contains('AIza-secret')));
+    expect(result.technicalDetail, contains('***'));
+  });
+
   test('an anonymous check sends no auth header', () async {
     final fake = FakeHttpClientAdapter(
       (options, body) async => jsonResponse(<String, dynamic>{

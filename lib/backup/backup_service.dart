@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart' show Value;
 
+import 'package:freellm_finder/data/custom_provider_repository.dart';
 import 'package:freellm_finder/data/db/app_database.dart';
 import 'package:freellm_finder/keys/key_store.dart';
 
@@ -129,6 +130,7 @@ class BackupService {
       final apiFormat = item['apiFormat'];
       if (slug is! String ||
           slug.trim().isEmpty ||
+          !slug.trim().startsWith(CustomProviderRepository.slugPrefix) ||
           name is! String ||
           baseUrl is! String ||
           apiFormat is! String) {

@@ -82,8 +82,7 @@ ProviderInfo _provider(String slug, {bool requiresKey = true}) {
 }
 
 void main() {
-  test('probes every discovered model and sorts live models by rank',
-      () async {
+  test('probes every discovered model and sorts live models by rank', () async {
     final discovery = _FakeDiscovery(<String, DiscoveryResult>{
       'a': const DiscoveryResult(
         models: <DiscoveredModel>[
