@@ -35,6 +35,8 @@ class StringsFa {
   static const customProviderBaseUrlRequired = 'آدرس پایه را وارد کنید';
   static const customProviderSaved = 'پرووایدر دستی ذخیره شد';
   static const customProviderSaveError = 'ذخیرهٔ پرووایدر دستی ممکن نشد';
+  static const customProviderCleartextWarning =
+      'کلیدی که با http:// فرستاده می‌شود در مسیر شبکه رمزنگاری نمی‌شود.';
   static const customProviderNotFound = 'پرووایدر دستی پیدا نشد';
   static const deleteCustomProvider = 'حذف پرووایدر دستی';
   static const deleteCustomProviderConfirm =

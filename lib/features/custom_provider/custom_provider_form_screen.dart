@@ -44,6 +44,12 @@ class _CustomProviderFormScreenState
 
   bool get _isEditing => widget.slug != null && widget.slug!.isNotEmpty;
 
+  /// Whether the base URL is a plain `http://` address.
+  ///
+  /// A key sent over such an address is not encrypted on the network.
+  bool get _usesCleartext =>
+      _baseUrl.text.trim().toLowerCase().startsWith('http://');
+
   @override
   void initState() {
     super.initState();
@@ -255,6 +261,7 @@ class _CustomProviderFormScreenState
           baseUrlError: _baseUrlError,
           format: _format,
           requiresKey: _requiresKey,
+          cleartextWarning: _usesCleartext,
           onFormatChanged: (value) {
             if (value == null) return;
             setState(() => _format = value);
@@ -262,6 +269,7 @@ class _CustomProviderFormScreenState
           onRequiresKeyChanged: (value) {
             setState(() => _requiresKey = value);
           },
+          onBaseUrlChanged: (_) => setState(() {}),
         ),
         const SizedBox(height: 12),
         _CredentialsCard(
@@ -309,8 +317,10 @@ class _IdentityCard extends StatelessWidget {
     required this.baseUrlError,
     required this.format,
     required this.requiresKey,
+    required this.cleartextWarning,
     required this.onFormatChanged,
     required this.onRequiresKeyChanged,
+    required this.onBaseUrlChanged,
   });
 
   final TextEditingController name;
@@ -319,8 +329,10 @@ class _IdentityCard extends StatelessWidget {
   final String? baseUrlError;
   final ApiFormat format;
   final bool requiresKey;
+  final bool cleartextWarning;
   final ValueChanged<ApiFormat?> onFormatChanged;
   final ValueChanged<bool> onRequiresKeyChanged;
+  final ValueChanged<String> onBaseUrlChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -347,6 +359,7 @@ class _IdentityCard extends StatelessWidget {
               textInputAction: TextInputAction.next,
               autocorrect: false,
               enableSuggestions: false,
+              onChanged: onBaseUrlChanged,
               style: const TextStyle(fontFamily: 'monospace'),
               decoration: InputDecoration(
                 labelText: StringsFa.baseUrl,
@@ -355,6 +368,28 @@ class _IdentityCard extends StatelessWidget {
                 prefixIcon: const Icon(Icons.link),
               ),
             ),
+            if (cleartextWarning) ...[
+              const SizedBox(height: 8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.lock_open,
+                    size: 18,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      StringsFa.customProviderCleartextWarning,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: 12),
             DropdownButtonFormField<ApiFormat>(
               value: format,

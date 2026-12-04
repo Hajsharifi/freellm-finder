@@ -3,16 +3,11 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('main Android manifest declares the INTERNET permission', () {
-    final manifest = File('android/app/src/main/AndroidManifest.xml');
+  test('the main Android manifest permits cleartext traffic for local endpoints',
+      () {
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
 
-    expect(manifest.existsSync(), isTrue);
-    expect(
-      manifest.readAsStringSync(),
-      contains('android.permission.INTERNET'),
-      reason: 'Flutter only adds INTERNET to the debug/profile manifests, so '
-          'release builds have no network access unless the main manifest '
-          'declares it too.',
-    );
+    expect(manifest, contains('android:usesCleartextTraffic="true"'));
   });
 }

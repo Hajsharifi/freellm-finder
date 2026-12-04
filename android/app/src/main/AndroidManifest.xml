@@ -3,10 +3,15 @@
          The Flutter template only adds this to the debug/profile manifests, so
          release builds had no network access at all. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Local endpoints (Ollama, LM Studio and the like) are reached over
+         http://, and Android blocks cleartext traffic by default since
+         targetSdk 28. Without this flag those local providers cannot be
+         reached at all. -->
     <application
         android:label="FreeLLM Finder"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="true">
         <activity
             android:name=".MainActivity"
             android:exported="true"

@@ -267,6 +267,38 @@ void main() {
     expect(keyField.controller?.text, isEmpty);
   });
 
+  testWidgets('an http base URL warns that the key is not encrypted',
+      (tester) async {
+    useTallViewport(tester);
+    final repository = FakeCustomProviderRepository(db: db, keys: keys);
+    final checkService = _FakeConnectionCheck(
+      const ConnectionCheckResult(addressFound: false),
+    );
+
+    await tester.pumpWidget(
+      _app(repository: repository, keys: keys, checkService: checkService),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(StringsFa.customProviderCleartextWarning), findsNothing);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, StringsFa.baseUrl),
+      'http://192.168.1.10:11434/v1',
+    );
+    await tester.pump();
+
+    expect(find.text(StringsFa.customProviderCleartextWarning), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, StringsFa.baseUrl),
+      'https://api.example.com/v1',
+    );
+    await tester.pump();
+
+    expect(find.text(StringsFa.customProviderCleartextWarning), findsNothing);
+  });
+
   testWidgets('a blank name blocks saving', (tester) async {    useTallViewport(tester);
     final repository = FakeCustomProviderRepository(db: db, keys: keys);
     final checkService = _FakeConnectionCheck(
