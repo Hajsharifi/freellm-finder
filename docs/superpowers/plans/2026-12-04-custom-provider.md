@@ -93,7 +93,7 @@ providerOverridesProvider ───────────┘                �
 
 ---
 
-### تسک ۰ — آماده‌سازی
+### Task 0 — آماده‌سازی
 
 1. `git checkout -b feature/custom-provider`
 2. `flutter test` ⇒ باید ۱۷۱ تست سبز باشد (خطای پایه).
@@ -101,7 +101,7 @@ providerOverridesProvider ───────────┘                �
 
 ---
 
-### تسک ۱ — نوع `ProbeAuth`
+### Task 1 — نوع `ProbeAuth`
 
 **هدف:** احراز هویت به‌صورت مقدار (value type) مدل شود تا «بدون کلید» و «هدر سفارشی» ممکن باشد.
 
@@ -175,7 +175,7 @@ class ProbeAuth {
 
 ---
 
-### تسک ۲ — آداپتورها `ProbeAuth` را می‌گیرند
+### Task 2 — آداپتورها `ProbeAuth` را می‌گیرند
 
 **هدف:** سه آداپتور بتوانند بدون کلید یا با هدر سفارشی کار کنند.
 
@@ -207,7 +207,7 @@ class ProbeAuth {
 
 ---
 
-### تسک ۳ — `ApiFormat` و حل‌کنندهٔ پروتکل
+### Task 3 — `ApiFormat` و حل‌کنندهٔ پروتکل
 
 **هدف:** فقط یک مرجع برای انتخاب قالب API وجود داشته باشد.
 
@@ -281,7 +281,7 @@ ProviderProtocol resolveProtocol({
 
 ---
 
-### تسک ۴ — `ProviderInfo` برای پرووایدر دستی آماده می‌شود
+### Task 4 — `ProviderInfo` برای پرووایدر دستی آماده می‌شود
 
 **فایل:** `lib/data/models/provider_info.dart`
 
@@ -304,7 +304,7 @@ this.requiresKey = true,
 
 ---
 
-### تسک ۵ — جدول `CustomProviders` و مهاجرت DB
+### Task 5 — جدول `CustomProviders` و مهاجرت DB
 
 **فایل:** `lib/data/db/app_database.dart`
 
@@ -343,7 +343,7 @@ dart run build_runner build --delete-conflicting-outputs
 
 ---
 
-### تسک ۶ — `CustomProviderRepository`
+### Task 6 — `CustomProviderRepository`
 
 **فایل جدید:** `lib/data/custom_provider_repository.dart`
 
@@ -396,7 +396,7 @@ class CustomProviderRepository {
 
 ---
 
-### تسک ۷ — ادغام کاتالوگ و پرووایدرهای دستی
+### Task 7 — ادغام کاتالوگ و پرووایدرهای دستی
 
 **فایل جدید:** `lib/data/provider_merge.dart`
 ```dart
@@ -444,7 +444,7 @@ final effectiveProvidersProvider = Provider<List<ProviderInfo>>((ref) {
 
 ---
 
-### تسک ۸ — کشف مدل با احراز هویت قابل‌انعطاف
+### Task 8 — کشف مدل با احراز هویت قابل‌انعطاف
 
 **فایل:** `lib/discovery/model_discovery_service.dart`
 
@@ -476,7 +476,7 @@ final effectiveProvidersProvider = Provider<List<ProviderInfo>>((ref) {
 
 ---
 
-### تسک ۹ — `ModelProbe` و «تست همهٔ کلیدها»
+### Task 9 — `ModelProbe` و «تست همهٔ کلیدها»
 
 **فایل:** `lib/discovery/model_probe.dart`
 ```dart
@@ -512,7 +512,7 @@ final result = await _probe.probe(provider: provider, modelId: discovered.id, au
 
 ---
 
-### تسک ۱۰ — «بررسی اتصال»
+### Task 10 — «بررسی اتصال»
 
 **فایل جدید:** `lib/discovery/connection_check_service.dart`
 ```dart
@@ -583,7 +583,7 @@ class ConnectionCheckService {
 
 ---
 
-### تسک ۱۱ — تست پرووایدر دستی
+### Task 11 — تست پرووایدر دستی
 
 **فایل جدید:** `lib/data/custom_provider_models.dart`
 ```dart
@@ -638,7 +638,7 @@ class CustomProviderProbeService {
 
 ---
 
-### تسک ۱۲ — فرم «افزودن پرووایدر دستی»
+### Task 12 — فرم «افزودن پرووایدر دستی»
 
 **فایل جدید:** `lib/features/custom_provider/custom_provider_form_screen.dart`
 ```dart
@@ -694,7 +694,7 @@ GoRoute(
 
 ---
 
-### تسک ۱۳ — صفحهٔ پرووایدرها
+### Task 13 — صفحهٔ پرووایدرها
 
 **فایل:** `lib/features/providers/providers_screen.dart`
 
@@ -718,7 +718,7 @@ GoRoute(
 
 ---
 
-### تسک ۱۴ — صفحهٔ کلیدها
+### Task 14 — صفحهٔ کلیدها
 
 **فایل:** `lib/features/keys/keys_screen.dart`
 - لیست از `effectiveProvidersProvider` خوانده شود.
@@ -731,7 +731,7 @@ GoRoute(
 
 ---
 
-### تسک ۱۵ — «تست همهٔ کلیدها» و «مدل‌های زنده»
+### Task 15 — «تست همهٔ کلیدها» و «مدل‌های زنده»
 
 **فایل:** `lib/features/live/live_models_screen.dart`
 - در `_run` به‌جای `snapshot.providers` از `effectiveProvidersProvider` استفاده شود.
@@ -741,7 +741,7 @@ GoRoute(
 
 ---
 
-### تسک ۱۶ — پشتیبان‌گیری
+### Task 16 — پشتیبان‌گیری
 
 **فایل:** `lib/backup/backup_service.dart`
 - `export` بخش `customProviders` را اضافه کند: نام، آدرس، قالب، مدل‌ها، هدر، `requiresKey`
@@ -756,7 +756,7 @@ GoRoute(
 
 ---
 
-### تسک ۱۷ — شبکهٔ محلی (`http://`)
+### Task 17 — شبکهٔ محلی (`http://`)
 
 **فایل:** `android/app/src/main/AndroidManifest.xml`
 ```xml
@@ -779,7 +779,7 @@ GoRoute(
 
 ---
 
-### تسک ۱۸ — تست نهایی، نسخه و انتشار
+### Task 18 — تست نهایی، نسخه و انتشار
 
 1. `flutter analyze` ⇒ بدون issue
 2. `flutter test` ⇒ همهٔ تست‌ها سبز
