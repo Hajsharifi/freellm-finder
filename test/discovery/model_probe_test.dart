@@ -95,7 +95,7 @@ void main() {
     final fake = FakeHttpClientAdapter(
       (options, body) async => jsonResponse(<String, dynamic>{}, 200),
     );
-    final provider = const ProviderInfo(
+    const provider = ProviderInfo(
       slug: 'custom',
       name: 'custom',
       status: 'Custom',
