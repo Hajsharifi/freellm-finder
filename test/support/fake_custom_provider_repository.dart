@@ -11,6 +11,11 @@ class FakeCustomProviderRepository extends CustomProviderRepository {
   /// Providers passed to [save], in call order.
   final List<ProviderInfo> saved = <ProviderInfo>[];
 
+  /// The raw slug argument passed to [save], in call order.
+  ///
+  /// A null entry means the repository was asked to derive the slug itself.
+  final List<String?> savedSlugs = <String?>[];
+
   /// Slugs passed to [delete], in call order.
   final List<String> deleted = <String>[];
 
@@ -38,6 +43,7 @@ class FakeCustomProviderRepository extends CustomProviderRepository {
       requiresKey: requiresKey,
     );
     saved.add(provider);
+    savedSlugs.add(slug);
     return provider;
   }
 

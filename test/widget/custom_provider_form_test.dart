@@ -34,6 +34,46 @@ class _MemoryStorage implements SecureStorageAdapter {
   Future<Map<String, String>> readAll() async => Map<String, String>.of(_data);
 }
 
+/// Secure storage whose write always fails.
+class _FailingWriteStorage implements SecureStorageAdapter {
+  @override
+  Future<void> write(String key, String value) async =>
+      throw StateError('secure storage is unavailable');
+
+  @override
+  Future<String?> read(String key) async => null;
+
+  @override
+  Future<void> delete(String key) async {}
+
+  @override
+  Future<Map<String, String>> readAll() async => const <String, String>{};
+}
+
+/// Secure storage whose first write fails and the next one succeeds.
+class _FlakyWriteStorage implements SecureStorageAdapter {
+  final Map<String, String> _data = <String, String>{};
+  bool failNextWrite = true;
+
+  @override
+  Future<void> write(String key, String value) async {
+    if (failNextWrite) {
+      failNextWrite = false;
+      throw StateError('secure storage is unavailable');
+    }
+    _data[key] = value;
+  }
+
+  @override
+  Future<String?> read(String key) async => _data[key];
+
+  @override
+  Future<void> delete(String key) async => _data.remove(key);
+
+  @override
+  Future<Map<String, String>> readAll() async => Map<String, String>.of(_data);
+}
+
 class _FakeConnectionCheck implements ConnectionChecker {
   _FakeConnectionCheck(this.result);
 
@@ -57,6 +97,7 @@ Widget _app({
   required ConnectionChecker checkService,
   String? slug,
   List<ProviderInfo> existing = const <ProviderInfo>[],
+  bool loadFails = false,
 }) {
   final router = GoRouter(
     initialLocation:
@@ -84,7 +125,11 @@ Widget _app({
       customProviderRepositoryProvider.overrideWithValue(repository),
       keyStoreProvider.overrideWithValue(keys),
       connectionCheckServiceProvider.overrideWithValue(checkService),
-      customProvidersProvider.overrideWith((ref) => Stream.value(existing)),
+      customProvidersProvider.overrideWith(
+        (ref) => loadFails
+            ? Stream.error(Exception('boom'))
+            : Stream.value(existing),
+      ),
     ],
     child: MaterialApp.router(
       theme: buildAppTheme(),
@@ -161,6 +206,112 @@ void main() {
     expect(saved.baseUrl, 'http://192.168.1.10:11434/v1');
     expect(saved.apiFormat, 'OpenAI Chat Completions');
     expect(await keys.read(saved.slug), 'sk-test-123');
+  });
+
+  testWidgets('a failed key save keeps the provider and reports it',
+      (tester) async {
+    useTallViewport(tester);
+    final repository = FakeCustomProviderRepository(db: db, keys: keys);
+    final checkService = _FakeConnectionCheck(
+      const ConnectionCheckResult(addressFound: false),
+    );
+    final failingKeys = KeyStore(storage: _FailingWriteStorage());
+
+    await tester.pumpWidget(
+      _app(
+        repository: repository,
+        keys: failingKeys,
+        checkService: checkService,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextField, StringsFa.customProviderName),
+      'Ollama',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, StringsFa.baseUrl),
+      'http://192.168.1.10:11434/v1',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, StringsFa.apiKey),
+      'sk-test-123',
+    );
+
+    await tester.tap(find.text(StringsFa.save));
+    await tester.pumpAndSettle();
+
+    expect(repository.saved, hasLength(1));
+    expect(find.text(StringsFa.customProviderKeySaveError), findsOneWidget);
+    expect(find.text(StringsFa.customProviderSaveError), findsNothing);
+    expect(find.text(StringsFa.addCustomProvider), findsOneWidget);
+  });
+
+  testWidgets('a retry after a failed key save updates the same provider',
+      (tester) async {
+    useTallViewport(tester);
+    final storage = _FlakyWriteStorage();
+    final flakyKeys = KeyStore(storage: storage);
+    final repository = FakeCustomProviderRepository(db: db, keys: flakyKeys);
+    final checkService = _FakeConnectionCheck(
+      const ConnectionCheckResult(addressFound: false),
+    );
+
+    await tester.pumpWidget(
+      _app(
+        repository: repository,
+        keys: flakyKeys,
+        checkService: checkService,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextField, StringsFa.customProviderName),
+      'Ollama',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, StringsFa.baseUrl),
+      'http://192.168.1.10:11434/v1',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, StringsFa.apiKey),
+      'sk-test-123',
+    );
+
+    await tester.tap(find.text(StringsFa.save));
+    await tester.pumpAndSettle();
+    expect(find.text(StringsFa.customProviderKeySaveError), findsOneWidget);
+
+    await tester.tap(find.text(StringsFa.save));
+    await tester.pumpAndSettle();
+
+    expect(repository.savedSlugs, <String?>[null, 'custom-ollama']);
+    expect(await flakyKeys.read('custom-ollama'), 'sk-test-123');
+  });
+
+  testWidgets('a failed load shows an error instead of a spinner',
+      (tester) async {
+    useTallViewport(tester);
+    final repository = FakeCustomProviderRepository(db: db, keys: keys);
+    final checkService = _FakeConnectionCheck(
+      const ConnectionCheckResult(addressFound: false),
+    );
+
+    await tester.pumpWidget(
+      _app(
+        repository: repository,
+        keys: keys,
+        checkService: checkService,
+        slug: 'custom-ollama',
+        loadFails: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(StringsFa.customProviderLoadError), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
   testWidgets('the connection check suggests a working base URL',
