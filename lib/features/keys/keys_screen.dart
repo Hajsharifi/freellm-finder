@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:freellm_finder/data/catalog_repository.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
+import 'package:freellm_finder/features/common/custom_provider_badge.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/providers.dart';
 
@@ -16,34 +18,54 @@ class KeysScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final snapshotAsync = ref.watch(catalogProvider);
     final savedAsync = ref.watch(savedKeysProvider);
+    final providers = ref.watch(effectiveProvidersProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text(StringsFa.apiKeys)),
-      body: snapshotAsync.when(
+      body: _buildBody(
+        context,
+        ref,
+        snapshotAsync: snapshotAsync,
+        providers: providers,
+        savedKeys: savedAsync.valueOrNull ?? const <String>{},
+      ),
+    );
+  }
+
+  /// Builds the key list.
+  ///
+  /// The list comes from [effectiveProvidersProvider], so a user-defined
+  /// provider can hold a key too and stays visible when the bundled catalog
+  /// fails to load.
+  Widget _buildBody(
+    BuildContext context,
+    WidgetRef ref, {
+    required AsyncValue<CatalogSnapshot> snapshotAsync,
+    required List<ProviderInfo> providers,
+    required Set<String> savedKeys,
+  }) {
+    if (providers.isEmpty) {
+      return snapshotAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => _ErrorState(
           onRetry: () => ref.read(catalogRepositoryProvider).refresh(),
         ),
-        data: (snapshot) {
-          if (snapshot.providers.isEmpty) {
-            return const _EmptyState();
-          }
-          final saved = savedAsync.valueOrNull ?? const <String>{};
-          return ListView.builder(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
-            itemCount: snapshot.providers.length + 1,
-            itemBuilder: (context, index) {
-              if (index == 0) return const _SecurityNote();
-              final provider = snapshot.providers[index - 1];
-              return _ProviderKeyCard(
-                key: ValueKey(provider.slug),
-                provider: provider,
-                hasSavedKey: saved.contains(provider.slug),
-              );
-            },
-          );
-        },
-      ),
+        data: (snapshot) => const _EmptyState(),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
+      itemCount: providers.length + 1,
+      itemBuilder: (context, index) {
+        if (index == 0) return const _SecurityNote();
+        final provider = providers[index - 1];
+        return _ProviderKeyCard(
+          key: ValueKey(provider.slug),
+          provider: provider,
+          hasSavedKey: savedKeys.contains(provider.slug),
+        );
+      },
     );
   }
 }
@@ -146,6 +168,7 @@ class _ProviderKeyCardState extends ConsumerState<_ProviderKeyCard> {
                     ),
                   ),
                 ),
+                if (provider.isCustom) const CustomProviderBadge(),
                 if (widget.hasSavedKey) const _SavedBadge(),
               ],
             ),

@@ -6,6 +6,7 @@ import 'package:freellm_finder/data/catalog_repository.dart';
 import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/data/provider_health.dart';
+import 'package:freellm_finder/features/common/custom_provider_badge.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/probe/provider_probe_service.dart';
 import 'package:freellm_finder/providers.dart';
@@ -248,7 +249,7 @@ class _ProviderCardState extends ConsumerState<_ProviderCard> {
                     ),
                   ),
                 ),
-                if (provider.isCustom) const _CustomBadge(),
+                if (provider.isCustom) const CustomProviderBadge(),
                 if (widget.hasSavedKey) const _SavedBadge(),
                 if (provider.isCustom)
                   IconButton(
@@ -414,41 +415,6 @@ class _ProviderCardState extends ConsumerState<_ProviderCard> {
   static String _customModelCount(ProviderInfo provider) {
     if (provider.modelIds.isEmpty) return StringsFa.customProviderAutoModels;
     return StringsFa.freeModelsCount(provider.modelIds.length);
-  }
-}
-
-/// The badge shown next to a user-defined provider.
-class _CustomBadge extends StatelessWidget {
-  const _CustomBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: scheme.tertiaryContainer,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.edit_note,
-            size: 16,
-            color: scheme.onTertiaryContainer,
-          ),
-          const SizedBox(width: 4),
-          Text(
-            StringsFa.customProviderStatus,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: scheme.onTertiaryContainer,
-                  fontWeight: FontWeight.w600,
-                ),
-          ),
-        ],
-      ),
-    );
   }
 }
 
