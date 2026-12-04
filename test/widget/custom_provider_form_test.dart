@@ -59,9 +59,8 @@ Widget _app({
   List<ProviderInfo> existing = const <ProviderInfo>[],
 }) {
   final router = GoRouter(
-    initialLocation: slug == null
-        ? '/providers/custom'
-        : '/providers/custom/$slug',
+    initialLocation:
+        slug == null ? '/providers/custom' : '/providers/custom/$slug',
     routes: [
       GoRoute(
         path: '/',
@@ -192,7 +191,8 @@ void main() {
 
     expect(checkService.lastBaseUrl, 'https://api.example.com');
     expect(
-      tester.widget<Text>(find.byKey(const Key('custom-provider-suggested-url')))
+      tester
+          .widget<Text>(find.byKey(const Key('custom-provider-suggested-url')))
           .data,
       'https://api.example.com/v1',
     );
@@ -299,7 +299,8 @@ void main() {
     expect(find.text(StringsFa.customProviderCleartextWarning), findsNothing);
   });
 
-  testWidgets('a blank name blocks saving', (tester) async {    useTallViewport(tester);
+  testWidgets('a blank name blocks saving', (tester) async {
+    useTallViewport(tester);
     final repository = FakeCustomProviderRepository(db: db, keys: keys);
     final checkService = _FakeConnectionCheck(
       const ConnectionCheckResult(addressFound: false),

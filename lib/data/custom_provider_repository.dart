@@ -46,10 +46,8 @@ class CustomProviderRepository {
     final trimmedName = name.trim();
     final trimmedBaseUrl = baseUrl.trim();
     final trimmedHeader = authHeader?.trim();
-    final models = modelIds
-        .map((id) => id.trim())
-        .where((id) => id.isNotEmpty)
-        .toList();
+    final models =
+        modelIds.map((id) => id.trim()).where((id) => id.isNotEmpty).toList();
 
     final targetSlug = slug?.trim().isNotEmpty == true
         ? slug!.trim()

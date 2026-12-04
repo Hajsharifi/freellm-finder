@@ -196,6 +196,63 @@ void main() {
     expect(summary.stoppedEarly, isTrue);
   });
 
+  test('at most ten models are probed', () async {
+    await keys.save('custom-ollama', 'sk-test');
+    final discovery = _FakeDiscovery(<String, DiscoveryResult>{});
+    final probe = _FakeProbe(<String, ProbeResult>{});
+    final service = CustomProviderProbeService(
+      db: db,
+      keys: keys,
+      discovery: discovery,
+      probe: probe,
+    );
+
+    final summary = await service.run(
+      provider: _provider(
+        modelIds: List<String>.generate(12, (index) => 'model-$index'),
+      ),
+    );
+
+    expect(probe.probed, hasLength(10));
+    expect(summary.outcomes, hasLength(10));
+  });
+
+  test('the API key never reaches the summary or the recorded row', () async {
+    await keys.save('custom-ollama', 'sk-secret-123');
+    final discovery = _FakeDiscovery(<String, DiscoveryResult>{});
+    final probe = _FakeProbe(<String, ProbeResult>{
+      'llama3.2': const ProbeResult(
+        ok: false,
+        message: 'the key sk-secret-123 was rejected',
+        latency: Duration(milliseconds: 10),
+        httpStatus: 401,
+        technicalDetail: 'sent sk-secret-123',
+      ),
+    });
+    final service = CustomProviderProbeService(
+      db: db,
+      keys: keys,
+      discovery: discovery,
+      probe: probe,
+    );
+
+    final summary = await service.run(
+      provider: _provider(modelIds: const <String>['llama3.2']),
+    );
+
+    expect(summary.outcomes.single.result.message,
+        isNot(contains('sk-secret-123')));
+    expect(
+      summary.outcomes.single.result.technicalDetail,
+      isNot(contains('sk-secret-123')),
+    );
+
+    final rows = await db.select(db.probes).get();
+    expect(rows, hasLength(1));
+    expect(rows.single.message, isNot(contains('sk-secret-123')));
+    expect(rows.single.technicalDetail, isNot(contains('sk-secret-123')));
+  });
+
   test('the probe result is recorded in the history', () async {
     await keys.save('custom-ollama', 'sk-test');
     final discovery = _FakeDiscovery(<String, DiscoveryResult>{});

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -78,6 +80,44 @@ void main() {
         .go();
 
     expect(await db.select(db.customProviders).get(), isEmpty);
+  });
+
+  test('the schema upgrades from version 6 and keeps the old rows', () async {
+    final file = File(
+      '${Directory.systemTemp.path}/freellm-migration-${DateTime.now().microsecondsSinceEpoch}.sqlite',
+    );
+    addTearDown(() {
+      if (file.existsSync()) file.deleteSync();
+    });
+
+    // Build a version 6 database: the current schema without the new table.
+    final old = AppDatabase(NativeDatabase(file));
+    await old.into(old.models).insert(
+          ModelsCompanion.insert(
+            rowId: '/models/openrouter/model-a',
+            providerSlug: 'openrouter',
+            providerName: 'OpenRouter',
+            displayName: 'Model A',
+            detailPath: '/models/openrouter/model-a',
+            modalities: '["text"]',
+            noCreditCard: true,
+            verified: true,
+            free: true,
+            statusText: 'Online',
+          ),
+        );
+    await old.customStatement('DROP TABLE custom_providers');
+    await old.customStatement('PRAGMA user_version = 6');
+    await old.close();
+
+    // Reopening it runs the 6 to 7 migration.
+    final upgraded = AppDatabase(NativeDatabase(file));
+    addTearDown(upgraded.close);
+
+    expect(await upgraded.select(upgraded.customProviders).get(), isEmpty);
+    final models = await upgraded.select(upgraded.models).get();
+    expect(models, hasLength(1));
+    expect(models.single.displayName, 'Model A');
   });
 
   test('the schema version is 7', () {

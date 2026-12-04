@@ -90,7 +90,8 @@ final favoritesProvider = StreamProvider<Set<String>>((ref) {
 final filteredModelsProvider = Provider<List<FreeModel>>((ref) {
   final snapshot = ref.watch(catalogProvider).valueOrNull;
   if (snapshot == null) return const <FreeModel>[];
-  final favorites = ref.watch(favoritesProvider).valueOrNull ?? const <String>{};
+  final favorites =
+      ref.watch(favoritesProvider).valueOrNull ?? const <String>{};
   return ref.watch(filterProvider).apply(snapshot.models, favorites: favorites);
 });
 
@@ -371,8 +372,7 @@ final providerOverridesProvider = StreamProvider<Map<String, String>>((ref) {
 final customProvidersProvider = StreamProvider<List<ProviderInfo>>((ref) {
   final db = ref.watch(databaseProvider);
   return db.select(db.customProviders).watch().map(
-        (rows) =>
-            rows.map(CustomProviderRepository.providerFromRow).toList(),
+        (rows) => rows.map(CustomProviderRepository.providerFromRow).toList(),
       );
 });
 
@@ -389,8 +389,8 @@ final customProviderRepositoryProvider = Provider<CustomProviderRepository>(
 /// Catalog providers plus the user's custom providers, with URL overrides
 /// applied.
 final effectiveProvidersProvider = Provider<List<ProviderInfo>>((ref) {
-  final catalog =
-      ref.watch(catalogProvider).valueOrNull?.providers ?? const <ProviderInfo>[];
+  final catalog = ref.watch(catalogProvider).valueOrNull?.providers ??
+      const <ProviderInfo>[];
   final custom =
       ref.watch(customProvidersProvider).valueOrNull ?? const <ProviderInfo>[];
   final overrides = ref.watch(providerOverridesProvider).valueOrNull ??

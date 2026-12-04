@@ -45,8 +45,8 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
       _error = null;
     });
 
-    final overrides =
-        ref.read(providerOverridesProvider).valueOrNull ?? const <String, String>{};
+    final overrides = ref.read(providerOverridesProvider).valueOrNull ??
+        const <String, String>{};
     final providers = effective.map((provider) {
       final override = overrides[provider.slug];
       return override == null ? provider : provider.copyWith(baseUrl: override);
@@ -267,8 +267,7 @@ class _ProviderErrors extends StatelessWidget {
                   ),
               ],
               if (errors.any(
-                (provider) =>
-                    _isDnsError(provider.discovery.technicalDetail),
+                (provider) => _isDnsError(provider.discovery.technicalDetail),
               ))
                 Align(
                   alignment: AlignmentDirectional.centerStart,
@@ -342,9 +341,8 @@ class _LiveModelTile extends StatelessWidget {
             ),
             Icon(
               row.ok ? Icons.check_circle : Icons.cancel,
-              color: row.ok
-                  ? theme.colorScheme.primary
-                  : theme.colorScheme.error,
+              color:
+                  row.ok ? theme.colorScheme.primary : theme.colorScheme.error,
             ),
           ],
         ),
