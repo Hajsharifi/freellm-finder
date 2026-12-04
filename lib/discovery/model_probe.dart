@@ -6,6 +6,8 @@ import 'package:freellm_finder/probe/cohere_v2_adapter.dart';
 import 'package:freellm_finder/probe/gemini_native_adapter.dart';
 import 'package:freellm_finder/probe/openai_chat_adapter.dart';
 import 'package:freellm_finder/probe/probe_adapter.dart';
+import 'package:freellm_finder/probe/probe_auth.dart';
+import 'package:freellm_finder/probe/protocol_resolver.dart';
 
 /// Probes a single discovered model with the smallest possible request.
 class ModelProbe {
@@ -21,7 +23,7 @@ class ModelProbe {
   Future<ProbeResult> probe({
     required ProviderInfo provider,
     required String modelId,
-    required String apiKey,
+    required ProbeAuth auth,
   }) async {
     final baseUrl = provider.baseUrl;
     if (baseUrl == null || baseUrl.trim().isEmpty) {
@@ -36,7 +38,7 @@ class ModelProbe {
     var result = await _adapterFor(provider, maxTokens: 1).probe(
       baseUrl: baseUrl,
       modelId: modelId,
-      apiKey: apiKey,
+      auth: auth,
     );
 
     // Some reasoning models reject `max_tokens: 1`; retry once with 16.
@@ -44,35 +46,36 @@ class ModelProbe {
       result = await _adapterFor(provider, maxTokens: 16).probe(
         baseUrl: baseUrl,
         modelId: modelId,
-        apiKey: apiKey,
+        auth: auth,
       );
     }
     return result;
   }
 
   ProbeAdapter _adapterFor(ProviderInfo provider, {required int maxTokens}) {
-    final slug = provider.slug.toLowerCase();
-    final protocols = provider.verifiedProtocols.join(' ').toLowerCase();
-    if (slug == 'google-gemini' ||
-        protocols.contains('gemini') ||
-        protocols.contains('generatecontent')) {
-      return GeminiNativeAdapter(
-        dio: _dio,
-        timeout: _timeout,
-        maxOutputTokens: maxTokens,
-      );
+    switch (resolveProtocol(
+      apiFormat: provider.apiFormat,
+      providerSlug: provider.slug,
+      verifiedProtocols: provider.verifiedProtocols,
+    )) {
+      case ProviderProtocol.gemini:
+        return GeminiNativeAdapter(
+          dio: _dio,
+          timeout: _timeout,
+          maxOutputTokens: maxTokens,
+        );
+      case ProviderProtocol.cohere:
+        return CohereV2Adapter(
+          dio: _dio,
+          timeout: _timeout,
+          maxTokens: maxTokens,
+        );
+      case ProviderProtocol.openAi:
+        return OpenAiChatAdapter(
+          dio: _dio,
+          timeout: _timeout,
+          maxTokens: maxTokens,
+        );
     }
-    if (slug == 'cohere' || protocols.contains('cohere')) {
-      return CohereV2Adapter(
-        dio: _dio,
-        timeout: _timeout,
-        maxTokens: maxTokens,
-      );
-    }
-    return OpenAiChatAdapter(
-      dio: _dio,
-      timeout: _timeout,
-      maxTokens: maxTokens,
-    );
   }
 }

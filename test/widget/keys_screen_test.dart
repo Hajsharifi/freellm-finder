@@ -64,10 +64,28 @@ CatalogSnapshot _snapshot() {
   );
 }
 
-Widget _keysApp(FakeKeyStore store) {
+const _custom = ProviderInfo(
+  slug: 'custom-ollama',
+  name: 'Ollama',
+  baseUrl: 'http://192.168.1.10:11434/v1',
+  status: 'دستی',
+  freeModelsCount: 2,
+  verifiedProtocols: <String>[],
+  isCustom: true,
+  apiFormat: 'OpenAI Chat Completions',
+  modelIds: <String>['llama3.2', 'qwen2.5'],
+);
+
+Widget _keysApp(
+  FakeKeyStore store, {
+  List<ProviderInfo> customProviders = const [],
+}) {
   return ProviderScope(
     overrides: [
       catalogProvider.overrideWith((ref) => Stream.value(_snapshot())),
+      customProvidersProvider.overrideWith(
+        (ref) => Stream.value(customProviders),
+      ),
       keyStoreProvider.overrideWithValue(store),
       externalUrlLauncherProvider.overrideWithValue((_) async => true),
     ],
@@ -171,6 +189,47 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(StringsFa.getApiKey), findsOneWidget);
+  });
+
+  testWidgets('custom providers appear in the keys list', (tester) async {
+    final store = FakeKeyStore();
+    await tester.pumpWidget(
+      _keysApp(store, customProviders: const [_custom]),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ollama'), findsOneWidget);
+    expect(find.text(StringsFa.customProviderStatus), findsOneWidget);
+
+    // The custom provider has its own key field and no "get key" link.
+    expect(find.text(StringsFa.apiKey), findsNWidgets(3));
+    expect(find.text(StringsFa.getApiKey), findsOneWidget);
+  });
+
+  testWidgets('a key for a custom provider is stored under its own slug',
+      (tester) async {
+    final store = FakeKeyStore();
+    await tester.pumpWidget(
+      _keysApp(store, customProviders: const [_custom]),
+    );
+    await tester.pumpAndSettle();
+
+    final card = find.byKey(const ValueKey('custom-ollama'));
+    await tester.enterText(
+      find.descendant(of: card, matching: find.byType(TextField)),
+      'sk-custom-secret',
+    );
+    final saveButton = find.descendant(
+      of: card,
+      matching: find.text(StringsFa.save),
+    );
+    await tester.ensureVisible(saveButton);
+    await tester.pumpAndSettle();
+    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+
+    expect(store.keys['custom-ollama'], 'sk-custom-secret');
+    expect(find.text('sk-custom-secret'), findsNothing);
   });
 
   testWidgets('home app bar opens the keys screen', (tester) async {

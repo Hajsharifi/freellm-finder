@@ -1,3 +1,5 @@
+import 'package:freellm_finder/probe/probe_auth.dart';
+
 /// The stage of the probe pipeline that produced a [ProbeResult].
 enum ProbeStage {
   /// Fetching the model's API details from freellm.net.
@@ -55,6 +57,6 @@ abstract class ProbeAdapter {
   Future<ProbeResult> probe({
     required String baseUrl,
     required String modelId,
-    required String apiKey,
+    required ProbeAuth auth,
   });
 }

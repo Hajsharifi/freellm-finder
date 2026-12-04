@@ -2823,6 +2823,444 @@ class ProviderOverridesCompanion extends UpdateCompanion<ProviderOverrideRow> {
   }
 }
 
+class $CustomProvidersTable extends CustomProviders
+    with TableInfo<$CustomProvidersTable, CustomProviderRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CustomProvidersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _slugMeta = const VerificationMeta('slug');
+  @override
+  late final GeneratedColumn<String> slug = GeneratedColumn<String>(
+      'slug', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+      'name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _baseUrlMeta =
+      const VerificationMeta('baseUrl');
+  @override
+  late final GeneratedColumn<String> baseUrl = GeneratedColumn<String>(
+      'base_url', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _apiFormatMeta =
+      const VerificationMeta('apiFormat');
+  @override
+  late final GeneratedColumn<String> apiFormat = GeneratedColumn<String>(
+      'api_format', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _modelIdsMeta =
+      const VerificationMeta('modelIds');
+  @override
+  late final GeneratedColumn<String> modelIds = GeneratedColumn<String>(
+      'model_ids', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _authHeaderMeta =
+      const VerificationMeta('authHeader');
+  @override
+  late final GeneratedColumn<String> authHeader = GeneratedColumn<String>(
+      'auth_header', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _requiresKeyMeta =
+      const VerificationMeta('requiresKey');
+  @override
+  late final GeneratedColumn<bool> requiresKey = GeneratedColumn<bool>(
+      'requires_key', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("requires_key" IN (0, 1))'),
+      defaultValue: const Constant(true));
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        slug,
+        name,
+        baseUrl,
+        apiFormat,
+        modelIds,
+        authHeader,
+        requiresKey,
+        createdAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'custom_providers';
+  @override
+  VerificationContext validateIntegrity(Insertable<CustomProviderRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('slug')) {
+      context.handle(
+          _slugMeta, slug.isAcceptableOrUnknown(data['slug']!, _slugMeta));
+    } else if (isInserting) {
+      context.missing(_slugMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('base_url')) {
+      context.handle(_baseUrlMeta,
+          baseUrl.isAcceptableOrUnknown(data['base_url']!, _baseUrlMeta));
+    } else if (isInserting) {
+      context.missing(_baseUrlMeta);
+    }
+    if (data.containsKey('api_format')) {
+      context.handle(_apiFormatMeta,
+          apiFormat.isAcceptableOrUnknown(data['api_format']!, _apiFormatMeta));
+    } else if (isInserting) {
+      context.missing(_apiFormatMeta);
+    }
+    if (data.containsKey('model_ids')) {
+      context.handle(_modelIdsMeta,
+          modelIds.isAcceptableOrUnknown(data['model_ids']!, _modelIdsMeta));
+    } else if (isInserting) {
+      context.missing(_modelIdsMeta);
+    }
+    if (data.containsKey('auth_header')) {
+      context.handle(
+          _authHeaderMeta,
+          authHeader.isAcceptableOrUnknown(
+              data['auth_header']!, _authHeaderMeta));
+    }
+    if (data.containsKey('requires_key')) {
+      context.handle(
+          _requiresKeyMeta,
+          requiresKey.isAcceptableOrUnknown(
+              data['requires_key']!, _requiresKeyMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {slug};
+  @override
+  CustomProviderRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CustomProviderRow(
+      slug: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}slug'])!,
+      name: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      baseUrl: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}base_url'])!,
+      apiFormat: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}api_format'])!,
+      modelIds: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}model_ids'])!,
+      authHeader: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}auth_header']),
+      requiresKey: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}requires_key'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $CustomProvidersTable createAlias(String alias) {
+    return $CustomProvidersTable(attachedDatabase, alias);
+  }
+}
+
+class CustomProviderRow extends DataClass
+    implements Insertable<CustomProviderRow> {
+  final String slug;
+  final String name;
+  final String baseUrl;
+  final String apiFormat;
+  final String modelIds;
+  final String? authHeader;
+  final bool requiresKey;
+  final DateTime createdAt;
+  const CustomProviderRow(
+      {required this.slug,
+      required this.name,
+      required this.baseUrl,
+      required this.apiFormat,
+      required this.modelIds,
+      this.authHeader,
+      required this.requiresKey,
+      required this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['slug'] = Variable<String>(slug);
+    map['name'] = Variable<String>(name);
+    map['base_url'] = Variable<String>(baseUrl);
+    map['api_format'] = Variable<String>(apiFormat);
+    map['model_ids'] = Variable<String>(modelIds);
+    if (!nullToAbsent || authHeader != null) {
+      map['auth_header'] = Variable<String>(authHeader);
+    }
+    map['requires_key'] = Variable<bool>(requiresKey);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  CustomProvidersCompanion toCompanion(bool nullToAbsent) {
+    return CustomProvidersCompanion(
+      slug: Value(slug),
+      name: Value(name),
+      baseUrl: Value(baseUrl),
+      apiFormat: Value(apiFormat),
+      modelIds: Value(modelIds),
+      authHeader: authHeader == null && nullToAbsent
+          ? const Value.absent()
+          : Value(authHeader),
+      requiresKey: Value(requiresKey),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory CustomProviderRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CustomProviderRow(
+      slug: serializer.fromJson<String>(json['slug']),
+      name: serializer.fromJson<String>(json['name']),
+      baseUrl: serializer.fromJson<String>(json['baseUrl']),
+      apiFormat: serializer.fromJson<String>(json['apiFormat']),
+      modelIds: serializer.fromJson<String>(json['modelIds']),
+      authHeader: serializer.fromJson<String?>(json['authHeader']),
+      requiresKey: serializer.fromJson<bool>(json['requiresKey']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'slug': serializer.toJson<String>(slug),
+      'name': serializer.toJson<String>(name),
+      'baseUrl': serializer.toJson<String>(baseUrl),
+      'apiFormat': serializer.toJson<String>(apiFormat),
+      'modelIds': serializer.toJson<String>(modelIds),
+      'authHeader': serializer.toJson<String?>(authHeader),
+      'requiresKey': serializer.toJson<bool>(requiresKey),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  CustomProviderRow copyWith(
+          {String? slug,
+          String? name,
+          String? baseUrl,
+          String? apiFormat,
+          String? modelIds,
+          Value<String?> authHeader = const Value.absent(),
+          bool? requiresKey,
+          DateTime? createdAt}) =>
+      CustomProviderRow(
+        slug: slug ?? this.slug,
+        name: name ?? this.name,
+        baseUrl: baseUrl ?? this.baseUrl,
+        apiFormat: apiFormat ?? this.apiFormat,
+        modelIds: modelIds ?? this.modelIds,
+        authHeader: authHeader.present ? authHeader.value : this.authHeader,
+        requiresKey: requiresKey ?? this.requiresKey,
+        createdAt: createdAt ?? this.createdAt,
+      );
+  CustomProviderRow copyWithCompanion(CustomProvidersCompanion data) {
+    return CustomProviderRow(
+      slug: data.slug.present ? data.slug.value : this.slug,
+      name: data.name.present ? data.name.value : this.name,
+      baseUrl: data.baseUrl.present ? data.baseUrl.value : this.baseUrl,
+      apiFormat: data.apiFormat.present ? data.apiFormat.value : this.apiFormat,
+      modelIds: data.modelIds.present ? data.modelIds.value : this.modelIds,
+      authHeader:
+          data.authHeader.present ? data.authHeader.value : this.authHeader,
+      requiresKey:
+          data.requiresKey.present ? data.requiresKey.value : this.requiresKey,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CustomProviderRow(')
+          ..write('slug: $slug, ')
+          ..write('name: $name, ')
+          ..write('baseUrl: $baseUrl, ')
+          ..write('apiFormat: $apiFormat, ')
+          ..write('modelIds: $modelIds, ')
+          ..write('authHeader: $authHeader, ')
+          ..write('requiresKey: $requiresKey, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(slug, name, baseUrl, apiFormat, modelIds,
+      authHeader, requiresKey, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CustomProviderRow &&
+          other.slug == this.slug &&
+          other.name == this.name &&
+          other.baseUrl == this.baseUrl &&
+          other.apiFormat == this.apiFormat &&
+          other.modelIds == this.modelIds &&
+          other.authHeader == this.authHeader &&
+          other.requiresKey == this.requiresKey &&
+          other.createdAt == this.createdAt);
+}
+
+class CustomProvidersCompanion extends UpdateCompanion<CustomProviderRow> {
+  final Value<String> slug;
+  final Value<String> name;
+  final Value<String> baseUrl;
+  final Value<String> apiFormat;
+  final Value<String> modelIds;
+  final Value<String?> authHeader;
+  final Value<bool> requiresKey;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const CustomProvidersCompanion({
+    this.slug = const Value.absent(),
+    this.name = const Value.absent(),
+    this.baseUrl = const Value.absent(),
+    this.apiFormat = const Value.absent(),
+    this.modelIds = const Value.absent(),
+    this.authHeader = const Value.absent(),
+    this.requiresKey = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CustomProvidersCompanion.insert({
+    required String slug,
+    required String name,
+    required String baseUrl,
+    required String apiFormat,
+    required String modelIds,
+    this.authHeader = const Value.absent(),
+    this.requiresKey = const Value.absent(),
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  })  : slug = Value(slug),
+        name = Value(name),
+        baseUrl = Value(baseUrl),
+        apiFormat = Value(apiFormat),
+        modelIds = Value(modelIds),
+        createdAt = Value(createdAt);
+  static Insertable<CustomProviderRow> custom({
+    Expression<String>? slug,
+    Expression<String>? name,
+    Expression<String>? baseUrl,
+    Expression<String>? apiFormat,
+    Expression<String>? modelIds,
+    Expression<String>? authHeader,
+    Expression<bool>? requiresKey,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (slug != null) 'slug': slug,
+      if (name != null) 'name': name,
+      if (baseUrl != null) 'base_url': baseUrl,
+      if (apiFormat != null) 'api_format': apiFormat,
+      if (modelIds != null) 'model_ids': modelIds,
+      if (authHeader != null) 'auth_header': authHeader,
+      if (requiresKey != null) 'requires_key': requiresKey,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CustomProvidersCompanion copyWith(
+      {Value<String>? slug,
+      Value<String>? name,
+      Value<String>? baseUrl,
+      Value<String>? apiFormat,
+      Value<String>? modelIds,
+      Value<String?>? authHeader,
+      Value<bool>? requiresKey,
+      Value<DateTime>? createdAt,
+      Value<int>? rowid}) {
+    return CustomProvidersCompanion(
+      slug: slug ?? this.slug,
+      name: name ?? this.name,
+      baseUrl: baseUrl ?? this.baseUrl,
+      apiFormat: apiFormat ?? this.apiFormat,
+      modelIds: modelIds ?? this.modelIds,
+      authHeader: authHeader ?? this.authHeader,
+      requiresKey: requiresKey ?? this.requiresKey,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (slug.present) {
+      map['slug'] = Variable<String>(slug.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (baseUrl.present) {
+      map['base_url'] = Variable<String>(baseUrl.value);
+    }
+    if (apiFormat.present) {
+      map['api_format'] = Variable<String>(apiFormat.value);
+    }
+    if (modelIds.present) {
+      map['model_ids'] = Variable<String>(modelIds.value);
+    }
+    if (authHeader.present) {
+      map['auth_header'] = Variable<String>(authHeader.value);
+    }
+    if (requiresKey.present) {
+      map['requires_key'] = Variable<bool>(requiresKey.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CustomProvidersCompanion(')
+          ..write('slug: $slug, ')
+          ..write('name: $name, ')
+          ..write('baseUrl: $baseUrl, ')
+          ..write('apiFormat: $apiFormat, ')
+          ..write('modelIds: $modelIds, ')
+          ..write('authHeader: $authHeader, ')
+          ..write('requiresKey: $requiresKey, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2835,6 +3273,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LiveModelsTable liveModels = $LiveModelsTable(this);
   late final $ProviderOverridesTable providerOverrides =
       $ProviderOverridesTable(this);
+  late final $CustomProvidersTable customProviders =
+      $CustomProvidersTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2847,7 +3287,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         modelDetails,
         favorites,
         liveModels,
-        providerOverrides
+        providerOverrides,
+        customProviders
       ];
 }
 
@@ -4306,6 +4747,225 @@ typedef $$ProviderOverridesTableProcessedTableManager = ProcessedTableManager<
     ),
     ProviderOverrideRow,
     PrefetchHooks Function()>;
+typedef $$CustomProvidersTableCreateCompanionBuilder = CustomProvidersCompanion
+    Function({
+  required String slug,
+  required String name,
+  required String baseUrl,
+  required String apiFormat,
+  required String modelIds,
+  Value<String?> authHeader,
+  Value<bool> requiresKey,
+  required DateTime createdAt,
+  Value<int> rowid,
+});
+typedef $$CustomProvidersTableUpdateCompanionBuilder = CustomProvidersCompanion
+    Function({
+  Value<String> slug,
+  Value<String> name,
+  Value<String> baseUrl,
+  Value<String> apiFormat,
+  Value<String> modelIds,
+  Value<String?> authHeader,
+  Value<bool> requiresKey,
+  Value<DateTime> createdAt,
+  Value<int> rowid,
+});
+
+class $$CustomProvidersTableFilterComposer
+    extends Composer<_$AppDatabase, $CustomProvidersTable> {
+  $$CustomProvidersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get slug => $composableBuilder(
+      column: $table.slug, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get baseUrl => $composableBuilder(
+      column: $table.baseUrl, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get apiFormat => $composableBuilder(
+      column: $table.apiFormat, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get modelIds => $composableBuilder(
+      column: $table.modelIds, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get authHeader => $composableBuilder(
+      column: $table.authHeader, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get requiresKey => $composableBuilder(
+      column: $table.requiresKey, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$CustomProvidersTableOrderingComposer
+    extends Composer<_$AppDatabase, $CustomProvidersTable> {
+  $$CustomProvidersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get slug => $composableBuilder(
+      column: $table.slug, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get baseUrl => $composableBuilder(
+      column: $table.baseUrl, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get apiFormat => $composableBuilder(
+      column: $table.apiFormat, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get modelIds => $composableBuilder(
+      column: $table.modelIds, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get authHeader => $composableBuilder(
+      column: $table.authHeader, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get requiresKey => $composableBuilder(
+      column: $table.requiresKey, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$CustomProvidersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CustomProvidersTable> {
+  $$CustomProvidersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get slug =>
+      $composableBuilder(column: $table.slug, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get baseUrl =>
+      $composableBuilder(column: $table.baseUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get apiFormat =>
+      $composableBuilder(column: $table.apiFormat, builder: (column) => column);
+
+  GeneratedColumn<String> get modelIds =>
+      $composableBuilder(column: $table.modelIds, builder: (column) => column);
+
+  GeneratedColumn<String> get authHeader => $composableBuilder(
+      column: $table.authHeader, builder: (column) => column);
+
+  GeneratedColumn<bool> get requiresKey => $composableBuilder(
+      column: $table.requiresKey, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$CustomProvidersTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $CustomProvidersTable,
+    CustomProviderRow,
+    $$CustomProvidersTableFilterComposer,
+    $$CustomProvidersTableOrderingComposer,
+    $$CustomProvidersTableAnnotationComposer,
+    $$CustomProvidersTableCreateCompanionBuilder,
+    $$CustomProvidersTableUpdateCompanionBuilder,
+    (
+      CustomProviderRow,
+      BaseReferences<_$AppDatabase, $CustomProvidersTable, CustomProviderRow>
+    ),
+    CustomProviderRow,
+    PrefetchHooks Function()> {
+  $$CustomProvidersTableTableManager(
+      _$AppDatabase db, $CustomProvidersTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CustomProvidersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CustomProvidersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CustomProvidersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> slug = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<String> baseUrl = const Value.absent(),
+            Value<String> apiFormat = const Value.absent(),
+            Value<String> modelIds = const Value.absent(),
+            Value<String?> authHeader = const Value.absent(),
+            Value<bool> requiresKey = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              CustomProvidersCompanion(
+            slug: slug,
+            name: name,
+            baseUrl: baseUrl,
+            apiFormat: apiFormat,
+            modelIds: modelIds,
+            authHeader: authHeader,
+            requiresKey: requiresKey,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String slug,
+            required String name,
+            required String baseUrl,
+            required String apiFormat,
+            required String modelIds,
+            Value<String?> authHeader = const Value.absent(),
+            Value<bool> requiresKey = const Value.absent(),
+            required DateTime createdAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              CustomProvidersCompanion.insert(
+            slug: slug,
+            name: name,
+            baseUrl: baseUrl,
+            apiFormat: apiFormat,
+            modelIds: modelIds,
+            authHeader: authHeader,
+            requiresKey: requiresKey,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$CustomProvidersTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $CustomProvidersTable,
+    CustomProviderRow,
+    $$CustomProvidersTableFilterComposer,
+    $$CustomProvidersTableOrderingComposer,
+    $$CustomProvidersTableAnnotationComposer,
+    $$CustomProvidersTableCreateCompanionBuilder,
+    $$CustomProvidersTableUpdateCompanionBuilder,
+    (
+      CustomProviderRow,
+      BaseReferences<_$AppDatabase, $CustomProvidersTable, CustomProviderRow>
+    ),
+    CustomProviderRow,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4325,4 +4985,6 @@ class $AppDatabaseManager {
       $$LiveModelsTableTableManager(_db, _db.liveModels);
   $$ProviderOverridesTableTableManager get providerOverrides =>
       $$ProviderOverridesTableTableManager(_db, _db.providerOverrides);
+  $$CustomProvidersTableTableManager get customProviders =>
+      $$CustomProvidersTableTableManager(_db, _db.customProviders);
 }

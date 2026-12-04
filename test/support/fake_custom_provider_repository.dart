@@ -1,0 +1,48 @@
+import 'package:freellm_finder/data/custom_provider_repository.dart';
+import 'package:freellm_finder/data/models/provider_info.dart';
+import 'package:freellm_finder/l10n/strings_fa.dart';
+
+/// An in-memory [CustomProviderRepository] for widget tests.
+///
+/// It records every save and delete instead of touching the database.
+class FakeCustomProviderRepository extends CustomProviderRepository {
+  FakeCustomProviderRepository({required super.db, required super.keys});
+
+  /// Providers passed to [save], in call order.
+  final List<ProviderInfo> saved = <ProviderInfo>[];
+
+  /// Slugs passed to [delete], in call order.
+  final List<String> deleted = <String>[];
+
+  @override
+  Future<ProviderInfo> save({
+    required String name,
+    required String baseUrl,
+    required String apiFormat,
+    required List<String> modelIds,
+    String? authHeader,
+    bool requiresKey = true,
+    String? slug,
+  }) async {
+    final provider = ProviderInfo(
+      slug: slug ?? 'custom-${name.toLowerCase()}',
+      name: name,
+      baseUrl: baseUrl,
+      status: StringsFa.customProviderStatus,
+      freeModelsCount: modelIds.length,
+      verifiedProtocols: const <String>[],
+      isCustom: true,
+      apiFormat: apiFormat,
+      modelIds: modelIds,
+      authHeader: authHeader,
+      requiresKey: requiresKey,
+    );
+    saved.add(provider);
+    return provider;
+  }
+
+  @override
+  Future<void> delete(String slug) async {
+    deleted.add(slug);
+  }
+}

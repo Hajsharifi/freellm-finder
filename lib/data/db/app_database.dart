@@ -120,6 +120,22 @@ class ModelDetails extends Table {
   Set<Column> get primaryKey => {detailUrl};
 }
 
+/// User-defined providers that are not part of the bundled catalog.
+@DataClassName('CustomProviderRow')
+class CustomProviders extends Table {
+  TextColumn get slug => text()();
+  TextColumn get name => text()();
+  TextColumn get baseUrl => text()();
+  TextColumn get apiFormat => text()();
+  TextColumn get modelIds => text()();
+  TextColumn get authHeader => text().nullable()();
+  BoolColumn get requiresKey => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {slug};
+}
+
 @DriftDatabase(
   tables: [
     Providers,
@@ -130,6 +146,7 @@ class ModelDetails extends Table {
     Favorites,
     LiveModels,
     ProviderOverrides,
+    CustomProviders,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -139,7 +156,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(_openConnection());
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -160,6 +177,9 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 6) {
             await m.createTable(providerOverrides);
+          }
+          if (from < 7) {
+            await m.createTable(customProviders);
           }
         },
       );

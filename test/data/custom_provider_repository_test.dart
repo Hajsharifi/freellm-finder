@@ -1,0 +1,143 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:freellm_finder/data/custom_provider_repository.dart';
+import 'package:freellm_finder/data/db/app_database.dart';
+import 'package:freellm_finder/keys/key_store.dart';
+
+import '../support/sqlite_test_config.dart';
+
+class _MemoryStorage implements SecureStorageAdapter {
+  final Map<String, String> _data = <String, String>{};
+
+  @override
+  Future<void> write(String key, String value) async => _data[key] = value;
+
+  @override
+  Future<String?> read(String key) async => _data[key];
+
+  @override
+  Future<void> delete(String key) async => _data.remove(key);
+
+  @override
+  Future<Map<String, String>> readAll() async => Map<String, String>.of(_data);
+}
+
+void main() {
+  setUpAll(configureSqliteForTests);
+
+  late AppDatabase db;
+  late KeyStore keys;
+  late CustomProviderRepository repository;
+
+  setUp(() {
+    db = AppDatabase(NativeDatabase.memory());
+    keys = KeyStore(storage: _MemoryStorage());
+    repository = CustomProviderRepository(db: db, keys: keys);
+  });
+
+  tearDown(() async {
+    await db.close();
+  });
+
+  test('saving a custom provider emits it', () async {
+    final stored = await repository.save(
+      name: 'Ollama',
+      baseUrl: 'http://192.168.1.10:11434/v1',
+      apiFormat: 'OpenAI Chat Completions',
+      modelIds: const <String>['llama3.2', 'qwen2.5'],
+    );
+
+    expect(stored.slug, 'custom-ollama');
+    expect(stored.name, 'Ollama');
+    expect(stored.baseUrl, 'http://192.168.1.10:11434/v1');
+    expect(stored.apiFormat, 'OpenAI Chat Completions');
+    expect(stored.modelIds, <String>['llama3.2', 'qwen2.5']);
+    expect(stored.isCustom, isTrue);
+    expect(stored.requiresKey, isTrue);
+    expect(stored.authHeader, isNull);
+
+    final emitted = await repository.watch().first;
+    expect(emitted, hasLength(1));
+    expect(emitted.single.slug, 'custom-ollama');
+    expect(emitted.single.modelIds, <String>['llama3.2', 'qwen2.5']);
+  });
+
+  test('the slug is unique per name', () async {
+    final first = await repository.save(
+      name: 'Ollama',
+      baseUrl: 'http://192.168.1.10:11434/v1',
+      apiFormat: 'OpenAI Chat Completions',
+      modelIds: const <String>[],
+    );
+    final second = await repository.save(
+      name: 'Ollama',
+      baseUrl: 'http://192.168.1.11:11434/v1',
+      apiFormat: 'OpenAI Chat Completions',
+      modelIds: const <String>[],
+    );
+
+    expect(first.slug, 'custom-ollama');
+    expect(second.slug, 'custom-ollama-2');
+  });
+
+  test('updating a provider keeps its slug and creation time', () async {
+    final created = await repository.save(
+      name: 'Ollama',
+      baseUrl: 'http://192.168.1.10:11434/v1',
+      apiFormat: 'OpenAI Chat Completions',
+      modelIds: const <String>[],
+    );
+
+    final updated = await repository.save(
+      slug: created.slug,
+      name: 'Ollama Home',
+      baseUrl: 'http://192.168.1.11:11434/v1',
+      apiFormat: 'OpenAI Chat Completions',
+      modelIds: const <String>['llama3.2'],
+    );
+
+    expect(updated.slug, 'custom-ollama');
+    expect(updated.name, 'Ollama Home');
+    expect(updated.modelIds, <String>['llama3.2']);
+    expect(await repository.watch().first, hasLength(1));
+  });
+
+  test('deleting removes the key, the live models and the probe history',
+      () async {
+    final stored = await repository.save(
+      name: 'Ollama',
+      baseUrl: 'http://192.168.1.10:11434/v1',
+      apiFormat: 'OpenAI Chat Completions',
+      modelIds: const <String>['llama3.2'],
+    );
+    await keys.save(stored.slug, 'sk-test-123');
+    await db.into(db.liveModels).insert(
+          LiveModelsCompanion.insert(
+            providerSlug: stored.slug,
+            modelId: 'llama3.2',
+            ok: true,
+            latencyMs: 42,
+            probedAt: DateTime.utc(2026, 12, 4),
+            codingRank: 70,
+            rankSource: 'family',
+          ),
+        );
+    await db.into(db.probes).insert(
+          ProbesCompanion.insert(
+            rowId: 'custom:${stored.slug}:llama3.2',
+            ok: true,
+            message: 'ok',
+            latencyMs: 42,
+            probedAt: DateTime.utc(2026, 12, 4),
+          ),
+        );
+
+    await repository.delete(stored.slug);
+
+    expect(await repository.watch().first, isEmpty);
+    expect(await keys.read(stored.slug), isNull);
+    expect(await db.select(db.liveModels).get(), isEmpty);
+    expect(await db.select(db.probes).get(), isEmpty);
+  });
+}

@@ -5,7 +5,9 @@ import 'package:dio/dio.dart';
 
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
+import 'package:freellm_finder/probe/probe_auth.dart';
 import 'package:freellm_finder/probe/probe_request.dart';
+import 'package:freellm_finder/probe/protocol_resolver.dart';
 
 /// A model ID returned by a provider's `/models` endpoint.
 class DiscoveredModel {
@@ -47,7 +49,7 @@ class ModelDiscoveryService {
 
   Future<DiscoveryResult> discover(
     ProviderInfo provider,
-    String apiKey,
+    ProbeAuth auth,
   ) async {
     final baseUrl = provider.baseUrl;
     if (baseUrl == null || baseUrl.trim().isEmpty) {
@@ -57,14 +59,23 @@ class ModelDiscoveryService {
       );
     }
 
+    // A custom provider with a hand-written model list needs no request.
+    if (provider.isCustom && provider.modelIds.isNotEmpty) {
+      return DiscoveryResult(
+        models: provider.modelIds
+            .map((id) => DiscoveredModel(id: id))
+            .toList(),
+      );
+    }
+
     try {
       switch (_protocolFor(provider)) {
         case _Protocol.gemini:
-          return await _discoverGemini(baseUrl, apiKey);
+          return await _discoverGemini(baseUrl, auth);
         case _Protocol.cohere:
-          return await _discoverCohere(baseUrl, apiKey);
+          return await _discoverCohere(baseUrl, auth);
         case _Protocol.openai:
-          return await _discoverOpenAi(baseUrl, apiKey);
+          return await _discoverOpenAi(baseUrl, auth);
       }
     } on DioException catch (error) {
       return _errorFromDio(error);
@@ -79,11 +90,11 @@ class ModelDiscoveryService {
 
   Future<DiscoveryResult> _discoverOpenAi(
     String baseUrl,
-    String apiKey,
+    ProbeAuth auth,
   ) async {
     final response = await _get(
       joinProbeUrl(baseUrl, '/models'),
-      headers: <String, String>{'Authorization': 'Bearer $apiKey'},
+      headers: auth.headers,
     );
     final status = response.statusCode ?? 0;
     if (status < 200 || status >= 300) {
@@ -113,10 +124,13 @@ class ModelDiscoveryService {
 
   Future<DiscoveryResult> _discoverGemini(
     String baseUrl,
-    String apiKey,
+    ProbeAuth auth,
   ) async {
-    final uri = Uri.parse(joinProbeUrl(baseUrl, '/models'))
-        .replace(queryParameters: <String, String>{'key': apiKey});
+    final url = joinProbeUrl(baseUrl, '/models');
+    final uri = auth.isAnonymous
+        ? Uri.parse(url)
+        : Uri.parse(url)
+            .replace(queryParameters: <String, String>{'key': auth.apiKey});
     final response = await _get(uri.toString());
     final status = response.statusCode ?? 0;
     if (status < 200 || status >= 300) {
@@ -156,11 +170,11 @@ class ModelDiscoveryService {
 
   Future<DiscoveryResult> _discoverCohere(
     String baseUrl,
-    String apiKey,
+    ProbeAuth auth,
   ) async {
     final response = await _get(
       joinProbeUrl(baseUrl, '/models'),
-      headers: <String, String>{'Authorization': 'Bearer $apiKey'},
+      headers: auth.headers,
     );
     final status = response.statusCode ?? 0;
     if (status < 200 || status >= 300) {
@@ -208,17 +222,18 @@ class ModelDiscoveryService {
   }
 
   static _Protocol _protocolFor(ProviderInfo provider) {
-    final slug = provider.slug.toLowerCase();
-    final protocols = provider.verifiedProtocols.join(' ').toLowerCase();
-    if (slug == 'google-gemini' ||
-        protocols.contains('gemini') ||
-        protocols.contains('generatecontent')) {
-      return _Protocol.gemini;
+    switch (resolveProtocol(
+      apiFormat: provider.apiFormat,
+      providerSlug: provider.slug,
+      verifiedProtocols: provider.verifiedProtocols,
+    )) {
+      case ProviderProtocol.gemini:
+        return _Protocol.gemini;
+      case ProviderProtocol.cohere:
+        return _Protocol.cohere;
+      case ProviderProtocol.openAi:
+        return _Protocol.openai;
     }
-    if (slug == 'cohere' || protocols.contains('cohere')) {
-      return _Protocol.cohere;
-    }
-    return _Protocol.openai;
   }
 
   static bool _isNonChat(String id) {

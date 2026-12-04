@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:freellm_finder/data/db/app_database.dart';
+import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/discovery/all_keys_probe_service.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/providers.dart';
@@ -33,7 +34,8 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
 
   Future<void> _run() async {
     final snapshot = ref.read(catalogProvider).valueOrNull;
-    if (snapshot == null) return;
+    final effective = ref.read(effectiveProvidersProvider);
+    if (snapshot == null && effective.isEmpty) return;
 
     setState(() {
       _running = true;
@@ -45,7 +47,7 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
 
     final overrides =
         ref.read(providerOverridesProvider).valueOrNull ?? const <String, String>{};
-    final providers = snapshot.providers.map((provider) {
+    final providers = effective.map((provider) {
       final override = overrides[provider.slug];
       return override == null ? provider : provider.copyWith(baseUrl: override);
     }).toList();
@@ -53,7 +55,7 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
     try {
       final result = await ref.read(allKeysProbeServiceProvider).run(
             providers: providers,
-            catalog: snapshot.models,
+            catalog: snapshot?.models ?? const <FreeModel>[],
             onProgress: (progress) {
               if (mounted) setState(() => _progress = progress);
             },
@@ -101,10 +103,9 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
   Widget build(BuildContext context) {
     final stored =
         ref.watch(liveModelsProvider).valueOrNull ?? const <LiveModelRow>[];
-    final snapshot = ref.watch(catalogProvider).valueOrNull;
+    final providers = ref.watch(effectiveProvidersProvider);
     final providerNames = <String, String>{
-      for (final provider in snapshot?.providers ?? const [])
-        provider.slug: provider.name,
+      for (final provider in providers) provider.slug: provider.name,
     };
 
     final filtered = stored.where((row) {

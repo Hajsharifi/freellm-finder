@@ -19,6 +19,9 @@ class _FakeAllKeys implements AllKeysProbeService {
 
   final AllKeysResult result;
 
+  /// The providers the screen handed to the run.
+  List<ProviderInfo> lastProviders = const [];
+
   @override
   Future<AllKeysResult> run({
     required List<ProviderInfo> providers,
@@ -26,6 +29,7 @@ class _FakeAllKeys implements AllKeysProbeService {
     void Function(AllKeysProgress progress)? onProgress,
     bool Function()? isCancelled,
   }) async {
+    lastProviders = providers;
     return result;
   }
 }
@@ -65,9 +69,23 @@ CatalogSnapshot _snapshot() {
   );
 }
 
+const _custom = ProviderInfo(
+  slug: 'custom-ollama',
+  name: 'Ollama',
+  baseUrl: 'http://192.168.1.10:11434/v1',
+  status: 'دستی',
+  freeModelsCount: 2,
+  verifiedProtocols: <String>[],
+  isCustom: true,
+  apiFormat: 'OpenAI Chat Completions',
+  modelIds: <String>['llama3.2', 'qwen2.5'],
+);
+
 Widget _app({
   required List<LiveModelRow> rows,
   AllKeysResult? result,
+  List<ProviderInfo> customProviders = const [],
+  _FakeAllKeys? service,
 }) {
   final db = AppDatabase(NativeDatabase.memory());
   addTearDown(db.close);
@@ -75,15 +93,22 @@ Widget _app({
     overrides: [
       databaseProvider.overrideWithValue(db),
       catalogProvider.overrideWith((ref) => Stream.value(_snapshot())),
+      customProvidersProvider.overrideWith(
+        (ref) => Stream.value(customProviders),
+      ),
       liveModelsProvider.overrideWith((ref) => Stream.value(rows)),
+      providerOverridesProvider.overrideWith(
+        (ref) => Stream.value(const <String, String>{}),
+      ),
       allKeysProbeServiceProvider.overrideWithValue(
-        _FakeAllKeys(
-          result ??
-              const AllKeysResult(
-                providers: <ProviderDiscoveryResult>[],
-                liveModels: <LiveModelResult>[],
-              ),
-        ),
+        service ??
+            _FakeAllKeys(
+              result ??
+                  const AllKeysResult(
+                    providers: <ProviderDiscoveryResult>[],
+                    liveModels: <LiveModelResult>[],
+                  ),
+            ),
       ),
     ],
     child: const MaterialApp(home: LiveModelsScreen()),
@@ -123,5 +148,49 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(StringsFa.testAllKeys), findsOneWidget);
+  });
+
+  testWidgets('the all-keys run includes custom providers', (tester) async {
+    final service = _FakeAllKeys(
+      const AllKeysResult(
+        providers: <ProviderDiscoveryResult>[],
+        liveModels: <LiveModelResult>[],
+      ),
+    );
+    await tester.pumpWidget(
+      _app(rows: const [], customProviders: const [_custom], service: service),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(StringsFa.testAllKeys));
+    // The progress indicator animates forever, so pump a few frames instead
+    // of waiting for the widget tree to settle.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(
+      service.lastProviders.map((provider) => provider.slug),
+      containsAll(<String>['openrouter', 'custom-ollama']),
+    );
+  });
+
+  testWidgets('custom provider names are shown next to live models',
+      (tester) async {
+    await tester.pumpWidget(
+      _app(
+        rows: [
+          _row(
+            providerSlug: 'custom-ollama',
+            modelId: 'llama3.2',
+            codingRank: 80,
+          ),
+        ],
+        customProviders: const [_custom],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('llama3.2'), findsOneWidget);
+    expect(find.textContaining('Ollama'), findsOneWidget);
   });
 }

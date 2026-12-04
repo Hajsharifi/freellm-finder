@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import 'package:freellm_finder/probe/probe_adapter.dart';
+import 'package:freellm_finder/probe/probe_auth.dart';
 import 'package:freellm_finder/probe/probe_request.dart';
 
 /// Probes OpenAI-compatible `/chat/completions` endpoints.
@@ -21,12 +22,12 @@ class OpenAiChatAdapter implements ProbeAdapter {
   Future<ProbeResult> probe({
     required String baseUrl,
     required String modelId,
-    required String apiKey,
+    required ProbeAuth auth,
   }) {
     return sendProbeRequest(
       dio: _dio,
       url: joinProbeUrl(baseUrl, '/chat/completions'),
-      headers: <String, String>{'Authorization': 'Bearer $apiKey'},
+      headers: auth.headers,
       body: <String, dynamic>{
         'model': modelId,
         'messages': <Map<String, String>>[

@@ -1,0 +1,116 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:freellm_finder/data/models/provider_info.dart';
+import 'package:freellm_finder/discovery/model_probe.dart';
+import 'package:freellm_finder/probe/probe_auth.dart';
+
+import '../probe/fake_http_client_adapter.dart';
+
+ProviderInfo _provider({String slug = 'custom', String? apiFormat}) {
+  return ProviderInfo(
+    slug: slug,
+    name: slug,
+    baseUrl: 'https://api.example.com/v1',
+    status: 'Custom',
+    freeModelsCount: 0,
+    verifiedProtocols: const <String>[],
+    isCustom: true,
+    apiFormat: apiFormat,
+  );
+}
+
+void main() {
+  test('uses the Gemini adapter when the provider declares the Gemini format',
+      () async {
+    final fake = FakeHttpClientAdapter(
+      (options, body) async =>
+          jsonResponse(<String, dynamic>{'candidates': <dynamic>[]}, 200),
+    );
+
+    await ModelProbe(dio: dioWith(fake)).probe(
+      provider: _provider(apiFormat: 'Gemini generateContent'),
+      modelId: 'gemini-2.0-flash',
+      auth: ProbeAuth.bearer('sk-test'),
+    );
+
+    final request = fake.requests.single;
+    expect(
+      request.options.uri.path,
+      '/v1/models/gemini-2.0-flash:generateContent',
+    );
+    expect(request.options.uri.queryParameters['key'], 'sk-test');
+  });
+
+  test('uses the Cohere adapter when the provider declares the Cohere format',
+      () async {
+    final fake = FakeHttpClientAdapter(
+      (options, body) async =>
+          jsonResponse(<String, dynamic>{'message': <String, dynamic>{}}, 200),
+    );
+
+    await ModelProbe(dio: dioWith(fake)).probe(
+      provider: _provider(apiFormat: 'Cohere v2'),
+      modelId: 'command-r',
+      auth: ProbeAuth.bearer('sk-test'),
+    );
+
+    expect(fake.requests.single.options.uri.path, '/v1/chat');
+  });
+
+  test('uses the OpenAI adapter by default', () async {
+    final fake = FakeHttpClientAdapter(
+      (options, body) async =>
+          jsonResponse(<String, dynamic>{'choices': <dynamic>[]}, 200),
+    );
+
+    await ModelProbe(dio: dioWith(fake)).probe(
+      provider: _provider(),
+      modelId: 'llama3.2',
+      auth: ProbeAuth.bearer('sk-test'),
+    );
+
+    expect(fake.requests.single.options.uri.path, '/v1/chat/completions');
+  });
+
+  test('sends the provider auth header to the endpoint', () async {
+    final fake = FakeHttpClientAdapter(
+      (options, body) async =>
+          jsonResponse(<String, dynamic>{'choices': <dynamic>[]}, 200),
+    );
+
+    final result = await ModelProbe(dio: dioWith(fake)).probe(
+      provider: _provider(),
+      modelId: 'llama3.2',
+      auth: ProbeAuth.header('x-api-key', 'sk-test'),
+    );
+
+    expect(result.ok, isTrue);
+    expect(
+      fake.requests.single.options.headers['x-api-key'],
+      'sk-test',
+    );
+  });
+
+  test('a provider without a base URL is reported, not requested', () async {
+    final fake = FakeHttpClientAdapter(
+      (options, body) async => jsonResponse(<String, dynamic>{}, 200),
+    );
+    const provider = ProviderInfo(
+      slug: 'custom',
+      name: 'custom',
+      status: 'Custom',
+      freeModelsCount: 0,
+      verifiedProtocols: <String>[],
+      isCustom: true,
+    );
+
+    final result = await ModelProbe(dio: dioWith(fake)).probe(
+      provider: provider,
+      modelId: 'llama3.2',
+      auth: const ProbeAuth.none(),
+    );
+
+    expect(result.ok, isFalse);
+    expect(fake.requests, isEmpty);
+  });
+}

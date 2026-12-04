@@ -6,6 +6,7 @@ import 'package:freellm_finder/discovery/model_discovery_service.dart';
 import 'package:freellm_finder/discovery/model_probe.dart';
 import 'package:freellm_finder/keys/key_store.dart';
 import 'package:freellm_finder/probe/probe_adapter.dart';
+import 'package:freellm_finder/probe/probe_auth.dart';
 
 class _FakeDiscovery implements ModelDiscoveryService {
   _FakeDiscovery(this.results);
@@ -13,7 +14,10 @@ class _FakeDiscovery implements ModelDiscoveryService {
   final Map<String, DiscoveryResult> results;
 
   @override
-  Future<DiscoveryResult> discover(ProviderInfo provider, String apiKey) async {
+  Future<DiscoveryResult> discover(
+    ProviderInfo provider,
+    ProbeAuth auth,
+  ) async {
     return results[provider.slug] ?? const DiscoveryResult(models: []);
   }
 }
@@ -28,7 +32,7 @@ class _FakeProbe implements ModelProbe {
   Future<ProbeResult> probe({
     required ProviderInfo provider,
     required String modelId,
-    required String apiKey,
+    required ProbeAuth auth,
   }) async {
     probed.add(modelId);
     return results[modelId] ??
@@ -65,7 +69,7 @@ class _FakeKeys implements KeyStore {
   Future<Map<String, String>> exportAll() async => Map.of(keys);
 }
 
-ProviderInfo _provider(String slug) {
+ProviderInfo _provider(String slug, {bool requiresKey = true}) {
   return ProviderInfo(
     slug: slug,
     name: slug,
@@ -73,6 +77,7 @@ ProviderInfo _provider(String slug) {
     status: 'Operational',
     freeModelsCount: 0,
     verifiedProtocols: const <String>[],
+    requiresKey: requiresKey,
   );
 }
 
@@ -163,5 +168,28 @@ void main() {
 
     expect(result.providers, isEmpty);
     expect(probe.probed, isEmpty);
+  });
+
+  test('providers that need no key are still tested', () async {
+    final discovery = _FakeDiscovery(<String, DiscoveryResult>{
+      'a': const DiscoveryResult(
+        models: <DiscoveredModel>[DiscoveredModel(id: 'llama3.2')],
+      ),
+    });
+    final probe = _FakeProbe(<String, ProbeResult>{});
+    final keys = _FakeKeys(<String, String>{});
+    final service = AllKeysProbeService(
+      discovery: discovery,
+      probe: probe,
+      keys: keys,
+    );
+
+    final result = await service.run(
+      providers: <ProviderInfo>[_provider('a', requiresKey: false)],
+      catalog: const [],
+    );
+
+    expect(result.providers, hasLength(1));
+    expect(probe.probed, <String>['llama3.2']);
   });
 }

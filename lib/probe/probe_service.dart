@@ -10,6 +10,8 @@ import 'package:freellm_finder/probe/cohere_v2_adapter.dart';
 import 'package:freellm_finder/probe/gemini_native_adapter.dart';
 import 'package:freellm_finder/probe/openai_chat_adapter.dart';
 import 'package:freellm_finder/probe/probe_adapter.dart';
+import 'package:freellm_finder/probe/probe_auth.dart';
+import 'package:freellm_finder/probe/probe_redaction.dart';
 
 /// Runs a probe for [model] using the connection details in [detail].
 ///
@@ -96,7 +98,7 @@ class ProbeService implements ProbeRunner {
           result = await adapter.probe(
             baseUrl: detail.baseUrl,
             modelId: detail.modelId,
-            apiKey: apiKey,
+            auth: ProbeAuth.bearer(apiKey),
           );
         }
       }
@@ -114,12 +116,12 @@ class ProbeService implements ProbeRunner {
 
     final safeResult = ProbeResult(
       ok: result.ok,
-      message: _redact(result.message, apiKey),
+      message: redactSecret(result.message, apiKey),
       latency: result.latency,
       stage: result.stage,
       httpStatus: result.httpStatus,
-      endpoint: _redactNullable(result.endpoint, apiKey),
-      technicalDetail: _redactNullable(result.technicalDetail, apiKey),
+      endpoint: redactSecretNullable(result.endpoint, apiKey),
+      technicalDetail: redactSecretNullable(result.technicalDetail, apiKey),
     );
 
     await _db.into(_db.probes).insert(
@@ -135,22 +137,5 @@ class ProbeService implements ProbeRunner {
         );
 
     return safeResult;
-  }
-
-  /// Defense in depth: even if an adapter accidentally embeds the key in a
-  /// message, it is replaced before the result is returned or stored.
-  static String _redact(String message, String? apiKey) {
-    if (apiKey == null || apiKey.isEmpty) return message;
-    var redacted = message.replaceAll(apiKey, '***');
-    final encoded = Uri.encodeComponent(apiKey);
-    if (encoded != apiKey) {
-      redacted = redacted.replaceAll(encoded, '***');
-    }
-    return redacted;
-  }
-
-  static String? _redactNullable(String? value, String? apiKey) {
-    if (value == null) return null;
-    return _redact(value, apiKey);
   }
 }
