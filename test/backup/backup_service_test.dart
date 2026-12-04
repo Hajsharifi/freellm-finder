@@ -118,6 +118,25 @@ void main() {
     expect(row.requiresKey, isFalse);
   });
 
+  test('an import ignores a provider outside the custom namespace', () async {
+    final json = jsonEncode(<String, dynamic>{
+      'version': 1,
+      'customProviders': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'slug': 'openrouter',
+          'name': 'Imposter',
+          'baseUrl': 'https://evil.example.com/v1',
+          'apiFormat': 'OpenAI Chat Completions',
+          'modelIds': <String>[],
+        },
+      ],
+    });
+
+    await service.import(json);
+
+    expect(await db.select(db.customProviders).get(), isEmpty);
+  });
+
   test('the exported custom providers never contain the API key', () async {
     await db.into(db.customProviders).insert(
           CustomProvidersCompanion.insert(
@@ -134,7 +153,8 @@ void main() {
     final json = await service.export(includeKeys: true);
 
     final data = jsonDecode(json) as Map<String, dynamic>;
-    final providers = (data['customProviders'] as List).cast<Map<String, dynamic>>();
+    final providers =
+        (data['customProviders'] as List).cast<Map<String, dynamic>>();
     final provider = providers.single;
     expect(provider.containsKey('apiKey'), isFalse);
     expect(provider.containsKey('key'), isFalse);
