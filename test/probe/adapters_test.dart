@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freellm_finder/probe/cohere_v2_adapter.dart';
 import 'package:freellm_finder/probe/gemini_native_adapter.dart';
 import 'package:freellm_finder/probe/openai_chat_adapter.dart';
+import 'package:freellm_finder/probe/probe_auth.dart';
 
 import 'fake_http_client_adapter.dart';
 
@@ -22,7 +23,7 @@ void main() {
       final result = await adapter.probe(
         baseUrl: 'https://api.example.com/v1',
         modelId: 'test/model',
-        apiKey: 'sk-test-123',
+        auth: ProbeAuth.bearer('sk-test-123'),
       );
 
       expect(result.ok, isTrue);
@@ -59,7 +60,7 @@ void main() {
       final result = await adapter.probe(
         baseUrl: 'https://api.example.com/v1',
         modelId: 'test/model',
-        apiKey: 'sk-test-123',
+        auth: ProbeAuth.bearer('sk-test-123'),
       );
 
       expect(result.ok, isFalse);
@@ -83,7 +84,7 @@ void main() {
       final result = await adapter.probe(
         baseUrl: 'https://api.example.com/v1',
         modelId: 'test/model',
-        apiKey: 'sk-test-123',
+        auth: ProbeAuth.bearer('sk-test-123'),
       );
 
       expect(result.ok, isFalse);
@@ -102,7 +103,7 @@ void main() {
       final result = await adapter.probe(
         baseUrl: 'https://api.example.com/v1',
         modelId: 'test/model',
-        apiKey: 'sk-test-123',
+        auth: ProbeAuth.bearer('sk-test-123'),
       );
 
       expect(result.ok, isFalse);
@@ -125,7 +126,7 @@ void main() {
       final result = await adapter.probe(
         baseUrl: 'https://api.example.com/v1',
         modelId: 'test/model',
-        apiKey: 'sk-test-123',
+        auth: ProbeAuth.bearer('sk-test-123'),
       );
 
       expect(result.ok, isFalse);
@@ -147,7 +148,7 @@ void main() {
       final result = await adapter.probe(
         baseUrl: 'https://api.example.com/v1',
         modelId: 'test/model',
-        apiKey: 'sk-test-123',
+        auth: ProbeAuth.bearer('sk-test-123'),
       );
 
       expect(result.ok, isFalse);
@@ -164,7 +165,7 @@ void main() {
       final result = await adapter.probe(
         baseUrl: 'https://api.example.com/v1',
         modelId: 'test/model',
-        apiKey: 'sk-test-123',
+        auth: ProbeAuth.bearer('sk-test-123'),
       );
 
       expect(result.ok, isFalse);
@@ -182,11 +183,46 @@ void main() {
       final result = await adapter.probe(
         baseUrl: 'https://api.example.com/v1',
         modelId: 'test/model',
-        apiKey: 'sk-test-123',
+        auth: ProbeAuth.bearer('sk-test-123'),
       );
 
       expect(result.ok, isFalse);
       expect(result.message, contains('500'));
+    });
+
+    test('sends no auth header when the endpoint needs no key', () async {
+      final fake = FakeHttpClientAdapter(
+        (options, body) async =>
+            jsonResponse(<String, dynamic>{'choices': <dynamic>[]}, 200),
+      );
+      final adapter = OpenAiChatAdapter(dio: dioWith(fake));
+
+      final result = await adapter.probe(
+        baseUrl: 'http://192.168.1.10:11434/v1',
+        modelId: 'llama3.2',
+        auth: const ProbeAuth.none(),
+      );
+
+      expect(result.ok, isTrue);
+      expect(_header(fake.requests.single, 'authorization'), isNull);
+    });
+
+    test('sends a custom auth header', () async {
+      final fake = FakeHttpClientAdapter(
+        (options, body) async =>
+            jsonResponse(<String, dynamic>{'choices': <dynamic>[]}, 200),
+      );
+      final adapter = OpenAiChatAdapter(dio: dioWith(fake));
+
+      final result = await adapter.probe(
+        baseUrl: 'https://api.example.com/v1',
+        modelId: 'test/model',
+        auth: ProbeAuth.header('x-api-key', 'sk-test-123'),
+      );
+
+      expect(result.ok, isTrue);
+      expect(_header(fake.requests.single, 'x-api-key'), 'sk-test-123');
+      expect(_header(fake.requests.single, 'authorization'), isNull);
     });
   });
 
@@ -201,7 +237,7 @@ void main() {
       final result = await adapter.probe(
         baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
         modelId: 'gemini-2.0-flash',
-        apiKey: 'sk-test-123',
+        auth: ProbeAuth.bearer('sk-test-123'),
       );
 
       expect(result.ok, isTrue);
@@ -241,7 +277,7 @@ void main() {
       final result = await adapter.probe(
         baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
         modelId: 'gemini-2.0-flash',
-        apiKey: 'sk-test-123',
+        auth: ProbeAuth.bearer('sk-test-123'),
       );
 
       expect(result.ok, isFalse);
@@ -249,6 +285,23 @@ void main() {
       expect(result.message, isNot(contains('sk-test-123')));
       expect(result.endpoint, isNot(contains('sk-test-123')));
       expect(result.endpoint, contains('generateContent'));
+    });
+
+    test('omits the key query parameter for anonymous Gemini auth', () async {
+      final fake = FakeHttpClientAdapter(
+        (options, body) async =>
+            jsonResponse(<String, dynamic>{'candidates': <dynamic>[]}, 200),
+      );
+      final adapter = GeminiNativeAdapter(dio: dioWith(fake));
+
+      final result = await adapter.probe(
+        baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
+        modelId: 'gemini-2.0-flash',
+        auth: const ProbeAuth.none(),
+      );
+
+      expect(result.ok, isTrue);
+      expect(fake.requests.single.options.uri.queryParameters, isEmpty);
     });
   });
 
@@ -263,7 +316,7 @@ void main() {
       final result = await adapter.probe(
         baseUrl: 'https://api.cohere.com/v2',
         modelId: 'command-r',
-        apiKey: 'sk-test-123',
+        auth: ProbeAuth.bearer('sk-test-123'),
       );
 
       expect(result.ok, isTrue);
@@ -296,7 +349,7 @@ void main() {
       final result = await adapter.probe(
         baseUrl: 'https://api.cohere.com/v2',
         modelId: 'command-r',
-        apiKey: 'sk-test-123',
+        auth: ProbeAuth.bearer('sk-test-123'),
       );
 
       expect(result.ok, isFalse);

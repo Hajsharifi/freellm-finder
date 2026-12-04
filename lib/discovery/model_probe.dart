@@ -6,6 +6,7 @@ import 'package:freellm_finder/probe/cohere_v2_adapter.dart';
 import 'package:freellm_finder/probe/gemini_native_adapter.dart';
 import 'package:freellm_finder/probe/openai_chat_adapter.dart';
 import 'package:freellm_finder/probe/probe_adapter.dart';
+import 'package:freellm_finder/probe/probe_auth.dart';
 
 /// Probes a single discovered model with the smallest possible request.
 class ModelProbe {
@@ -36,7 +37,7 @@ class ModelProbe {
     var result = await _adapterFor(provider, maxTokens: 1).probe(
       baseUrl: baseUrl,
       modelId: modelId,
-      apiKey: apiKey,
+      auth: ProbeAuth.bearer(apiKey),
     );
 
     // Some reasoning models reject `max_tokens: 1`; retry once with 16.
@@ -44,7 +45,7 @@ class ModelProbe {
       result = await _adapterFor(provider, maxTokens: 16).probe(
         baseUrl: baseUrl,
         modelId: modelId,
-        apiKey: apiKey,
+        auth: ProbeAuth.bearer(apiKey),
       );
     }
     return result;

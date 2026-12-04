@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import 'package:freellm_finder/probe/probe_adapter.dart';
+import 'package:freellm_finder/probe/probe_auth.dart';
 import 'package:freellm_finder/probe/probe_request.dart';
 
 /// Probes Gemini's native `generateContent` endpoint.
@@ -21,11 +22,13 @@ class GeminiNativeAdapter implements ProbeAdapter {
   Future<ProbeResult> probe({
     required String baseUrl,
     required String modelId,
-    required String apiKey,
+    required ProbeAuth auth,
   }) {
-    final uri = Uri.parse(
-      joinProbeUrl(baseUrl, '/models/$modelId:generateContent'),
-    ).replace(queryParameters: <String, String>{'key': apiKey});
+    final url = joinProbeUrl(baseUrl, '/models/$modelId:generateContent');
+    final uri = auth.isAnonymous
+        ? Uri.parse(url)
+        : Uri.parse(url)
+            .replace(queryParameters: <String, String>{'key': auth.apiKey});
 
     return sendProbeRequest(
       dio: _dio,

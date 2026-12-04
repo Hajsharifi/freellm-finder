@@ -10,6 +10,7 @@ import 'package:freellm_finder/probe/cohere_v2_adapter.dart';
 import 'package:freellm_finder/probe/gemini_native_adapter.dart';
 import 'package:freellm_finder/probe/openai_chat_adapter.dart';
 import 'package:freellm_finder/probe/probe_adapter.dart';
+import 'package:freellm_finder/probe/probe_auth.dart';
 
 /// Runs a probe for [model] using the connection details in [detail].
 ///
@@ -96,7 +97,7 @@ class ProbeService implements ProbeRunner {
           result = await adapter.probe(
             baseUrl: detail.baseUrl,
             modelId: detail.modelId,
-            apiKey: apiKey,
+            auth: ProbeAuth.bearer(apiKey),
           );
         }
       }
