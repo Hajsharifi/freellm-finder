@@ -190,7 +190,9 @@ class ConnectionCheckService implements ConnectionChecker {
     final inner = error.error;
     if (inner is SocketException) {
       final os = inner.osError;
-      final suffix = os == null ? '' : ' (کد ${os.errorCode}: ${os.message})';
+      final suffix = os == null
+          ? ''
+          : StringsFa.osErrorSuffix(os.errorCode, os.message);
       return '${error.type.name}: ${inner.message}$suffix';
     }
     return '${error.type.name}: ${error.message ?? ''}';

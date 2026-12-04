@@ -252,6 +252,10 @@ class StringsFa {
   static String probeStatusError(int statusCode) =>
       'خطا در پاسخ پرووایدر (کد $statusCode)';
 
+  /// The operating-system error suffix of a socket failure.
+  static String osErrorSuffix(int code, String message) =>
+      ' (کد $code: $message)';
+
   static const Map<String, String> modalityLabels = {
     'text': 'متن',
     'vision': 'بینایی',
