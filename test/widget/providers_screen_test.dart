@@ -135,6 +135,11 @@ ProviderProbeRunner _noopRunner() {
 
 /// A custom-provider probe runner that records the calls it receives.
 class _FakeCustomProbeRunner implements CustomProviderProbeRunner {
+  _FakeCustomProbeRunner({this.summary});
+
+  /// The summary returned instead of the default empty one.
+  final ProviderProbeSummary? summary;
+
   int calls = 0;
   ProviderInfo? lastProvider;
 
@@ -146,11 +151,12 @@ class _FakeCustomProbeRunner implements CustomProviderProbeRunner {
     calls++;
     lastProvider = provider;
     onProgress?.call(1, 1);
-    return ProviderProbeSummary(
-      providerSlug: provider.slug,
-      outcomes: const [],
-      stoppedEarly: false,
-    );
+    return summary ??
+        ProviderProbeSummary(
+          providerSlug: provider.slug,
+          outcomes: const [],
+          stoppedEarly: false,
+        );
   }
 }
 
@@ -516,7 +522,8 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          catalogProvider.overrideWith((ref) => Stream.error(Exception('boom'))),
+          catalogProvider
+              .overrideWith((ref) => Stream.error(Exception('boom'))),
           savedKeysProvider.overrideWith((ref) async => const <String>{}),
           providerProbeServiceProvider.overrideWithValue(_noopRunner()),
           externalUrlLauncherProvider.overrideWithValue((_) async => true),
@@ -545,11 +552,17 @@ void main() {
     expect(find.text(StringsFa.loadError), findsNothing);
   });
 
-  testWidgets('testing a custom provider uses the custom probe service',
+  testWidgets('a failed custom provider test shows the real error',
       (tester) async {
-    final runner = _FakeCustomProbeRunner();
-    final db = AppDatabase(NativeDatabase.memory());
-    addTearDown(db.close);
+    final runner = _FakeCustomProbeRunner(
+      summary: const ProviderProbeSummary(
+        providerSlug: 'custom-ollama',
+        outcomes: [],
+        stoppedEarly: false,
+        error: StringsFa.discoveryInvalidKey,
+        technicalDetail: 'HTTP 401',
+      ),
+    );
 
     await tester.pumpWidget(
       ProviderScope(
@@ -557,7 +570,8 @@ void main() {
           catalogProvider.overrideWith(
             (ref) => Stream.value(_snapshot(providers: const [_ollama])),
           ),
-          savedKeysProvider.overrideWith((ref) async => const {'custom-ollama'}),
+          savedKeysProvider
+              .overrideWith((ref) async => const {'custom-ollama'}),
           providerProbeServiceProvider.overrideWithValue(_noopRunner()),
           customProviderProbeServiceProvider.overrideWithValue(runner),
           externalUrlLauncherProvider.overrideWithValue((_) async => true),
@@ -582,7 +596,54 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(OutlinedButton, StringsFa.testProvider));
+    await tester
+        .tap(find.widgetWithText(OutlinedButton, StringsFa.testProvider));
+    await tester.pumpAndSettle();
+
+    expect(find.text(StringsFa.discoveryInvalidKey), findsOneWidget);
+    expect(find.text(StringsFa.providerTestEmpty), findsNothing);
+  });
+
+  testWidgets('testing a custom provider uses the custom probe service',
+      (tester) async {
+    final runner = _FakeCustomProbeRunner();
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          catalogProvider.overrideWith(
+            (ref) => Stream.value(_snapshot(providers: const [_ollama])),
+          ),
+          savedKeysProvider
+              .overrideWith((ref) async => const {'custom-ollama'}),
+          providerProbeServiceProvider.overrideWithValue(_noopRunner()),
+          customProviderProbeServiceProvider.overrideWithValue(runner),
+          externalUrlLauncherProvider.overrideWithValue((_) async => true),
+          effectiveProvidersProvider.overrideWithValue(const [_ollama]),
+        ],
+        child: MaterialApp(
+          theme: buildAppTheme(),
+          locale: const Locale('fa'),
+          supportedLocales: const [Locale('fa')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: const ProvidersScreen(),
+          builder: (context, child) => Directionality(
+            textDirection: TextDirection.rtl,
+            child: child ?? const SizedBox.shrink(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester
+        .tap(find.widgetWithText(OutlinedButton, StringsFa.testProvider));
     await tester.pumpAndSettle();
 
     expect(runner.calls, 1);
