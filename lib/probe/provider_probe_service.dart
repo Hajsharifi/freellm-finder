@@ -19,6 +19,8 @@ class ProviderProbeSummary {
     required this.providerSlug,
     required this.outcomes,
     required this.stoppedEarly,
+    this.error,
+    this.technicalDetail,
   });
 
   final String providerSlug;
@@ -27,6 +29,12 @@ class ProviderProbeSummary {
   /// True when a `429` response stopped the batch before every selected model
   /// was probed.
   final bool stoppedEarly;
+
+  /// A Persian, user-facing message when the batch could not run at all.
+  final String? error;
+
+  /// Redacted technical detail for [error].
+  final String? technicalDetail;
 
   int get total => outcomes.length;
 

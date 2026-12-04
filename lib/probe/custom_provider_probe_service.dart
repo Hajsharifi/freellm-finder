@@ -1,0 +1,154 @@
+import 'package:drift/drift.dart' show Value;
+
+import 'package:freellm_finder/data/custom_provider_models.dart';
+import 'package:freellm_finder/data/db/app_database.dart';
+import 'package:freellm_finder/data/models/provider_info.dart';
+import 'package:freellm_finder/discovery/model_discovery_service.dart';
+import 'package:freellm_finder/discovery/model_probe.dart';
+import 'package:freellm_finder/keys/key_store.dart';
+import 'package:freellm_finder/l10n/strings_fa.dart';
+import 'package:freellm_finder/probe/probe_adapter.dart';
+import 'package:freellm_finder/probe/probe_auth.dart';
+import 'package:freellm_finder/probe/probe_redaction.dart';
+import 'package:freellm_finder/probe/provider_probe_service.dart';
+
+/// Probes the models of a user-defined provider.
+///
+/// The models are the ones the user typed by hand, or the ones discovered from
+/// the provider's `/models` endpoint. At most [maxModels] models are probed,
+/// one at a time, and the batch stops on a `429` so a throttling provider is
+/// not hammered.
+class CustomProviderProbeService {
+  CustomProviderProbeService({
+    required AppDatabase db,
+    required KeyStore keys,
+    required ModelDiscoveryService discovery,
+    required ModelProbe probe,
+  })  : _db = db,
+        _keys = keys,
+        _discovery = discovery,
+        _probe = probe;
+
+  /// The most models probed in one run.
+  static const int maxModels = 10;
+
+  final AppDatabase _db;
+  final KeyStore _keys;
+  final ModelDiscoveryService _discovery;
+  final ModelProbe _probe;
+
+  /// Probes up to [maxModels] models of [provider].
+  ///
+  /// Every outcome is recorded in the `Probes` table with the row ID
+  /// `custom:<providerSlug>:<modelId>`. The stored API key is never included
+  /// in the returned message, the technical detail or a recorded row.
+  Future<ProviderProbeSummary> run({
+    required ProviderInfo provider,
+    void Function(int done, int total)? onProgress,
+  }) async {
+    final apiKey = await _keys.read(provider.slug);
+
+    if (provider.requiresKey && (apiKey == null || apiKey.trim().isEmpty)) {
+      return ProviderProbeSummary(
+        providerSlug: provider.slug,
+        outcomes: const <ProviderProbeOutcome>[],
+        stoppedEarly: false,
+        error: StringsFa.probeMissingKey,
+      );
+    }
+
+    final auth = ProbeAuth.forProvider(provider, apiKey);
+
+    final List<String> modelIds;
+    if (provider.modelIds.isNotEmpty) {
+      modelIds = provider.modelIds;
+    } else {
+      final discovery = await _discovery.discover(provider, auth);
+      if (!discovery.ok) {
+        return ProviderProbeSummary(
+          providerSlug: provider.slug,
+          outcomes: const <ProviderProbeOutcome>[],
+          stoppedEarly: false,
+          error: discovery.error,
+          technicalDetail: discovery.technicalDetail,
+        );
+      }
+      modelIds = discovery.models.map((model) => model.id).toList();
+    }
+
+    final selected = modelIds.take(maxModels).toList();
+    final outcomes = <ProviderProbeOutcome>[];
+    var stoppedEarly = false;
+
+    for (final modelId in selected) {
+      final result = await _probeModel(provider, modelId, auth, apiKey);
+      outcomes.add(
+        ProviderProbeOutcome(
+          model: customProviderModel(provider, modelId),
+          result: result,
+        ),
+      );
+      onProgress?.call(outcomes.length, selected.length);
+
+      if (result.httpStatus == 429) {
+        stoppedEarly = true;
+        break;
+      }
+    }
+
+    return ProviderProbeSummary(
+      providerSlug: provider.slug,
+      outcomes: outcomes,
+      stoppedEarly: stoppedEarly,
+    );
+  }
+
+  /// Probes one model and records the outcome.
+  Future<ProbeResult> _probeModel(
+    ProviderInfo provider,
+    String modelId,
+    ProbeAuth auth,
+    String? apiKey,
+  ) async {
+    ProbeResult result;
+    try {
+      result = await _probe.probe(
+        provider: provider,
+        modelId: modelId,
+        auth: auth,
+      );
+    } catch (error) {
+      result = ProbeResult(
+        ok: false,
+        message: StringsFa.probeUnknownError,
+        latency: Duration.zero,
+        stage: ProbeStage.request,
+        technicalDetail: error.runtimeType.toString(),
+      );
+    }
+
+    final safeResult = ProbeResult(
+      ok: result.ok,
+      message: redactSecret(result.message, apiKey),
+      latency: result.latency,
+      stage: result.stage,
+      httpStatus: result.httpStatus,
+      endpoint: redactSecretNullable(result.endpoint, apiKey),
+      technicalDetail: redactSecretNullable(result.technicalDetail, apiKey),
+    );
+
+    await _db.into(_db.probes).insert(
+          ProbesCompanion.insert(
+            rowId: customProviderProbeRowId(provider.slug, modelId),
+            ok: safeResult.ok,
+            message: safeResult.message,
+            latencyMs: safeResult.latency.inMilliseconds,
+            probedAt: DateTime.now(),
+            stage: Value(safeResult.stage.name),
+            technicalDetail: Value(safeResult.technicalDetail),
+          ),
+        );
+
+    return safeResult;
+  }
+}
