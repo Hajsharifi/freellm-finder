@@ -11,6 +11,9 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:freellm_finder/app_version.dart';
 import 'package:freellm_finder/backup/backup_service.dart';
 import 'package:freellm_finder/data/catalog_repository.dart';
+import 'package:freellm_finder/data/custom_provider_repository.dart';
+import 'package:freellm_finder/data/models/provider_info.dart';
+import 'package:freellm_finder/data/provider_merge.dart';
 import 'package:freellm_finder/discovery/all_keys_probe_service.dart';
 import 'package:freellm_finder/discovery/model_discovery_service.dart';
 import 'package:freellm_finder/discovery/model_probe.dart';
@@ -344,6 +347,41 @@ final providerOverridesProvider = StreamProvider<Map<String, String>>((ref) {
   return db.select(db.providerOverrides).watch().map(
         (rows) => {for (final row in rows) row.slug: row.baseUrl},
       );
+});
+
+/// The user's custom providers.
+final customProvidersProvider = StreamProvider<List<ProviderInfo>>((ref) {
+  final db = ref.watch(databaseProvider);
+  return db.select(db.customProviders).watch().map(
+        (rows) =>
+            rows.map(CustomProviderRepository.providerFromRow).toList(),
+      );
+});
+
+/// Stores, loads and deletes the user's custom providers.
+final customProviderRepositoryProvider = Provider<CustomProviderRepository>(
+  (ref) {
+    return CustomProviderRepository(
+      db: ref.watch(databaseProvider),
+      keys: ref.watch(keyStoreProvider),
+    );
+  },
+);
+
+/// Catalog providers plus the user's custom providers, with URL overrides
+/// applied.
+final effectiveProvidersProvider = Provider<List<ProviderInfo>>((ref) {
+  final catalog =
+      ref.watch(catalogProvider).valueOrNull?.providers ?? const <ProviderInfo>[];
+  final custom =
+      ref.watch(customProvidersProvider).valueOrNull ?? const <ProviderInfo>[];
+  final overrides = ref.watch(providerOverridesProvider).valueOrNull ??
+      const <String, String>{};
+  return mergeProviders(
+    catalog: catalog,
+    custom: custom,
+    overrides: overrides,
+  );
 });
 
 /// Exports and imports probe history and API keys.
