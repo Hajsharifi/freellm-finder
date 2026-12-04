@@ -1,4 +1,7 @@
 /// Domain model representing a free LLM provider from the status.json catalog.
+///
+/// The same type also describes user-defined ("custom") providers, which set
+/// [isCustom] and carry their own [apiFormat], [modelIds] and [authHeader].
 class ProviderInfo {
   const ProviderInfo({
     required this.slug,
@@ -8,6 +11,11 @@ class ProviderInfo {
     required this.status,
     required this.freeModelsCount,
     required this.verifiedProtocols,
+    this.isCustom = false,
+    this.apiFormat,
+    this.modelIds = const <String>[],
+    this.authHeader,
+    this.requiresKey = true,
   });
 
   final String slug;
@@ -17,6 +25,25 @@ class ProviderInfo {
   final String status;
   final int freeModelsCount;
   final List<String> verifiedProtocols;
+
+  /// Whether the user defined this provider instead of it coming from the
+  /// bundled catalog.
+  final bool isCustom;
+
+  /// The API dialect, e.g. `OpenAI Chat Completions`. Null for catalog
+  /// providers, whose format is derived from their slug.
+  final String? apiFormat;
+
+  /// Model IDs the user entered by hand. Empty means "discover from
+  /// `/models`".
+  final List<String> modelIds;
+
+  /// The name of a custom authentication header, e.g. `x-api-key`. Null means
+  /// `Authorization: Bearer`.
+  final String? authHeader;
+
+  /// Whether the provider needs an API key at all.
+  final bool requiresKey;
 
   /// Creates a [ProviderInfo] from a JSON map.
   factory ProviderInfo.fromJson(Map<String, dynamic> json) {
@@ -48,6 +75,11 @@ class ProviderInfo {
     String? status,
     int? freeModelsCount,
     List<String>? verifiedProtocols,
+    bool? isCustom,
+    String? apiFormat,
+    List<String>? modelIds,
+    String? authHeader,
+    bool? requiresKey,
   }) {
     return ProviderInfo(
       slug: slug ?? this.slug,
@@ -57,6 +89,11 @@ class ProviderInfo {
       status: status ?? this.status,
       freeModelsCount: freeModelsCount ?? this.freeModelsCount,
       verifiedProtocols: verifiedProtocols ?? this.verifiedProtocols,
+      isCustom: isCustom ?? this.isCustom,
+      apiFormat: apiFormat ?? this.apiFormat,
+      modelIds: modelIds ?? this.modelIds,
+      authHeader: authHeader ?? this.authHeader,
+      requiresKey: requiresKey ?? this.requiresKey,
     );
   }
 
@@ -71,23 +108,36 @@ class ProviderInfo {
           apiKeyUrl == other.apiKeyUrl &&
           status == other.status &&
           freeModelsCount == other.freeModelsCount &&
-          _listEquals(verifiedProtocols, other.verifiedProtocols);
+          isCustom == other.isCustom &&
+          apiFormat == other.apiFormat &&
+          authHeader == other.authHeader &&
+          requiresKey == other.requiresKey &&
+          _listEquals(verifiedProtocols, other.verifiedProtocols) &&
+          _listEquals(modelIds, other.modelIds);
 
   @override
-  int get hashCode =>
-      slug.hashCode ^
-      name.hashCode ^
-      baseUrl.hashCode ^
-      apiKeyUrl.hashCode ^
-      status.hashCode ^
-      freeModelsCount.hashCode ^
-      verifiedProtocols.hashCode;
+  int get hashCode => Object.hash(
+        slug,
+        name,
+        baseUrl,
+        apiKeyUrl,
+        status,
+        freeModelsCount,
+        isCustom,
+        apiFormat,
+        authHeader,
+        requiresKey,
+        Object.hashAll(verifiedProtocols),
+        Object.hashAll(modelIds),
+      );
 
   @override
   String toString() =>
       'ProviderInfo(slug: $slug, name: $name, baseUrl: $baseUrl, '
       'apiKeyUrl: $apiKeyUrl, status: $status, freeModelsCount: $freeModelsCount, '
-      'verifiedProtocols: $verifiedProtocols)';
+      'verifiedProtocols: $verifiedProtocols, isCustom: $isCustom, '
+      'apiFormat: $apiFormat, modelIds: $modelIds, authHeader: $authHeader, '
+      'requiresKey: $requiresKey)';
 
   static bool _listEquals<T>(List<T> a, List<T> b) {
     if (a.length != b.length) return false;

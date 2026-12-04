@@ -1,3 +1,5 @@
+import 'package:freellm_finder/data/models/provider_info.dart';
+
 /// How a request is authenticated.
 ///
 /// The API key is never rendered in a message; [headers] is the only place it
@@ -24,6 +26,22 @@ class ProbeAuth {
         headerName: name,
         headerValue: apiKey,
       );
+
+  /// Builds the auth for [provider] from its stored [apiKey].
+  ///
+  /// Providers that need no key, and providers without a stored key, get
+  /// anonymous auth. A provider with an [ProviderInfo.authHeader] uses that
+  /// header; everything else uses `Authorization: Bearer`.
+  factory ProbeAuth.forProvider(ProviderInfo provider, String? apiKey) {
+    if (!provider.requiresKey || apiKey == null || apiKey.trim().isEmpty) {
+      return const ProbeAuth.none();
+    }
+    final header = provider.authHeader?.trim();
+    if (header == null || header.isEmpty) {
+      return ProbeAuth.bearer(apiKey.trim());
+    }
+    return ProbeAuth.header(header, apiKey.trim());
+  }
 
   /// The raw key. The Gemini endpoint carries it in the query string.
   final String apiKey;
