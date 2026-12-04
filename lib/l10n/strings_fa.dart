@@ -15,6 +15,7 @@ class StringsFa {
   static const verified = 'تأییدشده';
   static const provider = 'پرووایدر';
   static const providers = 'پرووایدرها';
+  static const customProviderStatus = 'دستی';
   static const modality = 'مودالیتی';
   static const clearFilters = 'پاک کردن فیلترها';
   static const noResults = 'مدلی پیدا نشد';
