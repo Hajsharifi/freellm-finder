@@ -50,6 +50,16 @@ void main() {
     expect(merged.single.baseUrl, 'http://b/v1');
   });
 
+  test('an empty override keeps the original base URL', () {
+    final merged = mergeProviders(
+      catalog: <ProviderInfo>[_provider('openrouter', baseUrl: 'https://a/v1')],
+      custom: <ProviderInfo>[],
+      overrides: <String, String>{'openrouter': '   '},
+    );
+
+    expect(merged.single.baseUrl, 'https://a/v1');
+  });
+
   test('an override for an unknown slug is ignored', () {
     final merged = mergeProviders(
       catalog: <ProviderInfo>[_provider('openrouter', baseUrl: 'https://a/v1')],

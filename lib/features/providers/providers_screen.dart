@@ -22,8 +22,6 @@ class ProvidersScreen extends ConsumerWidget {
     final snapshotAsync = ref.watch(catalogProvider);
     final savedAsync = ref.watch(savedKeysProvider);
     final providers = ref.watch(effectiveProvidersProvider);
-    final overrides = ref.watch(providerOverridesProvider).valueOrNull ??
-        const <String, String>{};
     final health = ref.watch(providerHealthProvider).valueOrNull;
 
     return Scaffold(
@@ -42,7 +40,6 @@ class ProvidersScreen extends ConsumerWidget {
         ref,
         snapshotAsync: snapshotAsync,
         providers: providers,
-        overrides: overrides,
         health: health,
         savedKeys: savedAsync.valueOrNull ?? const <String>{},
       ),
@@ -52,13 +49,13 @@ class ProvidersScreen extends ConsumerWidget {
   /// Builds the provider list.
   ///
   /// The list comes from [effectiveProvidersProvider], so a user-defined
-  /// provider stays visible even when the bundled catalog fails to load.
+  /// provider stays visible even when the bundled catalog fails to load, and
+  /// the base-URL overrides are already applied there.
   Widget _buildBody(
     BuildContext context,
     WidgetRef ref, {
     required AsyncValue<CatalogSnapshot> snapshotAsync,
     required List<ProviderInfo> providers,
-    required Map<String, String> overrides,
     required ProviderHealthSnapshot? health,
     required Set<String> savedKeys,
   }) {
@@ -78,12 +75,9 @@ class ProvidersScreen extends ConsumerWidget {
       itemCount: providers.length,
       itemBuilder: (context, index) {
         final provider = providers[index];
-        final override = overrides[provider.slug];
-        final effective =
-            override == null ? provider : provider.copyWith(baseUrl: override);
         return _ProviderCard(
           key: ValueKey(provider.slug),
-          provider: effective,
+          provider: provider,
           models: models,
           hasSavedKey: savedKeys.contains(provider.slug),
           health: health?.forProvider(provider.slug),

@@ -45,16 +45,11 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
       _error = null;
     });
 
-    final overrides = ref.read(providerOverridesProvider).valueOrNull ??
-        const <String, String>{};
-    final providers = effective.map((provider) {
-      final override = overrides[provider.slug];
-      return override == null ? provider : provider.copyWith(baseUrl: override);
-    }).toList();
-
     try {
       final result = await ref.read(allKeysProbeServiceProvider).run(
-            providers: providers,
+            // `effectiveProvidersProvider` already carries the user's base-URL
+            // overrides, so they are not applied a second time here.
+            providers: effective,
             catalog: snapshot?.models ?? const <FreeModel>[],
             onProgress: (progress) {
               if (mounted) setState(() => _progress = progress);
