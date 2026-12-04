@@ -135,7 +135,11 @@ class StringsFa {
       'کلیدهایت را ذخیره کن و «تست همهٔ کلیدها» را بزن.';
   static const discoveryNoBaseUrl =
       'آدرس پایهٔ این پرووایدر در کاتالوگ نیست';
-  static const discoveryInvalidKey =
+  static const connectionNoBaseUrl = 'آدرس پایه را وارد کنید';
+  static const connectionNetworkError =
+      'ارتباط با این آدرس ممکن نشد؛ شبکه، DNS یا آدرس را بررسی کنید';
+  static String connectionFoundModels(int count) =>
+      '$count مدل کشف شد';  static const discoveryInvalidKey =
       'کلید نامعتبر است یا به این پرووایدر دسترسی ندارد';
   static const discoveryNoEndpoint =
       'این پرووایدر endpoint کشف مدل ندارد';
