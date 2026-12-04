@@ -21,11 +21,13 @@ import 'package:freellm_finder/data/db/app_database.dart' hide Provider;
 import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/provider_health.dart';
 import 'package:freellm_finder/data/sources/model_detail_source.dart';
+import 'package:freellm_finder/discovery/connection_check_service.dart';
 import 'package:freellm_finder/features/home/model_filter.dart';
 import 'package:freellm_finder/keys/key_store.dart';
 import 'package:freellm_finder/network/doh_resolver.dart';
 import 'package:freellm_finder/network/doh_settings.dart';
 import 'package:freellm_finder/network/proxy_settings.dart';
+import 'package:freellm_finder/probe/custom_provider_probe_service.dart';
 import 'package:freellm_finder/probe/probe_service.dart';
 import 'package:freellm_finder/update/update_checker.dart';
 import 'package:freellm_finder/probe/provider_probe_service.dart';
@@ -332,6 +334,22 @@ final allKeysProbeServiceProvider = Provider<AllKeysProbeService>((ref) {
     discovery: ref.watch(modelDiscoveryServiceProvider),
     probe: ref.watch(modelProbeProvider),
     keys: ref.watch(keyStoreProvider),
+  );
+});
+
+/// Checks whether a base URL points at a working model endpoint.
+final connectionCheckServiceProvider = Provider<ConnectionChecker>((ref) {
+  return ConnectionCheckService(dio: ref.watch(dioProvider));
+});
+
+/// Probes the models of a user-defined provider.
+final customProviderProbeServiceProvider =
+    Provider<CustomProviderProbeService>((ref) {
+  return CustomProviderProbeService(
+    db: ref.watch(databaseProvider),
+    keys: ref.watch(keyStoreProvider),
+    discovery: ref.watch(modelDiscoveryServiceProvider),
+    probe: ref.watch(modelProbeProvider),
   );
 });
 

@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:freellm_finder/features/custom_provider/custom_provider_form_screen.dart';
 import 'package:freellm_finder/features/diagnostics/network_diagnostics_screen.dart';
 import 'package:freellm_finder/features/history/history_screen.dart';
 import 'package:freellm_finder/features/home/home_screen.dart';
@@ -33,6 +34,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/providers',
         builder: (context, state) => const ProvidersScreen(),
+      ),
+      GoRoute(
+        path: '/providers/custom',
+        builder: (context, state) => const CustomProviderFormScreen(),
+      ),
+      GoRoute(
+        path: '/providers/custom/:slug',
+        builder: (context, state) => CustomProviderFormScreen(
+          slug: Uri.decodeComponent(state.pathParameters['slug'] ?? ''),
+        ),
       ),
       GoRoute(
         path: '/keys',

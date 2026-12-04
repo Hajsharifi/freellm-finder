@@ -16,6 +16,30 @@ class StringsFa {
   static const provider = 'پرووایدر';
   static const providers = 'پرووایدرها';
   static const customProviderStatus = 'دستی';
+  static const addCustomProvider = 'افزودن پرووایدر دستی';
+  static const editCustomProvider = 'ویرایش پرووایدر دستی';
+  static const customProviderName = 'نام پرووایدر';
+  static const customProviderNameHint = 'مثلاً Ollama';
+  static const customProviderModels = 'مدل‌ها';
+  static const customProviderModelsHint =
+      'هر خط یک شناسهٔ مدل؛ خالی بگذارید تا خودکار کشف شود';
+  static const customProviderAutoModels = 'کشف خودکار';
+  static const customProviderAuthHeader = 'نام هدر احراز هویت';
+  static const customProviderAuthHeaderHint = 'مثلاً x-api-key';
+  static const customProviderAuthHeaderHintEmpty =
+      'خالی بگذارید تا از Authorization: Bearer استفاده شود';
+  static const customProviderRequiresKey = 'این پرووایدر به کلید نیاز دارد';
+  static const customProviderKeyHint =
+      'برای تغییر کلید، مقدار تازه را وارد کنید؛ در غیر این صورت کلید ذخیره‌شده می‌ماند';
+  static const customProviderNameRequired = 'نام پرووایدر را وارد کنید';
+  static const customProviderBaseUrlRequired = 'آدرس پایه را وارد کنید';
+  static const customProviderSaved = 'پرووایدر دستی ذخیره شد';
+  static const customProviderSaveError = 'ذخیرهٔ پرووایدر دستی ممکن نشد';
+  static const customProviderNotFound = 'پرووایدر دستی پیدا نشد';
+  static const checkConnection = 'بررسی اتصال';
+  static const checkingConnection = 'در حال بررسی…';
+  static const fillModels = 'پر کردن فهرست مدل‌ها';
+  static const useSuggestedUrl = 'استفاده از این آدرس';
   static const modality = 'مودالیتی';
   static const clearFilters = 'پاک کردن فیلترها';
   static const noResults = 'مدلی پیدا نشد';
@@ -138,8 +162,8 @@ class StringsFa {
   static const connectionNoBaseUrl = 'آدرس پایه را وارد کنید';
   static const connectionNetworkError =
       'ارتباط با این آدرس ممکن نشد؛ شبکه، DNS یا آدرس را بررسی کنید';
-  static String connectionFoundModels(int count) =>
-      '$count مدل کشف شد';  static const discoveryInvalidKey =
+  static String connectionFoundModels(int count) => '$count مدل کشف شد';
+  static const discoveryInvalidKey =
       'کلید نامعتبر است یا به این پرووایدر دسترسی ندارد';
   static const discoveryNoEndpoint =
       'این پرووایدر endpoint کشف مدل ندارد';

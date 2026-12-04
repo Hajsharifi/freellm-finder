@@ -38,10 +38,23 @@ class ConnectionCheckResult {
 
 /// Checks whether a base URL points at a working model endpoint.
 ///
+/// The production implementation is [ConnectionCheckService]. Widget tests
+/// override the provider with a fake so no network request is made.
+abstract interface class ConnectionChecker {
+  /// Checks [baseUrl] and reports the first candidate that answers.
+  Future<ConnectionCheckResult> check({
+    required String baseUrl,
+    required String apiFormat,
+    required ProbeAuth auth,
+  });
+}
+
+/// Checks whether a base URL points at a working model endpoint.
+///
 /// The check tries the address as typed, then the same address with `/v1`
 /// appended, then the same address without a trailing `/v1`. A `401` or `403`
 /// means the address is right and only the key is wrong.
-class ConnectionCheckService {
+class ConnectionCheckService implements ConnectionChecker {
   ConnectionCheckService({
     required Dio dio,
     Duration timeout = const Duration(seconds: 15),
@@ -51,7 +64,7 @@ class ConnectionCheckService {
   final Dio _dio;
   final Duration _timeout;
 
-  /// Checks [baseUrl] and reports the first candidate that answers.
+  @override
   Future<ConnectionCheckResult> check({
     required String baseUrl,
     required String apiFormat,
