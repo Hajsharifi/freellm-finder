@@ -2,6 +2,12 @@ import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 
+/// The most models probed in one run for a custom provider.
+///
+/// A user-defined provider can expose hundreds of models; the batch is capped
+/// so one provider cannot hammer its endpoint.
+const int customProviderMaxModels = 10;
+
 /// The slug and model ID of a custom provider's probe-history row.
 ///
 /// Returns null when [rowId] is not a custom-provider row ID.

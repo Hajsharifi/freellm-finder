@@ -42,7 +42,7 @@ class CustomProviderProbeService implements CustomProviderProbeRunner {
         _probe = probe;
 
   /// The most models probed in one run.
-  static const int maxModels = 10;
+  static const int maxModels = customProviderMaxModels;
 
   final AppDatabase _db;
   final KeyStore _keys;

@@ -1,3 +1,4 @@
+import 'package:freellm_finder/data/custom_provider_models.dart';
 import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/discovery/coding_rank.dart';
@@ -109,21 +110,39 @@ class AllKeysProbeService {
       if (isCancelled?.call() ?? false) break;
       final provider = withKeys[p];
       final auth = ProbeAuth.forProvider(provider, keysBySlug[provider.slug]);
-      final discovery = await _discovery.discover(provider, auth);
+
+      // A custom provider with hand-written models is probed on exactly those
+      // models; only an empty list needs the discovery call.
+      final DiscoveryResult discovery;
+      final List<DiscoveredModel> discoveredModels;
+      if (provider.isCustom && provider.modelIds.isNotEmpty) {
+        discovery = const DiscoveryResult(models: <DiscoveredModel>[]);
+        discoveredModels =
+            provider.modelIds.map((id) => DiscoveredModel(id: id)).toList();
+      } else {
+        discovery = await _discovery.discover(provider, auth);
+        discoveredModels = discovery.models;
+      }
+
+      // A custom provider may expose hundreds of models, so its batch is
+      // capped just like the single-provider custom test.
+      final selected = provider.isCustom
+          ? discoveredModels.take(customProviderMaxModels).toList()
+          : discoveredModels;
 
       final models = <LiveModelResult>[];
       var stoppedEarly = false;
 
-      for (var m = 0; m < discovery.models.length; m++) {
+      for (var m = 0; m < selected.length; m++) {
         if (isCancelled?.call() ?? false) break;
-        final discovered = discovery.models[m];
+        final discovered = selected[m];
         onProgress?.call(
           AllKeysProgress(
             providerIndex: p,
             providerCount: withKeys.length,
             providerName: provider.name,
             modelIndex: m,
-            modelCount: discovery.models.length,
+            modelCount: selected.length,
             modelId: discovered.id,
           ),
         );

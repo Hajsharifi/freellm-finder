@@ -69,7 +69,12 @@ class _FakeKeys implements KeyStore {
   Future<Map<String, String>> exportAll() async => Map.of(keys);
 }
 
-ProviderInfo _provider(String slug, {bool requiresKey = true}) {
+ProviderInfo _provider(
+  String slug, {
+  bool requiresKey = true,
+  bool isCustom = false,
+  List<String> modelIds = const <String>[],
+}) {
   return ProviderInfo(
     slug: slug,
     name: slug,
@@ -78,10 +83,71 @@ ProviderInfo _provider(String slug, {bool requiresKey = true}) {
     freeModelsCount: 0,
     verifiedProtocols: const <String>[],
     requiresKey: requiresKey,
+    isCustom: isCustom,
+    modelIds: modelIds,
   );
 }
 
 void main() {
+  test('a custom provider probes at most ten models', () async {
+    final discovery = _FakeDiscovery(<String, DiscoveryResult>{
+      'custom-ollama': DiscoveryResult(
+        models: List<DiscoveredModel>.generate(
+          12,
+          (index) => DiscoveredModel(id: 'model-$index'),
+        ),
+      ),
+    });
+    final probe = _FakeProbe(<String, ProbeResult>{});
+    final keys = _FakeKeys(<String, String>{'custom-ollama': 'sk-test'});
+    final service = AllKeysProbeService(
+      discovery: discovery,
+      probe: probe,
+      keys: keys,
+    );
+
+    final result = await service.run(
+      providers: <ProviderInfo>[
+        _provider('custom-ollama', isCustom: true),
+      ],
+      catalog: const [],
+    );
+
+    expect(probe.probed, hasLength(10));
+    expect(result.liveModels, hasLength(10));
+  });
+
+  test('a custom provider with manual models is probed on those models',
+      () async {
+    final discovery = _FakeDiscovery(<String, DiscoveryResult>{
+      'custom-ollama': const DiscoveryResult(
+        models: <DiscoveredModel>[DiscoveredModel(id: 'discovered-model')],
+      ),
+    });
+    final probe = _FakeProbe(<String, ProbeResult>{});
+    final keys = _FakeKeys(<String, String>{'custom-ollama': 'sk-test'});
+    final service = AllKeysProbeService(
+      discovery: discovery,
+      probe: probe,
+      keys: keys,
+    );
+
+    final result = await service.run(
+      providers: <ProviderInfo>[
+        _provider(
+          'custom-ollama',
+          isCustom: true,
+          modelIds: const <String>['llama3.2', 'qwen2.5'],
+        ),
+      ],
+      catalog: const [],
+    );
+
+    expect(probe.probed, <String>['llama3.2', 'qwen2.5']);
+    expect(result.liveModels, hasLength(2));
+    expect(result.providers.single.discovery.error, isNull);
+  });
+
   test('probes every discovered model and sorts live models by rank', () async {
     final discovery = _FakeDiscovery(<String, DiscoveryResult>{
       'a': const DiscoveryResult(
