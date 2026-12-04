@@ -5,6 +5,7 @@ import 'package:freellm_finder/discovery/model_discovery_service.dart';
 import 'package:freellm_finder/discovery/model_probe.dart';
 import 'package:freellm_finder/keys/key_store.dart';
 import 'package:freellm_finder/probe/probe_adapter.dart';
+import 'package:freellm_finder/probe/probe_auth.dart';
 
 /// Progress of an all-keys run.
 class AllKeysProgress {
@@ -93,8 +94,12 @@ class AllKeysProbeService {
       }
     }
 
+    // A provider that needs no key is tested even without a stored one.
     final withKeys = providers
-        .where((provider) => keysBySlug.containsKey(provider.slug))
+        .where(
+          (provider) =>
+              keysBySlug.containsKey(provider.slug) || !provider.requiresKey,
+        )
         .toList();
 
     final providerResults = <ProviderDiscoveryResult>[];
@@ -103,8 +108,8 @@ class AllKeysProbeService {
     for (var p = 0; p < withKeys.length; p++) {
       if (isCancelled?.call() ?? false) break;
       final provider = withKeys[p];
-      final key = keysBySlug[provider.slug]!;
-      final discovery = await _discovery.discover(provider, key);
+      final auth = ProbeAuth.forProvider(provider, keysBySlug[provider.slug]);
+      final discovery = await _discovery.discover(provider, auth);
 
       final models = <LiveModelResult>[];
       var stoppedEarly = false;
@@ -126,7 +131,7 @@ class AllKeysProbeService {
         final result = await _probe.probe(
           provider: provider,
           modelId: discovered.id,
-          apiKey: key,
+          auth: auth,
         );
         final rank = rankModel(
           discovered.id,

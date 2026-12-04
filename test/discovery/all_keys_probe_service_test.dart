@@ -6,6 +6,7 @@ import 'package:freellm_finder/discovery/model_discovery_service.dart';
 import 'package:freellm_finder/discovery/model_probe.dart';
 import 'package:freellm_finder/keys/key_store.dart';
 import 'package:freellm_finder/probe/probe_adapter.dart';
+import 'package:freellm_finder/probe/probe_auth.dart';
 
 class _FakeDiscovery implements ModelDiscoveryService {
   _FakeDiscovery(this.results);
@@ -13,7 +14,10 @@ class _FakeDiscovery implements ModelDiscoveryService {
   final Map<String, DiscoveryResult> results;
 
   @override
-  Future<DiscoveryResult> discover(ProviderInfo provider, String apiKey) async {
+  Future<DiscoveryResult> discover(
+    ProviderInfo provider,
+    ProbeAuth auth,
+  ) async {
     return results[provider.slug] ?? const DiscoveryResult(models: []);
   }
 }
@@ -28,7 +32,7 @@ class _FakeProbe implements ModelProbe {
   Future<ProbeResult> probe({
     required ProviderInfo provider,
     required String modelId,
-    required String apiKey,
+    required ProbeAuth auth,
   }) async {
     probed.add(modelId);
     return results[modelId] ??
