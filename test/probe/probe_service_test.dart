@@ -119,8 +119,15 @@ void main() {
         isA<GeminiNativeAdapter>(),
       );
       expect(
-        ProbeService.adapterFor('OpenAI Chat Completions', 'google-gemini'),
+        ProbeService.adapterFor('', 'google-gemini'),
         isA<GeminiNativeAdapter>(),
+      );
+    });
+
+    test('an explicit format wins over the provider slug', () {
+      expect(
+        ProbeService.adapterFor('OpenAI Chat Completions', 'google-gemini'),
+        isA<OpenAiChatAdapter>(),
       );
     });
 
@@ -137,7 +144,7 @@ void main() {
         isA<CohereV2Adapter>(),
       );
       expect(
-        ProbeService.adapterFor('OpenAI Chat Completions', 'cohere'),
+        ProbeService.adapterFor('', 'cohere'),
         isA<CohereV2Adapter>(),
       );
     });
