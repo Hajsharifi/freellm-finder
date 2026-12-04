@@ -91,19 +91,37 @@ class CustomProviderRepository {
   }
 
   /// Deletes a custom provider with its key and its probe history.
+  ///
+  /// The key is removed first: when the secure storage is unavailable nothing
+  /// is deleted at all, and no orphaned key is left behind in the key store.
+  /// If the database cleanup fails afterwards, the key is written back so the
+  /// credential is not lost.
   Future<void> delete(String slug) async {
-    await _db.transaction(() async {
-      await (_db.delete(_db.customProviders)
-            ..where((table) => table.slug.equals(slug)))
-          .go();
-      await (_db.delete(_db.liveModels)
-            ..where((table) => table.providerSlug.equals(slug)))
-          .go();
-      await (_db.delete(_db.probes)
-            ..where((table) => table.rowId.like('custom:$slug:%')))
-          .go();
-    });
+    final storedKey = await _keys.read(slug);
     await _keys.delete(slug);
+    try {
+      await _db.transaction(() async {
+        await (_db.delete(_db.customProviders)
+              ..where((table) => table.slug.equals(slug)))
+            .go();
+        await (_db.delete(_db.liveModels)
+              ..where((table) => table.providerSlug.equals(slug)))
+            .go();
+        await (_db.delete(_db.probes)
+              ..where((table) => table.rowId.like('custom:$slug:%')))
+            .go();
+      });
+    } catch (_) {
+      // Put the key back so a failed delete does not lose the credential.
+      if (storedKey != null && storedKey.trim().isNotEmpty) {
+        try {
+          await _keys.save(slug, storedKey);
+        } catch (_) {
+          // The key is gone; the user can enter it again.
+        }
+      }
+      rethrow;
+    }
   }
 
   /// Builds a unique slug for [name].

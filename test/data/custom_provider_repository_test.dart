@@ -23,6 +23,22 @@ class _MemoryStorage implements SecureStorageAdapter {
   Future<Map<String, String>> readAll() async => Map<String, String>.of(_data);
 }
 
+/// Secure storage whose delete always fails.
+class _FailingDeleteStorage implements SecureStorageAdapter {
+  @override
+  Future<void> write(String key, String value) async {}
+
+  @override
+  Future<String?> read(String key) async => null;
+
+  @override
+  Future<void> delete(String key) async =>
+      throw StateError('secure storage is unavailable');
+
+  @override
+  Future<Map<String, String>> readAll() async => const <String, String>{};
+}
+
 void main() {
   setUpAll(configureSqliteForTests);
 
@@ -139,5 +155,23 @@ void main() {
     expect(await keys.read(stored.slug), isNull);
     expect(await db.select(db.liveModels).get(), isEmpty);
     expect(await db.select(db.probes).get(), isEmpty);
+  });
+
+  test('a failed key deletion leaves the provider and its data in place',
+      () async {
+    final stored = await repository.save(
+      name: 'Ollama',
+      baseUrl: 'http://192.168.1.10:11434/v1',
+      apiFormat: 'OpenAI Chat Completions',
+      modelIds: const <String>['llama3.2'],
+    );
+    final failing = CustomProviderRepository(
+      db: db,
+      keys: KeyStore(storage: _FailingDeleteStorage()),
+    );
+
+    await expectLater(failing.delete(stored.slug), throwsA(anything));
+
+    expect(await repository.watch().first, hasLength(1));
   });
 }
