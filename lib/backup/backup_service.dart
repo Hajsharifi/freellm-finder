@@ -16,9 +16,15 @@ class BackupService {
 
   static const int formatVersion = 1;
 
-  /// Serializes the probe history, and optionally the stored API keys.
+  /// Serializes the probe history, the custom providers and, optionally, the
+  /// stored API keys.
+  ///
+  /// The custom providers are exported without their API key. The key only
+  /// appears in the separate `keys` section, and only when [includeKeys] is
+  /// set.
   Future<String> export({bool includeKeys = false}) async {
     final probes = await _db.select(_db.probes).get();
+    final customProviders = await _db.select(_db.customProviders).get();
     final data = <String, dynamic>{
       'version': formatVersion,
       'exportedAt': DateTime.now().toUtc().toIso8601String(),
@@ -35,6 +41,18 @@ class BackupService {
             },
           )
           .toList(),
+      'customProviders': [
+        for (final provider in customProviders)
+          <String, dynamic>{
+            'slug': provider.slug,
+            'name': provider.name,
+            'baseUrl': provider.baseUrl,
+            'apiFormat': provider.apiFormat,
+            'modelIds': _decodeModelIds(provider.modelIds),
+            'authHeader': provider.authHeader,
+            'requiresKey': provider.requiresKey,
+          },
+      ],
     };
     if (includeKeys) {
       data['keys'] = await _keys.exportAll();
@@ -91,6 +109,70 @@ class BackupService {
       }
     }
 
+    await _importCustomProviders(decoded['customProviders']);
+
     return imported;
+  }
+
+  /// Restores the custom providers of a backup, upserting them by slug.
+  ///
+  /// The API key is never part of a backup's custom-provider section, so the
+  /// key of a restored provider stays whatever the secure storage holds.
+  Future<void> _importCustomProviders(Object? raw) async {
+    if (raw is! List) return;
+
+    for (final item in raw) {
+      if (item is! Map<String, dynamic>) continue;
+      final slug = item['slug'];
+      final name = item['name'];
+      final baseUrl = item['baseUrl'];
+      final apiFormat = item['apiFormat'];
+      if (slug is! String ||
+          slug.trim().isEmpty ||
+          name is! String ||
+          baseUrl is! String ||
+          apiFormat is! String) {
+        continue;
+      }
+
+      final modelIds = item['modelIds'];
+      final models = modelIds is List
+          ? modelIds.whereType<String>().toList()
+          : const <String>[];
+      final authHeader = item['authHeader'];
+      final requiresKey = item['requiresKey'];
+
+      final existing = await (_db.select(_db.customProviders)
+            ..where((table) => table.slug.equals(slug.trim())))
+          .getSingleOrNull();
+
+      await _db.into(_db.customProviders).insertOnConflictUpdate(
+            CustomProvidersCompanion.insert(
+              slug: slug.trim(),
+              name: name,
+              baseUrl: baseUrl,
+              apiFormat: apiFormat,
+              modelIds: jsonEncode(models),
+              authHeader: Value(
+                authHeader is String && authHeader.trim().isNotEmpty
+                    ? authHeader.trim()
+                    : null,
+              ),
+              requiresKey: Value(requiresKey is bool ? requiresKey : true),
+              createdAt: existing?.createdAt ?? DateTime.now(),
+            ),
+          );
+    }
+  }
+
+  /// Decodes the stored model list of a custom provider.
+  static List<String> _decodeModelIds(String raw) {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return const <String>[];
+      return decoded.whereType<String>().toList();
+    } on FormatException {
+      return const <String>[];
+    }
   }
 }

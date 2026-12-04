@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -76,5 +79,65 @@ void main() {
 
     expect(json, isNot(contains('sk-test-123')));
     expect(json, isNot(contains('"keys"')));
+  });
+
+  test('export/import round-trips custom providers', () async {
+    await db.into(db.customProviders).insert(
+          CustomProvidersCompanion.insert(
+            slug: 'custom-ollama',
+            name: 'Ollama',
+            baseUrl: 'http://192.168.1.10:11434/v1',
+            apiFormat: 'OpenAI Chat Completions',
+            modelIds: jsonEncode(<String>['llama3.2', 'qwen2.5']),
+            authHeader: const Value('x-api-key'),
+            requiresKey: const Value(false),
+            createdAt: DateTime.utc(2026, 12, 1),
+          ),
+        );
+
+    final json = await service.export();
+
+    final db2 = AppDatabase(NativeDatabase.memory());
+    addTearDown(db2.close);
+    final service2 = BackupService(
+      db: db2,
+      keys: KeyStore(storage: _MemoryStorage()),
+    );
+
+    await service2.import(json);
+
+    final rows = await db2.select(db2.customProviders).get();
+    expect(rows, hasLength(1));
+    final row = rows.single;
+    expect(row.slug, 'custom-ollama');
+    expect(row.name, 'Ollama');
+    expect(row.baseUrl, 'http://192.168.1.10:11434/v1');
+    expect(row.apiFormat, 'OpenAI Chat Completions');
+    expect(jsonDecode(row.modelIds), <String>['llama3.2', 'qwen2.5']);
+    expect(row.authHeader, 'x-api-key');
+    expect(row.requiresKey, isFalse);
+  });
+
+  test('the exported custom providers never contain the API key', () async {
+    await db.into(db.customProviders).insert(
+          CustomProvidersCompanion.insert(
+            slug: 'custom-ollama',
+            name: 'Ollama',
+            baseUrl: 'http://192.168.1.10:11434/v1',
+            apiFormat: 'OpenAI Chat Completions',
+            modelIds: jsonEncode(<String>['llama3.2']),
+            createdAt: DateTime.utc(2026, 12, 1),
+          ),
+        );
+    await keys.save('custom-ollama', 'sk-secret-123');
+
+    final json = await service.export(includeKeys: true);
+
+    final data = jsonDecode(json) as Map<String, dynamic>;
+    final providers = (data['customProviders'] as List).cast<Map<String, dynamic>>();
+    final provider = providers.single;
+    expect(provider.containsKey('apiKey'), isFalse);
+    expect(provider.containsKey('key'), isFalse);
+    expect(jsonEncode(provider), isNot(contains('sk-secret-123')));
   });
 }
