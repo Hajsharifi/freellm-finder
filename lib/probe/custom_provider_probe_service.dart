@@ -14,11 +14,23 @@ import 'package:freellm_finder/probe/provider_probe_service.dart';
 
 /// Probes the models of a user-defined provider.
 ///
+/// The production implementation is [CustomProviderProbeService]. Widget tests
+/// override the provider with a fake so no network request is made.
+abstract interface class CustomProviderProbeRunner {
+  /// Probes up to ten models of [provider].
+  Future<ProviderProbeSummary> run({
+    required ProviderInfo provider,
+    void Function(int done, int total)? onProgress,
+  });
+}
+
+/// Probes the models of a user-defined provider.
+///
 /// The models are the ones the user typed by hand, or the ones discovered from
 /// the provider's `/models` endpoint. At most [maxModels] models are probed,
 /// one at a time, and the batch stops on a `429` so a throttling provider is
 /// not hammered.
-class CustomProviderProbeService {
+class CustomProviderProbeService implements CustomProviderProbeRunner {
   CustomProviderProbeService({
     required AppDatabase db,
     required KeyStore keys,
@@ -42,6 +54,7 @@ class CustomProviderProbeService {
   /// Every outcome is recorded in the `Probes` table with the row ID
   /// `custom:<providerSlug>:<modelId>`. The stored API key is never included
   /// in the returned message, the technical detail or a recorded row.
+  @override
   Future<ProviderProbeSummary> run({
     required ProviderInfo provider,
     void Function(int done, int total)? onProgress,

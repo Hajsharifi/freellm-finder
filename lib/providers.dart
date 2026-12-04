@@ -344,7 +344,7 @@ final connectionCheckServiceProvider = Provider<ConnectionChecker>((ref) {
 
 /// Probes the models of a user-defined provider.
 final customProviderProbeServiceProvider =
-    Provider<CustomProviderProbeService>((ref) {
+    Provider<CustomProviderProbeRunner>((ref) {
   return CustomProviderProbeService(
     db: ref.watch(databaseProvider),
     keys: ref.watch(keyStoreProvider),

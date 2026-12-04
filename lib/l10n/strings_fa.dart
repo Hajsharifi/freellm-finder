@@ -36,6 +36,11 @@ class StringsFa {
   static const customProviderSaved = 'پرووایدر دستی ذخیره شد';
   static const customProviderSaveError = 'ذخیرهٔ پرووایدر دستی ممکن نشد';
   static const customProviderNotFound = 'پرووایدر دستی پیدا نشد';
+  static const deleteCustomProvider = 'حذف پرووایدر دستی';
+  static const deleteCustomProviderConfirm =
+      'این پرووایدر دستی، کلید آن و نتایج تستش حذف می‌شوند. ادامه می‌دهید؟';
+  static const customProviderDeleted = 'پرووایدر دستی حذف شد';
+  static const customProviderDeleteError = 'حذف پرووایدر دستی ممکن نشد';
   static const checkConnection = 'بررسی اتصال';
   static const checkingConnection = 'در حال بررسی…';
   static const fillModels = 'پر کردن فهرست مدل‌ها';

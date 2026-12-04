@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:freellm_finder/data/catalog_repository.dart';
 import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/data/provider_health.dart';
@@ -19,42 +20,75 @@ class ProvidersScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final snapshotAsync = ref.watch(catalogProvider);
     final savedAsync = ref.watch(savedKeysProvider);
+    final providers = ref.watch(effectiveProvidersProvider);
     final overrides =
         ref.watch(providerOverridesProvider).valueOrNull ?? const <String, String>{};
     final health = ref.watch(providerHealthProvider).valueOrNull;
 
     return Scaffold(
-      appBar: AppBar(title: const Text(StringsFa.providers)),
-      body: snapshotAsync.when(
+      appBar: AppBar(
+        title: const Text(StringsFa.providers),
+        actions: [
+          IconButton(
+            tooltip: StringsFa.addCustomProvider,
+            onPressed: () => context.push('/providers/custom'),
+            icon: const Icon(Icons.add),
+          ),
+        ],
+      ),
+      body: _buildBody(
+        context,
+        ref,
+        snapshotAsync: snapshotAsync,
+        providers: providers,
+        overrides: overrides,
+        health: health,
+        savedKeys: savedAsync.valueOrNull ?? const <String>{},
+      ),
+    );
+  }
+
+  /// Builds the provider list.
+  ///
+  /// The list comes from [effectiveProvidersProvider], so a user-defined
+  /// provider stays visible even when the bundled catalog fails to load.
+  Widget _buildBody(
+    BuildContext context,
+    WidgetRef ref, {
+    required AsyncValue<CatalogSnapshot> snapshotAsync,
+    required List<ProviderInfo> providers,
+    required Map<String, String> overrides,
+    required ProviderHealthSnapshot? health,
+    required Set<String> savedKeys,
+  }) {
+    if (providers.isEmpty) {
+      return snapshotAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => _ErrorState(
           onRetry: () => ref.read(catalogRepositoryProvider).refresh(),
         ),
-        data: (snapshot) {
-          if (snapshot.providers.isEmpty) {
-            return const _EmptyState();
-          }
-          final saved = savedAsync.valueOrNull ?? const <String>{};
-          return ListView.builder(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
-            itemCount: snapshot.providers.length,
-            itemBuilder: (context, index) {
-              final provider = snapshot.providers[index];
-              final override = overrides[provider.slug];
-              final effective = override == null
-                  ? provider
-                  : provider.copyWith(baseUrl: override);
-              return _ProviderCard(
-                key: ValueKey(provider.slug),
-                provider: effective,
-                models: snapshot.models,
-                hasSavedKey: saved.contains(provider.slug),
-                health: health?.forProvider(provider.slug),
-              );
-            },
-          );
-        },
-      ),
+        data: (snapshot) => const _EmptyState(),
+      );
+    }
+
+    final models = snapshotAsync.valueOrNull?.models ?? const <FreeModel>[];
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
+      itemCount: providers.length,
+      itemBuilder: (context, index) {
+        final provider = providers[index];
+        final override = overrides[provider.slug];
+        final effective = override == null
+            ? provider
+            : provider.copyWith(baseUrl: override);
+        return _ProviderCard(
+          key: ValueKey(provider.slug),
+          provider: effective,
+          models: models,
+          hasSavedKey: savedKeys.contains(provider.slug),
+          health: health?.forProvider(provider.slug),
+        );
+      },
     );
   }
 }
@@ -93,19 +127,28 @@ class _ProviderCardState extends ConsumerState<_ProviderCard> {
       _total = 0;
     });
 
+    void onProgress(int done, int total) {
+      if (!mounted) return;
+      setState(() {
+        _done = done;
+        _total = total;
+      });
+    }
+
     try {
-      final summary =
-          await ref.read(providerProbeServiceProvider).runProviderProbe(
-                provider: widget.provider,
-                models: widget.models,
-                onProgress: (done, total) {
-                  if (!mounted) return;
-                  setState(() {
-                    _done = done;
-                    _total = total;
-                  });
-                },
-              );
+      final ProviderProbeSummary summary;
+      if (widget.provider.isCustom) {
+        summary = await ref.read(customProviderProbeServiceProvider).run(
+              provider: widget.provider,
+              onProgress: onProgress,
+            );
+      } else {
+        summary = await ref.read(providerProbeServiceProvider).runProviderProbe(
+              provider: widget.provider,
+              models: widget.models,
+              onProgress: onProgress,
+            );
+      }
       if (!mounted) return;
       setState(() {
         _running = false;
@@ -118,6 +161,43 @@ class _ProviderCardState extends ConsumerState<_ProviderCard> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           const SnackBar(content: Text(StringsFa.probeUnknownError)),
+        );
+    }
+  }
+
+  /// Asks for confirmation and then deletes the custom provider.
+  Future<void> _delete() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text(StringsFa.deleteCustomProvider),
+        content: const Text(StringsFa.deleteCustomProviderConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text(StringsFa.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text(StringsFa.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    try {
+      await ref.read(customProviderRepositoryProvider).delete(widget.provider.slug);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text(StringsFa.customProviderDeleted)));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text(StringsFa.customProviderDeleteError)),
         );
     }
   }
@@ -147,7 +227,9 @@ class _ProviderCardState extends ConsumerState<_ProviderCard> {
     final theme = Theme.of(context);
     final provider = widget.provider;
     final blockedReason = _blockedReason(provider.slug);
-    final canTest = blockedReason == null && widget.hasSavedKey && !_running;
+    final canTest = blockedReason == null &&
+        (widget.hasSavedKey || !provider.requiresKey) &&
+        !_running;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -166,12 +248,27 @@ class _ProviderCardState extends ConsumerState<_ProviderCard> {
                     ),
                   ),
                 ),
+                if (provider.isCustom) const _CustomBadge(),
                 if (widget.hasSavedKey) const _SavedBadge(),
-                IconButton(
-                  tooltip: StringsFa.editBaseUrl,
-                  onPressed: () => _editBaseUrl(context),
-                  icon: const Icon(Icons.edit_outlined, size: 18),
-                ),
+                if (provider.isCustom)
+                  IconButton(
+                    tooltip: StringsFa.editCustomProvider,
+                    onPressed: () =>
+                        context.push('/providers/custom/${provider.slug}'),
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                  ),
+                if (provider.isCustom)
+                  IconButton(
+                    tooltip: StringsFa.deleteCustomProvider,
+                    onPressed: _delete,
+                    icon: const Icon(Icons.delete_outline, size: 18),
+                  ),
+                if (!provider.isCustom)
+                  IconButton(
+                    tooltip: StringsFa.editBaseUrl,
+                    onPressed: () => _editBaseUrl(context),
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                  ),
               ],
             ),
             const SizedBox(height: 6),
@@ -180,12 +277,14 @@ class _ProviderCardState extends ConsumerState<_ProviderCard> {
               runSpacing: 4,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                _StatusChip(status: provider.status),
+                if (!provider.isCustom) _StatusChip(status: provider.status),
                 if (widget.health?.preferred != null)
                   _HealthChip(region: widget.health!.preferred!),
                 if (widget.health?.hasOutage ?? false) const _OutageChip(),
                 Text(
-                  StringsFa.freeModelsCount(provider.freeModelsCount),
+                  provider.isCustom
+                      ? _customModelCount(provider)
+                      : StringsFa.freeModelsCount(provider.freeModelsCount),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -225,7 +324,7 @@ class _ProviderCardState extends ConsumerState<_ProviderCard> {
                         )
                       : const Text(StringsFa.testProvider),
                 ),
-                if (provider.apiKeyUrl != null)
+                if (!provider.isCustom && provider.apiKeyUrl != null)
                   TextButton.icon(
                     onPressed: () => _openKeyPage(provider.apiKeyUrl!),
                     icon: const Icon(Icons.open_in_new, size: 18),
@@ -241,7 +340,7 @@ class _ProviderCardState extends ConsumerState<_ProviderCard> {
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
-            ] else if (!widget.hasSavedKey) ...[
+            ] else if (!widget.hasSavedKey && provider.requiresKey) ...[
               const SizedBox(height: 6),
               Text(
                 StringsFa.providerTestNeedsKey,
@@ -309,6 +408,47 @@ class _ProviderCardState extends ConsumerState<_ProviderCard> {
       default:
         return null;
     }
+  }
+
+  /// The model count of a custom provider, or the auto-discovery hint.
+  static String _customModelCount(ProviderInfo provider) {
+    if (provider.modelIds.isEmpty) return StringsFa.customProviderAutoModels;
+    return StringsFa.freeModelsCount(provider.modelIds.length);
+  }
+}
+
+/// The badge shown next to a user-defined provider.
+class _CustomBadge extends StatelessWidget {
+  const _CustomBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: scheme.tertiaryContainer,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.edit_note,
+            size: 16,
+            color: scheme.onTertiaryContainer,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            StringsFa.customProviderStatus,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: scheme.onTertiaryContainer,
+                  fontWeight: FontWeight.w600,
+                ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

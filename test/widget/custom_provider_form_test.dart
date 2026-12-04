@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:freellm_finder/app.dart';
-import 'package:freellm_finder/data/custom_provider_repository.dart';
 import 'package:freellm_finder/data/db/app_database.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/discovery/connection_check_service.dart';
@@ -16,6 +15,7 @@ import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/probe/probe_auth.dart';
 import 'package:freellm_finder/providers.dart';
 
+import '../support/fake_custom_provider_repository.dart';
 import '../support/sqlite_test_config.dart';
 
 class _MemoryStorage implements SecureStorageAdapter {
@@ -32,39 +32,6 @@ class _MemoryStorage implements SecureStorageAdapter {
 
   @override
   Future<Map<String, String>> readAll() async => Map<String, String>.of(_data);
-}
-
-class _FakeRepository extends CustomProviderRepository {
-  _FakeRepository({required super.db, required super.keys});
-
-  final List<ProviderInfo> saved = <ProviderInfo>[];
-
-  @override
-  Future<ProviderInfo> save({
-    required String name,
-    required String baseUrl,
-    required String apiFormat,
-    required List<String> modelIds,
-    String? authHeader,
-    bool requiresKey = true,
-    String? slug,
-  }) async {
-    final provider = ProviderInfo(
-      slug: slug ?? 'custom-${name.toLowerCase()}',
-      name: name,
-      baseUrl: baseUrl,
-      status: StringsFa.customProviderStatus,
-      freeModelsCount: modelIds.length,
-      verifiedProtocols: const <String>[],
-      isCustom: true,
-      apiFormat: apiFormat,
-      modelIds: modelIds,
-      authHeader: authHeader,
-      requiresKey: requiresKey,
-    );
-    saved.add(provider);
-    return provider;
-  }
 }
 
 class _FakeConnectionCheck implements ConnectionChecker {
@@ -85,7 +52,7 @@ class _FakeConnectionCheck implements ConnectionChecker {
 }
 
 Widget _app({
-  required _FakeRepository repository,
+  required FakeCustomProviderRepository repository,
   required KeyStore keys,
   required ConnectionChecker checkService,
   String? slug,
@@ -163,7 +130,7 @@ void main() {
 
   testWidgets('the form saves a custom provider', (tester) async {
     useTallViewport(tester);
-    final repository = _FakeRepository(db: db, keys: keys);
+    final repository = FakeCustomProviderRepository(db: db, keys: keys);
     final checkService = _FakeConnectionCheck(
       const ConnectionCheckResult(addressFound: false),
     );
@@ -200,7 +167,7 @@ void main() {
   testWidgets('the connection check suggests a working base URL',
       (tester) async {
     useTallViewport(tester);
-    final repository = _FakeRepository(db: db, keys: keys);
+    final repository = FakeCustomProviderRepository(db: db, keys: keys);
     final checkService = _FakeConnectionCheck(
       const ConnectionCheckResult(
         addressFound: true,
@@ -243,7 +210,7 @@ void main() {
   testWidgets('the form fills the fields for an existing provider',
       (tester) async {
     useTallViewport(tester);
-    final repository = _FakeRepository(db: db, keys: keys);
+    final repository = FakeCustomProviderRepository(db: db, keys: keys);
     final checkService = _FakeConnectionCheck(
       const ConnectionCheckResult(addressFound: false),
     );
@@ -301,7 +268,7 @@ void main() {
   });
 
   testWidgets('a blank name blocks saving', (tester) async {    useTallViewport(tester);
-    final repository = _FakeRepository(db: db, keys: keys);
+    final repository = FakeCustomProviderRepository(db: db, keys: keys);
     final checkService = _FakeConnectionCheck(
       const ConnectionCheckResult(addressFound: false),
     );
