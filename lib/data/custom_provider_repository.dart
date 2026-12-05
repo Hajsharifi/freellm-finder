@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import 'package:freellm_finder/data/custom_provider_models.dart';
 import 'package:freellm_finder/data/db/app_database.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/keys/key_store.dart';
@@ -58,7 +59,7 @@ class CustomProviderRepository {
     final trimmedName = name.trim();
     final trimmedBaseUrl = baseUrl.trim();
     final trimmedHeader = authHeader?.trim();
-    final models = _uniqueModelIds(modelIds);
+    final models = normalizeCustomModelIds(modelIds);
 
     final targetSlug = slug?.trim().isNotEmpty == true
         ? slug!.trim()
@@ -105,12 +106,14 @@ class CustomProviderRepository {
   ///
   /// The key is removed first: when the secure storage is unavailable nothing
   /// is deleted at all, and no orphaned key is left behind in the key store.
-  /// If the database cleanup fails afterwards, the key is written back so the
-  /// credential is not lost.
+  /// If anything fails afterwards, the key is written back so the credential
+  /// is not lost. When the key cannot be written back, a
+  /// [CustomProviderKeyLostException] is thrown so the user can enter it
+  /// again.
   Future<void> delete(String slug) async {
     final storedKey = await _keys.read(slug);
-    await _keys.delete(slug);
     try {
+      await _keys.delete(slug);
       await _db.transaction(() async {
         await (_db.delete(_db.customProviders)
               ..where((table) => table.slug.equals(slug)))
@@ -135,22 +138,6 @@ class CustomProviderRepository {
       }
       rethrow;
     }
-  }
-
-  /// Trims the model IDs, drops the empty ones and removes duplicates.
-  ///
-  /// A duplicate model ID would be probed twice and would break the live-model
-  /// table, whose primary key is the provider slug plus the model ID.
-  static List<String> _uniqueModelIds(List<String> modelIds) {
-    final seen = <String>{};
-    final unique = <String>[];
-    for (final id in modelIds) {
-      final trimmed = id.trim();
-      if (trimmed.isEmpty) continue;
-      if (!seen.add(trimmed)) continue;
-      unique.add(trimmed);
-    }
-    return unique;
   }
 
   /// Builds a unique slug for [name].
@@ -194,7 +181,9 @@ class CustomProviderRepository {
     try {
       final decoded = jsonDecode(raw);
       if (decoded is! List) return const <String>[];
-      return decoded.whereType<String>().toList();
+      // A legacy row or an imported backup can still hold a duplicate, so the
+      // shared normalizer runs on every read as well as on every write.
+      return normalizeCustomModelIds(decoded.whereType<String>().toList());
     } on FormatException {
       return const <String>[];
     }

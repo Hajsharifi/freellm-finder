@@ -402,7 +402,9 @@ final effectiveProvidersProvider = Provider<List<ProviderInfo>>((ref) {
   );
 });
 
-/// Exports and imports probe history and API keys.
+/// Exports and imports the probe history, the custom providers and the keys.
+///
+/// A backup never carries an API key; the keys are exported on their own.
 final backupServiceProvider = Provider<BackupService>((ref) {
   return BackupService(
     db: ref.watch(databaseProvider),

@@ -2,11 +2,15 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart' show Value;
 
+import 'package:freellm_finder/data/custom_provider_models.dart';
 import 'package:freellm_finder/data/custom_provider_repository.dart';
 import 'package:freellm_finder/data/db/app_database.dart';
 import 'package:freellm_finder/keys/key_store.dart';
 
 /// Exports and imports the probe history, the custom providers and the keys.
+///
+/// A backup never carries an API key; the keys are exported on their own,
+/// through [exportKeys], and only when the user asks for it explicitly.
 class BackupService {
   BackupService({required AppDatabase db, required KeyStore keys})
       : _db = db,
@@ -60,16 +64,11 @@ class BackupService {
 
   /// Serializes the stored API keys on their own.
   ///
-  /// The result is a plain-text key dump, not a backup: it carries nothing
-  /// but the keys, so it can be pasted into another device. [import] restores
-  /// such a dump.
+  /// The result is a plain-text key dump: a `{providerSlug: key}` mapping and
+  /// nothing else. It is not a backup — it carries no history, no providers
+  /// and no metadata — and [import] restores such a dump.
   Future<String> exportKeys() async {
-    final data = <String, dynamic>{
-      'version': formatVersion,
-      'exportedAt': DateTime.now().toUtc().toIso8601String(),
-      'keys': await _keys.exportAll(),
-    };
-    return const JsonEncoder.withIndent('  ').convert(data);
+    return const JsonEncoder.withIndent('  ').convert(await _keys.exportAll());
   }
 
   /// Imports a backup produced by [export], or a key dump produced by
@@ -114,17 +113,38 @@ class BackupService {
 
     final keys = decoded['keys'];
     if (keys is Map<String, dynamic>) {
-      for (final entry in keys.entries) {
-        final value = entry.value;
-        if (value is String && value.trim().isNotEmpty) {
-          await _keys.save(entry.key, value);
-        }
-      }
+      await _importKeys(keys);
+    } else if (_isKeyDump(decoded)) {
+      await _importKeys(decoded);
     }
 
     await _importCustomProviders(decoded['customProviders']);
 
     return imported;
+  }
+
+  /// Whether [data] is a bare `{providerSlug: key}` dump.
+  ///
+  /// A backup always carries a version, a probe list or the custom providers,
+  /// so a map that holds nothing but strings is a key dump.
+  static bool _isKeyDump(Map<String, dynamic> data) {
+    if (data.isEmpty) return false;
+    if (data.containsKey('version') ||
+        data.containsKey('probes') ||
+        data.containsKey('customProviders')) {
+      return false;
+    }
+    return data.values.every((value) => value is String);
+  }
+
+  /// Writes every non-empty key of [keys] to the secure storage.
+  Future<void> _importKeys(Map<String, dynamic> keys) async {
+    for (final entry in keys.entries) {
+      final value = entry.value;
+      if (value is String && value.trim().isNotEmpty) {
+        await _keys.save(entry.key, value);
+      }
+    }
   }
 
   /// Restores the custom providers of a backup, upserting them by slug.
@@ -151,7 +171,7 @@ class BackupService {
 
       final modelIds = item['modelIds'];
       final models = modelIds is List
-          ? modelIds.whereType<String>().toList()
+          ? normalizeCustomModelIds(modelIds.whereType<String>().toList())
           : const <String>[];
       final authHeader = item['authHeader'];
       final requiresKey = item['requiresKey'];

@@ -221,7 +221,8 @@ class _ProviderErrors extends StatelessWidget {
         .toList();
     final failures = result.providers
         .where((provider) =>
-            provider.discovery.error == null && provider.failedCount > 0)
+            provider.discovery.error == null &&
+            provider.models.any((model) => !model.result.ok))
         .toList();
     final truncated = result.providers
         .where((provider) =>
@@ -287,26 +288,42 @@ class _ProviderErrors extends StatelessWidget {
               for (final provider in failures) ...[
                 Text(
                   '${provider.provider.name}: '
-                  '${StringsFa.probeFailedCount(provider.failedCount)}',
-                  style: style(foreground),
-                ),
-                if (provider.failureDetail != null &&
-                    provider.failureDetail!.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2, bottom: 6),
-                    child: Text(
-                      provider.failureDetail!,
-                      style:
-                          style(foreground)?.copyWith(fontFamily: 'monospace'),
-                    ),
+                  '${StringsFa.probeFailedCount(provider.models.where((model) => !model.result.ok).length)}',
+                  style: style(foreground)?.copyWith(
+                    fontWeight: FontWeight.w600,
                   ),
+                ),
+                // Every failed model is named, with the reason it failed: the
+                // user has to know which model to drop and which key to fix.
+                for (final model in provider.models)
+                  if (!model.result.ok)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        '• ${model.modelId}: ${model.result.message}'
+                        '${_statusSuffix(model.result.httpStatus)}',
+                        style: style(foreground),
+                      ),
+                    ),
+                for (final model in provider.models)
+                  if (!model.result.ok &&
+                      model.result.technicalDetail != null &&
+                      model.result.technicalDetail!.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2, bottom: 6),
+                      child: Text(
+                        model.result.technicalDetail!,
+                        style: style(foreground)
+                            ?.copyWith(fontFamily: 'monospace'),
+                      ),
+                    ),
               ],
               for (final provider in truncated)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Text(
                     '${provider.provider.name}: '
-                    '${StringsFa.probeTruncated(provider.models.length, provider.availableModelCount)}',
+                    '${StringsFa.probeTruncated(provider.selectedModelCount, provider.availableModelCount)}',
                     style: style(foreground),
                   ),
                 ),
@@ -315,7 +332,7 @@ class _ProviderErrors extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Text(
                     '${provider.provider.name}: '
-                    '${StringsFa.probeStoppedByRateLimit}',
+                    '${StringsFa.probeStoppedByRateLimit(provider.models.length)}',
                     style: style(foreground),
                   ),
                 ),
@@ -336,6 +353,10 @@ class _ProviderErrors extends StatelessWidget {
       ),
     );
   }
+
+  /// The HTTP status of a failed probe, when there is one.
+  static String _statusSuffix(int? status) =>
+      status == null ? '' : ' (HTTP $status)';
 }
 
 class _LiveModelTile extends StatelessWidget {

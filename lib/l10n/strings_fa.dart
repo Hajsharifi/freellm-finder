@@ -126,12 +126,13 @@ class StringsFa {
   /// How many probed models of a provider did not answer.
   static String probeFailedCount(int count) => '$count مدل تست شد و جواب نداد';
 
-  /// How many of the available models were actually tested.
-  static String probeTruncated(int tested, int available) =>
-      'فقط $tested مدل از $available مدل تست شد';
+  /// How many of the available models the batch cap selected.
+  static String probeTruncated(int selected, int available) =>
+      'فقط $selected مدل از $available مدل انتخاب شد';
 
   /// The batch was stopped by the provider's rate limit.
-  static const probeStoppedByRateLimit = 'به‌خاطر محدودیت نرخ (429) متوقف شد';
+  static String probeStoppedByRateLimit(int tested) =>
+      'به‌خاطر محدودیت نرخ (429) بعد از $tested مدل متوقف شد';
   static const manageKeys = 'مدیریت کلیدها';
   static const technicalDetails = 'جزئیات فنی';
   static const probeStage = 'مرحله';

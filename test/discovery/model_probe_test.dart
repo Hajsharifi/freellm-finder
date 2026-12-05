@@ -133,4 +133,28 @@ void main() {
     expect(result.technicalDetail, isNot(contains('sk-test')));
     expect(result.technicalDetail, contains('***'));
   });
+
+  test('a Gemini key with a space is redacted in its query-encoded form',
+      () async {
+    // The Gemini endpoint carries the key in the query string, where a space
+    // becomes `+` instead of `%20`.
+    const key = 'has space';
+    final fake = FakeHttpClientAdapter(
+      (options, body) async => jsonResponse(<String, dynamic>{
+        'error': 'invalid key has+space',
+      }, 401),
+    );
+
+    final result = await ModelProbe(dio: dioWith(fake)).probe(
+      provider: _provider(apiFormat: 'Gemini generateContent'),
+      modelId: 'gemini-2.0-flash',
+      auth: ProbeAuth.bearer(key),
+    );
+
+    expect(result.ok, isFalse);
+    expect(result.technicalDetail, isNotNull);
+    expect(result.technicalDetail, isNot(contains('has space')));
+    expect(result.technicalDetail, isNot(contains('has+space')));
+    expect(result.technicalDetail, contains('***'));
+  });
 }

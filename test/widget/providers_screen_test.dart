@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:freellm_finder/app.dart';
 import 'package:freellm_finder/data/catalog_repository.dart';
+import 'package:freellm_finder/data/custom_provider_repository.dart';
 import 'package:freellm_finder/data/db/app_database.dart';
 import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
@@ -515,6 +516,81 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.deleted, <String>['custom-ollama']);
+  });
+
+  testWidgets('a key that cannot be restored is reported to the user',
+      (tester) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repository = FakeCustomProviderRepository(
+      db: db,
+      keys: KeyStore(storage: _MemoryStorage()),
+    );
+    repository.deleteError = const CustomProviderKeyLostException();
+
+    await tester.pumpWidget(
+      _app(
+        snapshot: _snapshot(providers: const [_ollama]),
+        runner: _noopRunner(),
+        providers: const [_ollama],
+        repository: repository,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.delete_outline));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(StringsFa.delete));
+    await tester.pumpAndSettle();
+
+    expect(
+        find.text(StringsFa.customProviderDeleteKeyLostError), findsOneWidget);
+  });
+
+  testWidgets('a lost key is still reported when the card is gone',
+      (tester) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repository = FakeCustomProviderRepository(
+      db: db,
+      keys: KeyStore(storage: _MemoryStorage()),
+    );
+    final gate = Completer<void>();
+    repository.deleteGate = gate;
+    repository.deleteError = const CustomProviderKeyLostException();
+
+    await tester.pumpWidget(
+      _app(
+        snapshot: _snapshot(providers: const [_ollama]),
+        runner: _noopRunner(),
+        providers: const [_ollama],
+        repository: repository,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.delete_outline));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(StringsFa.delete));
+    await tester.pump();
+
+    // The provider card disappears while the delete is still running.
+    await tester.pumpWidget(
+      _app(
+        snapshot: _snapshot(),
+        runner: _noopRunner(),
+        providers: const [],
+        repository: repository,
+      ),
+    );
+    await tester.pump();
+
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    // The message still reaches the user: the messenger belongs to the app.
+    expect(
+        find.text(StringsFa.customProviderDeleteKeyLostError), findsOneWidget);
   });
 
   testWidgets('custom providers stay visible when the catalog fails',

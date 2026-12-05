@@ -189,8 +189,13 @@ void main() {
     );
 
     final provider = result.providers.single;
-    expect(provider.failedCount, 2);
-    expect(provider.failureDetail, contains('401'));
+    final failed = provider.models.where((model) => !model.result.ok).toList();
+    expect(failed, hasLength(2));
+    expect(
+      failed.map((model) => model.modelId),
+      containsAll(<String>['llama3.2', 'qwen2.5']),
+    );
+    expect(failed.first.result.technicalDetail, contains('401'));
     expect(provider.discovery.error, isNull);
   });
 
@@ -219,6 +224,7 @@ void main() {
     final provider = result.providers.single;
     expect(provider.availableModelCount, 12);
     expect(provider.truncated, isTrue);
+    expect(provider.selectedModelCount, 10);
     expect(provider.models, hasLength(10));
   });
 
@@ -340,6 +346,45 @@ void main() {
 
     expect(probe.probed, ['m1', 'm2']);
     expect(result.providers.single.stoppedEarly, isTrue);
+  });
+
+  test('a rate limit keeps the selected count apart from the probed count',
+      () async {
+    final discovery = _FakeDiscovery(<String, DiscoveryResult>{
+      'custom-ollama': DiscoveryResult(
+        models: List<DiscoveredModel>.generate(
+          12,
+          (index) => DiscoveredModel(id: 'model-$index'),
+        ),
+      ),
+    });
+    final probe = _FakeProbe(<String, ProbeResult>{
+      'model-2': const ProbeResult(
+        ok: false,
+        message: 'rate',
+        latency: Duration(milliseconds: 10),
+        httpStatus: 429,
+      ),
+    });
+    final keys = _FakeKeys(<String, String>{'custom-ollama': 'sk-test'});
+    final service = AllKeysProbeService(
+      discovery: discovery,
+      probe: probe,
+      keys: keys,
+    );
+
+    final result = await service.run(
+      providers: <ProviderInfo>[_provider('custom-ollama', isCustom: true)],
+      catalog: const [],
+    );
+
+    final provider = result.providers.single;
+    // The cap selected ten models, the rate limit stopped the run after three.
+    expect(provider.selectedModelCount, 10);
+    expect(provider.availableModelCount, 12);
+    expect(provider.truncated, isTrue);
+    expect(provider.models, hasLength(3));
+    expect(provider.stoppedEarly, isTrue);
   });
 
   test('skips providers without a saved key', () async {

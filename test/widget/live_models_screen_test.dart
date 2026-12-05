@@ -8,10 +8,12 @@ import 'package:freellm_finder/data/db/app_database.dart';
 import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/discovery/all_keys_probe_service.dart';
+import 'package:freellm_finder/discovery/coding_rank.dart';
 import 'package:freellm_finder/discovery/model_discovery_service.dart'
     show DiscoveredModel, DiscoveryResult;
 import 'package:freellm_finder/features/live/live_models_screen.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
+import 'package:freellm_finder/probe/probe_adapter.dart';
 import 'package:freellm_finder/providers.dart';
 
 import '../support/sqlite_test_config.dart';
@@ -175,18 +177,43 @@ void main() {
     );
   });
 
-  testWidgets('a provider whose models all failed is reported', (tester) async {
+  testWidgets('every failed model is named with its own reason',
+      (tester) async {
     final service = _FakeAllKeys(
       const AllKeysResult(
         providers: <ProviderDiscoveryResult>[
           ProviderDiscoveryResult(
             provider: _custom,
             discovery: DiscoveryResult(models: <DiscoveredModel>[]),
-            models: <LiveModelResult>[],
+            models: <LiveModelResult>[
+              LiveModelResult(
+                provider: _custom,
+                modelId: 'llama3.2',
+                result: ProbeResult(
+                  ok: false,
+                  message: 'کلید نامعتبر است',
+                  latency: Duration(milliseconds: 12),
+                  httpStatus: 401,
+                  technicalDetail: 'HTTP 401',
+                ),
+                rank: CodingRank(score: 40, source: 'family'),
+              ),
+              LiveModelResult(
+                provider: _custom,
+                modelId: 'qwen2.5',
+                result: ProbeResult(
+                  ok: false,
+                  message: 'مدل یافت نشد',
+                  latency: Duration(milliseconds: 30),
+                  httpStatus: 404,
+                  technicalDetail: 'HTTP 404',
+                ),
+                rank: CodingRank(score: 20, source: 'family'),
+              ),
+            ],
             stoppedEarly: false,
             availableModelCount: 2,
-            failedCount: 2,
-            failureDetail: 'HTTP 401',
+            selectedModelCount: 2,
           ),
         ],
         liveModels: <LiveModelResult>[],
@@ -201,9 +228,67 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.textContaining('Ollama'), findsWidgets);
-    expect(find.textContaining('2'), findsWidgets);
-    expect(find.textContaining('HTTP 401'), findsOneWidget);
+    // Both model IDs are named, each with its own status.
+    expect(find.textContaining('llama3.2'), findsWidgets);
+    expect(find.textContaining('qwen2.5'), findsWidgets);
+    expect(find.textContaining('401'), findsWidgets);
+    expect(find.textContaining('404'), findsWidgets);
+  });
+
+  testWidgets('the model cap and the rate limit are reported separately',
+      (tester) async {
+    final service = _FakeAllKeys(
+      const AllKeysResult(
+        providers: <ProviderDiscoveryResult>[
+          ProviderDiscoveryResult(
+            provider: _custom,
+            discovery: DiscoveryResult(models: <DiscoveredModel>[]),
+            models: <LiveModelResult>[
+              LiveModelResult(
+                provider: _custom,
+                modelId: 'model-0',
+                result: ProbeResult(
+                  ok: true,
+                  message: 'ok',
+                  latency: Duration(milliseconds: 12),
+                ),
+                rank: CodingRank(score: 40, source: 'family'),
+              ),
+              LiveModelResult(
+                provider: _custom,
+                modelId: 'model-1',
+                result: ProbeResult(
+                  ok: false,
+                  message: 'rate',
+                  latency: Duration(milliseconds: 30),
+                  httpStatus: 429,
+                ),
+                rank: CodingRank(score: 20, source: 'family'),
+              ),
+            ],
+            stoppedEarly: true,
+            availableModelCount: 12,
+            selectedModelCount: 10,
+            truncated: true,
+          ),
+        ],
+        liveModels: <LiveModelResult>[],
+      ),
+    );
+    await tester.pumpWidget(
+      _app(rows: const [], customProviders: const [_custom], service: service),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(StringsFa.testAllKeys));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    // The cap says how many of the available models were selected, the rate
+    // limit says how many were actually tested before the stop.
+    expect(find.textContaining('10'), findsWidgets);
+    expect(find.textContaining('12'), findsWidgets);
+    expect(find.textContaining('429'), findsWidgets);
   });
 
   testWidgets('custom provider names are shown next to live models',

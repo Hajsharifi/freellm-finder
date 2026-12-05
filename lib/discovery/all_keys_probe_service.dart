@@ -7,7 +7,6 @@ import 'package:freellm_finder/discovery/model_probe.dart';
 import 'package:freellm_finder/keys/key_store.dart';
 import 'package:freellm_finder/probe/probe_adapter.dart';
 import 'package:freellm_finder/probe/probe_auth.dart';
-import 'package:freellm_finder/probe/probe_redaction.dart';
 
 /// Progress of an all-keys run.
 class AllKeysProgress {
@@ -51,27 +50,28 @@ class ProviderDiscoveryResult {
     required this.models,
     required this.stoppedEarly,
     this.availableModelCount = 0,
+    this.selectedModelCount = 0,
     this.truncated = false,
-    this.failedCount = 0,
-    this.failureDetail,
   });
 
   final ProviderInfo provider;
   final DiscoveryResult discovery;
+
+  /// Every model that was probed, with its outcome.
+  ///
+  /// The failed ones are the models the user has to look at, so the UI reads
+  /// them from here instead of keeping a second copy of the outcome.
   final List<LiveModelResult> models;
   final bool stoppedEarly;
 
   /// How many models the provider offered before the batch cap.
   final int availableModelCount;
 
+  /// How many models the batch cap selected for the probe.
+  final int selectedModelCount;
+
   /// Whether the batch cap cut the model list short.
   final bool truncated;
-
-  /// How many of the probed models failed.
-  final int failedCount;
-
-  /// A redacted summary of the first failure, for the user.
-  final String? failureDetail;
 }
 
 /// Aggregated result of testing every saved key.
@@ -181,7 +181,6 @@ class AllKeysProbeService {
         }
       }
 
-      final failures = models.where((model) => !model.result.ok).toList();
       providerResults.add(
         ProviderDiscoveryResult(
           provider: provider,
@@ -189,11 +188,8 @@ class AllKeysProbeService {
           models: models,
           stoppedEarly: stoppedEarly,
           availableModelCount: offered.length,
+          selectedModelCount: selected.length,
           truncated: offered.length > selected.length,
-          failedCount: failures.length,
-          failureDetail: failures.isEmpty
-              ? null
-              : _failureDetail(failures.first, auth.apiKey),
         ),
       );
     }
@@ -204,22 +200,12 @@ class AllKeysProbeService {
 
   /// Removes duplicate model IDs while keeping the order of first appearance.
   static List<DiscoveredModel> _uniqueModels(List<DiscoveredModel> models) {
-    final seen = <String>{};
-    final unique = <DiscoveredModel>[];
-    for (final model in models) {
-      if (!seen.add(model.id)) continue;
-      unique.add(model);
-    }
-    return unique;
-  }
-
-  /// Builds a short, redacted summary of a failed probe.
-  static String _failureDetail(LiveModelResult model, String apiKey) {
-    final detail = model.result.technicalDetail;
-    final message = model.result.message;
-    final text = detail == null || detail.isEmpty ? message : detail;
-    final redacted = redactSecret(text, apiKey);
-    final status = model.result.httpStatus;
-    return status == null ? redacted : '$redacted (HTTP $status)';
+    final ids = normalizeCustomModelIds(
+      models.map((model) => model.id).toList(),
+    );
+    final byId = <String, DiscoveredModel>{
+      for (final model in models) model.id: model,
+    };
+    return [for (final id in ids) byId[id]!];
   }
 }

@@ -187,7 +187,10 @@ void main() {
 
     expect(clipboard, isNotEmpty);
     final data = jsonDecode(clipboard) as Map<String, dynamic>;
-    expect(data.keys, <String>['version', 'exportedAt', 'keys']);
-    expect(data['keys'], <String, String>{'openrouter': 'sk-secret-123'});
+    // The key dump is a bare `{slug: key}` mapping and nothing else.
+    expect(data, <String, String>{'openrouter': 'sk-secret-123'});
+    expect(data.containsKey('version'), isFalse);
+    expect(data.containsKey('exportedAt'), isFalse);
+    expect(data.containsKey('probes'), isFalse);
   });
 }

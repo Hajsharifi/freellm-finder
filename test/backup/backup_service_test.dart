@@ -101,7 +101,12 @@ void main() {
 
     final data = jsonDecode(await service.exportKeys()) as Map<String, dynamic>;
 
-    expect(data.keys, <String>['version', 'exportedAt', 'keys']);
+    // Only the `{slug: key}` mapping: no version, no timestamp, no history.
+    expect(data, <String, String>{'openrouter': 'sk-test-123'});
+    expect(data.containsKey('version'), isFalse);
+    expect(data.containsKey('exportedAt'), isFalse);
+    expect(data.containsKey('probes'), isFalse);
+    expect(data.containsKey('customProviders'), isFalse);
   });
 
   test('the backup omits the keys section', () async {
@@ -148,6 +153,33 @@ void main() {
     expect(jsonDecode(row.modelIds), <String>['llama3.2', 'qwen2.5']);
     expect(row.authHeader, 'x-api-key');
     expect(row.requiresKey, isFalse);
+  });
+
+  test('an import stores each model ID once', () async {
+    final json = jsonEncode(<String, dynamic>{
+      'version': 1,
+      'customProviders': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'slug': 'custom-ollama',
+          'name': 'Ollama',
+          'baseUrl': 'http://192.168.1.10:11434/v1',
+          'apiFormat': 'OpenAI Chat Completions',
+          'modelIds': <String>['llama3.2', 'llama3.2', ' qwen2.5 ', ''],
+        },
+      ],
+    });
+
+    final db2 = AppDatabase(NativeDatabase.memory());
+    addTearDown(db2.close);
+    final service2 = BackupService(
+      db: db2,
+      keys: KeyStore(storage: _MemoryStorage()),
+    );
+
+    await service2.import(json);
+
+    final rows = await db2.select(db2.customProviders).get();
+    expect(jsonDecode(rows.single.modelIds), <String>['llama3.2', 'qwen2.5']);
   });
 
   test('an import ignores a provider outside the custom namespace', () async {

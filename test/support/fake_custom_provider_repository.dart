@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:freellm_finder/data/custom_provider_repository.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
@@ -18,6 +20,14 @@ class FakeCustomProviderRepository extends CustomProviderRepository {
 
   /// Slugs passed to [delete], in call order.
   final List<String> deleted = <String>[];
+
+  /// When set, [delete] waits for this completer before it returns.
+  ///
+  /// Used to unmount the provider card while the delete is still running.
+  Completer<void>? deleteGate;
+
+  /// The error thrown by [delete], when it should fail.
+  Object? deleteError;
 
   @override
   Future<ProviderInfo> save({
@@ -50,5 +60,8 @@ class FakeCustomProviderRepository extends CustomProviderRepository {
   @override
   Future<void> delete(String slug) async {
     deleted.add(slug);
+    await deleteGate?.future;
+    final error = deleteError;
+    if (error != null) throw error;
   }
 }

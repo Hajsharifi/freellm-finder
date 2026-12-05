@@ -8,6 +8,24 @@ import 'package:freellm_finder/l10n/strings_fa.dart';
 /// so one provider cannot hammer its endpoint.
 const int customProviderMaxModels = 10;
 
+/// Trims the model IDs, drops the empty ones and removes the duplicates.
+///
+/// A duplicate model ID would be probed twice and would break the live-model
+/// table, whose primary key is the provider slug plus the model ID. Every
+/// path that turns a model list into a list of probes goes through here, so a
+/// legacy row or an imported backup cannot smuggle a duplicate in.
+List<String> normalizeCustomModelIds(List<String> modelIds) {
+  final seen = <String>{};
+  final unique = <String>[];
+  for (final id in modelIds) {
+    final trimmed = id.trim();
+    if (trimmed.isEmpty) continue;
+    if (!seen.add(trimmed)) continue;
+    unique.add(trimmed);
+  }
+  return unique;
+}
+
 /// The slug and model ID of a custom provider's probe-history row.
 ///
 /// Returns null when [rowId] is not a custom-provider row ID.

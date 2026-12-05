@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -55,6 +57,32 @@ class _ReadOnlyStorage implements SecureStorageAdapter {
 
   @override
   Future<void> delete(String key) async => _data.remove(key);
+
+  @override
+  Future<Map<String, String>> readAll() async => Map<String, String>.of(_data);
+}
+
+/// Secure storage whose delete always fails but keeps its value.
+class _DeleteFailsStorage implements SecureStorageAdapter {
+  _DeleteFailsStorage(this._data);
+
+  final Map<String, String> _data;
+
+  /// The keys that were written back.
+  final List<String> written = <String>[];
+
+  @override
+  Future<void> write(String key, String value) async {
+    written.add(key);
+    _data[key] = value;
+  }
+
+  @override
+  Future<String?> read(String key) async => _data[key];
+
+  @override
+  Future<void> delete(String key) async =>
+      throw StateError('secure storage is unavailable');
 
   @override
   Future<Map<String, String>> readAll() async => Map<String, String>.of(_data);
@@ -250,5 +278,51 @@ void main() {
     await expectLater(failing.delete(stored.slug), throwsA(anything));
 
     expect(await repository.watch().first, hasLength(1));
+  });
+
+  test('a failed key deletion writes the key back', () async {
+    final stored = await repository.save(
+      name: 'Ollama',
+      baseUrl: 'http://192.168.1.10:11434/v1',
+      apiFormat: 'OpenAI Chat Completions',
+      modelIds: const <String>['llama3.2'],
+    );
+    final storage = _DeleteFailsStorage(<String, String>{
+      'api_key_${stored.slug}': 'sk-test-123',
+    });
+    final failing = CustomProviderRepository(
+      db: db,
+      keys: KeyStore(storage: storage),
+    );
+
+    await expectLater(failing.delete(stored.slug), throwsA(anything));
+
+    // The key was written back, so the credential is not lost.
+    expect(storage.written, contains('api_key_${stored.slug}'));
+    expect(
+      await KeyStore(storage: storage).read(stored.slug),
+      'sk-test-123',
+    );
+    expect(await repository.watch().first, hasLength(1));
+  });
+
+  test('a legacy row with duplicate model IDs is read once', () async {
+    await db.into(db.customProviders).insert(
+          CustomProvidersCompanion.insert(
+            slug: 'custom-legacy',
+            name: 'Legacy',
+            baseUrl: 'http://192.168.1.10:11434/v1',
+            apiFormat: 'OpenAI Chat Completions',
+            modelIds: jsonEncode(
+              const <String>['llama3.2', 'llama3.2', ' qwen2.5 ', ''],
+            ),
+            createdAt: DateTime.utc(2026, 12, 1),
+          ),
+        );
+
+    final emitted = await repository.watch().first;
+
+    expect(emitted.single.modelIds, <String>['llama3.2', 'qwen2.5']);
+    expect(emitted.single.freeModelsCount, 2);
   });
 }

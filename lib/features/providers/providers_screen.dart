@@ -162,6 +162,10 @@ class _ProviderCardState extends ConsumerState<_ProviderCard> {
 
   /// Asks for confirmation and then deletes the custom provider.
   Future<void> _delete() async {
+    // The messenger is taken before any await: it lives in the app, so the
+    // message still reaches the user when this card is gone by then.
+    final messenger = ScaffoldMessenger.of(context);
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -185,22 +189,19 @@ class _ProviderCardState extends ConsumerState<_ProviderCard> {
       await ref
           .read(customProviderRepositoryProvider)
           .delete(widget.provider.slug);
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
+      messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
             const SnackBar(content: Text(StringsFa.customProviderDeleted)));
     } on CustomProviderKeyLostException {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
+      messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
           const SnackBar(
               content: Text(StringsFa.customProviderDeleteKeyLostError)),
         );
     } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
+      messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
           const SnackBar(content: Text(StringsFa.customProviderDeleteError)),

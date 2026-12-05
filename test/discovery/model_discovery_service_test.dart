@@ -110,6 +110,48 @@ void main() {
     expect(result.technicalDetail, contains('***'));
   });
 
+  test('a key with a quote is redacted in its JSON-escaped form', () async {
+    // The response body is JSON encoded, so the key shows up with its quote
+    // escaped: the raw key does not match it any more.
+    const key = r'pa$$"word';
+    final fake = FakeHttpClientAdapter(
+      (options, body) async => jsonResponse(<String, dynamic>{
+        'error': 'invalid key $key',
+      }, 401),
+    );
+    final service = ModelDiscoveryService(dio: dioWith(fake));
+
+    final result = await service.discover(
+      _provider(slug: 'openai', baseUrl: 'https://api.openai.com/v1'),
+      ProbeAuth.bearer(key),
+    );
+
+    expect(result.ok, isFalse);
+    expect(result.technicalDetail, isNotNull);
+    expect(result.technicalDetail, isNot(contains(r'pa$$')));
+    expect(result.technicalDetail, contains('***'));
+  });
+
+  test('a key with a backslash is redacted in its JSON-escaped form', () async {
+    const key = r'back\slash';
+    final fake = FakeHttpClientAdapter(
+      (options, body) async => jsonResponse(<String, dynamic>{
+        'error': 'invalid key $key',
+      }, 401),
+    );
+    final service = ModelDiscoveryService(dio: dioWith(fake));
+
+    final result = await service.discover(
+      _provider(slug: 'openai', baseUrl: 'https://api.openai.com/v1'),
+      ProbeAuth.bearer(key),
+    );
+
+    expect(result.ok, isFalse);
+    expect(result.technicalDetail, isNotNull);
+    expect(result.technicalDetail, isNot(contains(r'back')));
+    expect(result.technicalDetail, contains('***'));
+  });
+
   test('Cohere discovery filters by the chat endpoint', () async {
     final fake = FakeHttpClientAdapter(
       (options, body) async => jsonResponse(<String, dynamic>{

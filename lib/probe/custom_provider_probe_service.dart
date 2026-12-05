@@ -74,7 +74,9 @@ class CustomProviderProbeService implements CustomProviderProbeRunner {
 
     final List<String> modelIds;
     if (provider.modelIds.isNotEmpty) {
-      modelIds = provider.modelIds;
+      // A legacy row or an imported backup can still hold a duplicate; the
+      // shared normalizer keeps every path to a single probe per model.
+      modelIds = normalizeCustomModelIds(provider.modelIds);
     } else {
       final discovery = await _discovery.discover(provider, auth);
       if (!discovery.ok) {
@@ -86,7 +88,9 @@ class CustomProviderProbeService implements CustomProviderProbeRunner {
           technicalDetail: discovery.technicalDetail,
         );
       }
-      modelIds = discovery.models.map((model) => model.id).toList();
+      modelIds = normalizeCustomModelIds(
+        discovery.models.map((model) => model.id).toList(),
+      );
     }
 
     final selected = modelIds.take(maxModels).toList();
