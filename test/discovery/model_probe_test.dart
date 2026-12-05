@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/discovery/model_probe.dart';
+import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/probe/probe_auth.dart';
 
 import '../probe/fake_http_client_adapter.dart';
@@ -132,6 +133,44 @@ void main() {
     expect(result.technicalDetail, isNotNull);
     expect(result.technicalDetail, isNot(contains('sk-test')));
     expect(result.technicalDetail, contains('***'));
+  });
+
+  test('a 403 says the key has no access, not a generic provider error',
+      () async {
+    final fake = FakeHttpClientAdapter(
+      (options, body) async =>
+          jsonResponse(<String, dynamic>{'error': 'forbidden'}, 403),
+    );
+
+    final result = await ModelProbe(dio: dioWith(fake)).probe(
+      provider: _provider(),
+      modelId: 'llama3.2',
+      auth: ProbeAuth.bearer('sk-test'),
+    );
+
+    expect(result.ok, isFalse);
+    expect(result.httpStatus, 403);
+    expect(result.message, StringsFa.probeNoAccess);
+    expect(result.message, isNot(StringsFa.probeStatusError(403)));
+  });
+
+  test('a 404 says the model was not found, not a generic provider error',
+      () async {
+    final fake = FakeHttpClientAdapter(
+      (options, body) async =>
+          jsonResponse(<String, dynamic>{'error': 'no such model'}, 404),
+    );
+
+    final result = await ModelProbe(dio: dioWith(fake)).probe(
+      provider: _provider(),
+      modelId: 'llama3.2',
+      auth: ProbeAuth.bearer('sk-test'),
+    );
+
+    expect(result.ok, isFalse);
+    expect(result.httpStatus, 404);
+    expect(result.message, StringsFa.probeModelNotFound);
+    expect(result.message, isNot(StringsFa.probeStatusError(404)));
   });
 
   test('a Gemini key with a space is redacted in its query-encoded form',

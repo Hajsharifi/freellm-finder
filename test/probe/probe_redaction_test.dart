@@ -42,6 +42,22 @@ void main() {
     expect(redactSecret('url?key=a%2Fb%2Bc', key), 'url?key=***');
   });
 
+  test('a key with a slash is replaced in a lower-case percent-encoded form',
+      () {
+    // Percent-encoding is case-insensitive for its hex digits, so a provider
+    // that echoes `a%2fb` hides the key just as well as `a%2Fb`.
+    const key = 'a/b+c';
+
+    expect(redactSecret('url?key=a%2fb%2bc', key), 'url?key=***');
+  });
+
+  test('a key with a slash is replaced in a mixed-case percent-encoded form',
+      () {
+    const key = 'a/b+c';
+
+    expect(redactSecret('url?key=a%2Fb%2bc', key), 'url?key=***');
+  });
+
   test('the longest variant is replaced first', () {
     const key = r'\';
 

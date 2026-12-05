@@ -280,6 +280,61 @@ void main() {
     expect(find.textContaining('404'), findsWidgets);
   });
 
+  testWidgets('the report tells a refused key and a missing model apart',
+      (tester) async {
+    final service = _FakeAllKeys(
+      const AllKeysResult(
+        providers: <ProviderDiscoveryResult>[
+          ProviderDiscoveryResult(
+            provider: _custom,
+            discovery: DiscoveryResult(models: <DiscoveredModel>[]),
+            models: <LiveModelResult>[
+              LiveModelResult(
+                provider: _custom,
+                modelId: 'llama3.2',
+                result: ProbeResult(
+                  ok: false,
+                  message: StringsFa.probeNoAccess,
+                  latency: Duration(milliseconds: 12),
+                  httpStatus: 403,
+                ),
+                rank: CodingRank(score: 40, source: 'family'),
+              ),
+              LiveModelResult(
+                provider: _custom,
+                modelId: 'qwen2.5',
+                result: ProbeResult(
+                  ok: false,
+                  message: StringsFa.probeModelNotFound,
+                  latency: Duration(milliseconds: 30),
+                  httpStatus: 404,
+                ),
+                rank: CodingRank(score: 20, source: 'family'),
+              ),
+            ],
+            stoppedEarly: false,
+            availableModelCount: 2,
+            selectedModelCount: 2,
+          ),
+        ],
+        liveModels: <LiveModelResult>[],
+      ),
+    );
+    await tester.pumpWidget(
+      _app(rows: const [], customProviders: const [_custom], service: service),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(StringsFa.testAllKeys));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    // The two failures have to be told apart: one is the key, the other is
+    // the model. A generic provider error for both would hide the cause.
+    expect(find.textContaining(StringsFa.probeNoAccess), findsWidgets);
+    expect(find.textContaining(StringsFa.probeModelNotFound), findsWidgets);
+  });
+
   testWidgets('the model cap and the rate limit are reported separately',
       (tester) async {
     final service = _FakeAllKeys(

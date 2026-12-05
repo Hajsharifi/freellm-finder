@@ -408,6 +408,93 @@ void main() {
     expect(await db.select(db.customProviders).get(), isEmpty);
   });
 
+  test('the history export never copies a key out of a probe row', () async {
+    await keys.save('openrouter', 'sk-secret-123');
+    await db.into(db.probes).insert(
+          ProbesCompanion.insert(
+            rowId: '/models/a/1',
+            ok: false,
+            message: 'invalid key sk-secret-123',
+            latencyMs: 10,
+            probedAt: DateTime.utc(2026, 12, 1),
+            technicalDetail: const Value('body: sk-secret-123'),
+          ),
+        );
+
+    final json = await service.export();
+
+    expect(json, isNot(contains('sk-secret-123')));
+  });
+
+  test('the import never stores a key inside a probe message', () async {
+    // A pasted file is untrusted input: a probe message that carries the key
+    // must not end up in the history and in the next backup.
+    final json = jsonEncode(<String, dynamic>{
+      'version': 1,
+      'probes': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'rowId': '/models/a/1',
+          'ok': false,
+          'message': 'invalid key sk-secret-123',
+          'latencyMs': 10,
+          'probedAt': '2026-12-05T00:00:00.000Z',
+          'technicalDetail': 'body: sk-secret-123',
+        },
+      ],
+      'keys': <String, String>{'openrouter': 'sk-secret-123'},
+    });
+
+    await service.import(json);
+
+    final probes = await db.select(db.probes).get();
+    expect(probes.single.message, isNot(contains('sk-secret-123')));
+    expect(probes.single.technicalDetail, isNot(contains('sk-secret-123')));
+  });
+
+  test('the history export masks a credential the app does not know anymore',
+      () async {
+    // A row written by an older version of the app can hold the key that the
+    // provider echoed, even after the user deleted the key in the app.
+    await db.into(db.probes).insert(
+          ProbesCompanion.insert(
+            rowId: '/models/a/1',
+            ok: false,
+            message: 'invalid key sk-abcdefghijklmnopqrstuvwxyz0123456789',
+            latencyMs: 10,
+            probedAt: DateTime.utc(2026, 12, 1),
+          ),
+        );
+
+    final json = await service.export();
+
+    expect(json, isNot(contains('sk-abcdefghijklmnopqrstuvwxyz0123456789')));
+  });
+
+  test('the import never stores an opaque credential in the history', () async {
+    // A pasted file is untrusted input: a credential that looks like one
+    // must not end up in the history.
+    final json = jsonEncode(<String, dynamic>{
+      'version': 1,
+      'probes': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'rowId': '/models/a/1',
+          'ok': false,
+          'message': 'invalid key sk-abcdefghijklmnopqrstuvwxyz0123456789',
+          'latencyMs': 10,
+          'probedAt': '2026-12-05T00:00:00.000Z',
+        },
+      ],
+    });
+
+    await service.import(json);
+
+    final probes = await db.select(db.probes).get();
+    expect(
+      probes.single.message,
+      isNot(contains('sk-abcdefghijklmnopqrstuvwxyz0123456789')),
+    );
+  });
+
   test('the backup contains no key at all', () async {
     await db.into(db.customProviders).insert(
           CustomProvidersCompanion.insert(

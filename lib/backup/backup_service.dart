@@ -8,6 +8,7 @@ import 'package:freellm_finder/data/custom_provider_models.dart';
 import 'package:freellm_finder/data/custom_provider_repository.dart';
 import 'package:freellm_finder/data/db/app_database.dart';
 import 'package:freellm_finder/keys/key_store.dart';
+import 'package:freellm_finder/probe/probe_redaction.dart';
 
 /// What an import did.
 ///
@@ -80,34 +81,42 @@ class BackupService {
   /// shared or kept around, and a key may only live in the encrypted storage
   /// of the device it belongs to. The keys are exported on their own through
   /// [exportKeys], and only when the user asks for it explicitly.
+  ///
+  /// The free-form text of the history is cleaned before it is written: a
+  /// provider can put the submitted credential into its answer, and that
+  /// answer ends up in the history.
   Future<String> export() async {
     final probes = await _db.select(_db.probes).get();
     final customProviders = await _db.select(_db.customProviders).get();
+    final secrets = _secrets((await _keys.exportAll()).values);
     final data = <String, dynamic>{
       'version': formatVersion,
       'exportedAt': DateTime.now().toUtc().toIso8601String(),
       'probes': probes
           .map(
             (probe) => <String, dynamic>{
-              'rowId': probe.rowId,
+              'rowId': _clean(probe.rowId, secrets),
               'ok': probe.ok,
-              'message': probe.message,
+              'message': _clean(probe.message, secrets),
               'latencyMs': probe.latencyMs,
               'probedAt': probe.probedAt.toIso8601String(),
-              'stage': probe.stage,
-              'technicalDetail': probe.technicalDetail,
+              'stage': _cleanNullable(probe.stage, secrets),
+              'technicalDetail': _cleanNullable(probe.technicalDetail, secrets),
             },
           )
           .toList(),
       'customProviders': [
         for (final provider in customProviders)
           <String, dynamic>{
-            'slug': provider.slug,
-            'name': provider.name,
-            'baseUrl': provider.baseUrl,
-            'apiFormat': provider.apiFormat,
-            'modelIds': _decodeModelIds(provider.modelIds),
-            'authHeader': provider.authHeader,
+            'slug': _clean(provider.slug, secrets),
+            'name': _clean(provider.name, secrets),
+            'baseUrl': _cleanNullable(provider.baseUrl, secrets),
+            'apiFormat': _clean(provider.apiFormat, secrets),
+            'modelIds': _cleanAll(
+              _decodeModelIds(provider.modelIds),
+              secrets,
+            ),
+            'authHeader': _cleanNullable(provider.authHeader, secrets),
             'requiresKey': provider.requiresKey,
           },
       ],
@@ -133,6 +142,13 @@ class BackupService {
     }
 
     var imported = 0;
+    // A pasted file is untrusted input: its free-form text must not be able
+    // to plant a credential in the history, so the keys of the dump and the
+    // keys of the storage are treated as secrets while it is restored.
+    final secrets = _secrets(<String>[
+      ...(await _keys.exportAll()).values,
+      ..._keyValues(decoded),
+    ]);
     final probes = decoded['probes'];
     if (probes is List) {
       for (final item in probes) {
@@ -149,15 +165,22 @@ class BackupService {
             probedAt is! String) {
           continue;
         }
+        final stage = item['stage'];
+        final technicalDetail = item['technicalDetail'];
         await _db.into(_db.probes).insert(
               ProbesCompanion.insert(
-                rowId: rowId,
+                rowId: _clean(rowId, secrets),
                 ok: ok,
-                message: message,
+                message: _clean(message, secrets),
                 latencyMs: latencyMs,
                 probedAt: DateTime.parse(probedAt),
-                stage: Value(item['stage'] as String?),
-                technicalDetail: Value(item['technicalDetail'] as String?),
+                stage: Value(stage is String ? _clean(stage, secrets) : null),
+                technicalDetail: Value(
+                  _cleanNullable(
+                    technicalDetail is String ? technicalDetail : null,
+                    secrets,
+                  ),
+                ),
               ),
             );
         imported++;
@@ -167,7 +190,7 @@ class BackupService {
     // The custom providers come first: a backup may carry the key of a
     // provider it also carries, and that provider has to be known before its
     // key can be accepted.
-    await _importCustomProviders(decoded['customProviders']);
+    await _importCustomProviders(decoded['customProviders'], secrets);
 
     final skippedProviderSlugs = <String>[];
     final keys = decoded['keys'];
@@ -275,7 +298,7 @@ class BackupService {
   ///
   /// The API key is never part of a backup's custom-provider section, so the
   /// key of a restored provider stays whatever the secure storage holds.
-  Future<void> _importCustomProviders(Object? raw) async {
+  Future<void> _importCustomProviders(Object? raw, List<String> secrets) async {
     if (raw is! List) return;
 
     for (final item in raw) {
@@ -306,14 +329,14 @@ class BackupService {
 
       await _db.into(_db.customProviders).insertOnConflictUpdate(
             CustomProvidersCompanion.insert(
-              slug: slug.trim(),
-              name: name,
-              baseUrl: baseUrl,
-              apiFormat: apiFormat,
-              modelIds: jsonEncode(models),
+              slug: _clean(slug.trim(), secrets),
+              name: _clean(name, secrets),
+              baseUrl: _clean(baseUrl, secrets),
+              apiFormat: _clean(apiFormat, secrets),
+              modelIds: jsonEncode(_cleanAll(models, secrets)),
               authHeader: Value(
                 authHeader is String && authHeader.trim().isNotEmpty
-                    ? authHeader.trim()
+                    ? _clean(authHeader.trim(), secrets)
                     : null,
               ),
               requiresKey: Value(requiresKey is bool ? requiresKey : true),
@@ -321,6 +344,60 @@ class BackupService {
             ),
           );
     }
+  }
+
+  /// The key values of a dump, whether it is an envelope or a bare map.
+  ///
+  /// The probes of a dump are restored before its keys, so the values of the
+  /// dump are the only secrets that are known while its text is cleaned.
+  static List<String> _keyValues(Map<String, dynamic> decoded) {
+    final keys = decoded['keys'];
+    if (keys is Map<String, dynamic>) {
+      return keys.values.whereType<String>().toList();
+    }
+    if (_isKeyDump(decoded)) {
+      return decoded.entries
+          .where((entry) => !_reservedNames.contains(entry.key.toLowerCase()))
+          .map((entry) => entry.value)
+          .whereType<String>()
+          .toList();
+    }
+    return const <String>[];
+  }
+
+  /// The keys that must not appear in the backup, the longest one first.
+  static List<String> _secrets(Iterable<String> values) {
+    final secrets = values
+        .where((value) => value.trim().isNotEmpty)
+        .toSet()
+        .toList()
+      ..sort((a, b) => b.length.compareTo(a.length));
+    return secrets;
+  }
+
+  /// [value] without any of the [secrets] and without a token that has the
+  /// shape of a credential.
+  ///
+  /// The backup is a plain document that may be shared, so it carries no
+  /// credential: a provider can put the submitted key into its answer, and
+  /// the history keeps that answer.
+  static String _clean(String value, List<String> secrets) {
+    var cleaned = value;
+    for (final secret in secrets) {
+      cleaned = redactSecret(cleaned, secret);
+    }
+    return redactOpaqueCredentials(cleaned);
+  }
+
+  /// [_clean] for nullable values.
+  static String? _cleanNullable(String? value, List<String> secrets) {
+    if (value == null) return null;
+    return _clean(value, secrets);
+  }
+
+  /// [_clean] for a list of values.
+  static List<String> _cleanAll(List<String> values, List<String> secrets) {
+    return [for (final value in values) _clean(value, secrets)];
   }
 
   /// Decodes the stored model list of a custom provider.

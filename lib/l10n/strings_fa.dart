@@ -114,6 +114,8 @@ class StringsFa {
 
   static const probeSuccess = '✓ پاسخ دریافت شد';
   static const probeInvalidKey = 'کلید نامعتبر است';
+  static const probeNoAccess = 'دسترسی به این سرویس با این کلید ممکن نیست';
+  static const probeModelNotFound = 'این مدل در سرویس پیدا نشد';
   static const probeRateLimited = 'محدودیت نرخ';
   static const probeTimeout = 'زمان پاسخ به پایان رسید';
   static const probeNetworkError = 'ارتباط با پرووایدر ممکن نشد';
