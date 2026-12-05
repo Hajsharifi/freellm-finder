@@ -202,7 +202,7 @@ class StringsFa {
   static const importBackup = 'ورود از فایل';
   static const backupError = 'عملیات پشتیبان‌گیری ناموفق بود';
   static const backupCopied = 'در کلیپ‌بورد کپی شد';
-  static const importHint = 'JSON پشتیبان را اینجا بچسبان';
+  static const importHint = 'JSON پشتیبان یا خروجی کلیدها را اینجا بچسبان';
   static const cancel = 'انصراف';
   static const continueLabel = 'ادامه';
   static String backupImported(int count) => '$count تست وارد شد';
