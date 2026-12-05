@@ -113,4 +113,24 @@ void main() {
     expect(result.ok, isFalse);
     expect(fake.requests, isEmpty);
   });
+
+  test('the technical detail of a failed probe never contains the key',
+      () async {
+    final fake = FakeHttpClientAdapter(
+      (options, body) async => jsonResponse(<String, dynamic>{
+        'error': 'invalid key sk-test (https://api.example.com/v1?key=sk-test)',
+      }, 401),
+    );
+
+    final result = await ModelProbe(dio: dioWith(fake)).probe(
+      provider: _provider(),
+      modelId: 'llama3.2',
+      auth: ProbeAuth.bearer('sk-test'),
+    );
+
+    expect(result.ok, isFalse);
+    expect(result.technicalDetail, isNotNull);
+    expect(result.technicalDetail, isNot(contains('sk-test')));
+    expect(result.technicalDetail, contains('***'));
+  });
 }

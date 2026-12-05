@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/probe/probe_auth.dart';
+import 'package:freellm_finder/probe/probe_redaction.dart';
 import 'package:freellm_finder/probe/probe_request.dart';
 import 'package:freellm_finder/probe/protocol_resolver.dart';
 
@@ -74,7 +75,7 @@ class ModelDiscoveryService {
           return await _discoverOpenAi(baseUrl, auth);
       }
     } on DioException catch (error) {
-      return _errorFromDio(error);
+      return _errorFromDio(error, apiKey: auth.apiKey);
     } catch (error) {
       return DiscoveryResult(
         models: const <DiscoveredModel>[],
@@ -94,7 +95,7 @@ class ModelDiscoveryService {
     );
     final status = response.statusCode ?? 0;
     if (status < 200 || status >= 300) {
-      return _errorFromStatus(status, response.data);
+      return _errorFromStatus(status, response.data, apiKey: auth.apiKey);
     }
 
     final data = response.data;
@@ -104,7 +105,7 @@ class ModelDiscoveryService {
         models: const <DiscoveredModel>[],
         error: StringsFa.discoveryMalformed,
         httpStatus: status,
-        technicalDetail: _snippet(data),
+        technicalDetail: redactSecret(_snippet(data), auth.apiKey),
       );
     }
 
@@ -130,7 +131,7 @@ class ModelDiscoveryService {
     final response = await _get(uri.toString());
     final status = response.statusCode ?? 0;
     if (status < 200 || status >= 300) {
-      return _errorFromStatus(status, response.data);
+      return _errorFromStatus(status, response.data, apiKey: auth.apiKey);
     }
 
     final data = response.data;
@@ -140,7 +141,7 @@ class ModelDiscoveryService {
         models: const <DiscoveredModel>[],
         error: StringsFa.discoveryMalformed,
         httpStatus: status,
-        technicalDetail: _snippet(data),
+        technicalDetail: redactSecret(_snippet(data), auth.apiKey),
       );
     }
 
@@ -174,7 +175,7 @@ class ModelDiscoveryService {
     );
     final status = response.statusCode ?? 0;
     if (status < 200 || status >= 300) {
-      return _errorFromStatus(status, response.data);
+      return _errorFromStatus(status, response.data, apiKey: auth.apiKey);
     }
 
     final data = response.data;
@@ -184,7 +185,7 @@ class ModelDiscoveryService {
         models: const <DiscoveredModel>[],
         error: StringsFa.discoveryMalformed,
         httpStatus: status,
-        technicalDetail: _snippet(data),
+        technicalDetail: redactSecret(_snippet(data), auth.apiKey),
       );
     }
 
@@ -240,7 +241,16 @@ class ModelDiscoveryService {
     return excluded.any(lower.contains);
   }
 
-  static DiscoveryResult _errorFromStatus(int status, Object? data) {
+  /// Maps a failed response to a discovery error.
+  ///
+  /// The response snippet is redacted with the API key: a provider or proxy
+  /// can echo the submitted credential — the Gemini endpoint even carries it
+  /// in the query string — and the snippet is shown to the user.
+  static DiscoveryResult _errorFromStatus(
+    int status,
+    Object? data, {
+    String? apiKey,
+  }) {
     final message = switch (status) {
       401 || 403 => StringsFa.discoveryInvalidKey,
       404 => StringsFa.discoveryNoEndpoint,
@@ -251,19 +261,22 @@ class ModelDiscoveryService {
       models: const <DiscoveredModel>[],
       error: message,
       httpStatus: status,
-      technicalDetail: _snippet(data),
+      technicalDetail: redactSecret(_snippet(data), apiKey),
     );
   }
 
-  static DiscoveryResult _errorFromDio(DioException error) {
+  static DiscoveryResult _errorFromDio(
+    DioException error, {
+    String? apiKey,
+  }) {
     final status = error.response?.statusCode;
     if (status != null) {
-      return _errorFromStatus(status, error.response?.data);
+      return _errorFromStatus(status, error.response?.data, apiKey: apiKey);
     }
     return DiscoveryResult(
       models: const <DiscoveredModel>[],
       error: StringsFa.discoveryNetworkError,
-      technicalDetail: _formatDioError(error),
+      technicalDetail: redactSecret(_formatDioError(error), apiKey),
     );
   }
 

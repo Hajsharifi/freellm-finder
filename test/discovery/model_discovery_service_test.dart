@@ -89,6 +89,27 @@ void main() {
     );
   });
 
+  test('the technical detail of a failed discovery never contains the key',
+      () async {
+    final fake = FakeHttpClientAdapter(
+      (options, body) async => jsonResponse(<String, dynamic>{
+        'error':
+            'invalid key sk-test (https://api.openai.com/v1/models?key=sk-test)',
+      }, 401),
+    );
+    final service = ModelDiscoveryService(dio: dioWith(fake));
+
+    final result = await service.discover(
+      _provider(slug: 'openai', baseUrl: 'https://api.openai.com/v1'),
+      ProbeAuth.bearer('sk-test'),
+    );
+
+    expect(result.ok, isFalse);
+    expect(result.technicalDetail, isNotNull);
+    expect(result.technicalDetail, isNot(contains('sk-test')));
+    expect(result.technicalDetail, contains('***'));
+  });
+
   test('Cohere discovery filters by the chat endpoint', () async {
     final fake = FakeHttpClientAdapter(
       (options, body) async => jsonResponse(<String, dynamic>{
