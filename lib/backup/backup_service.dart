@@ -135,16 +135,15 @@ class BackupService {
     return imported;
   }
 
-  /// Whether [data] is a bare `{providerSlug: key}` dump.
+  /// Whether [data] has the shape of a bare `{providerSlug: key}` dump.
   ///
   /// A backup always carries a version, a probe list or the custom providers,
-  /// so a map that holds nothing but strings and names at least one provider
-  /// is a key dump. An arbitrary pasted JSON object is not a key dump and
-  /// must not create keys.
+  /// so a map that holds nothing but strings may be a key dump. Whether an
+  /// entry really names a provider is decided by [_importKeys], which skips
+  /// every slug that cannot be one.
   static bool _isKeyDump(Map<String, dynamic> data) {
     if (data.isEmpty) return false;
-    if (!data.values.every((value) => value is String)) return false;
-    return data.keys.any(isProviderSlug);
+    return data.values.every((value) => value is String);
   }
 
   /// Whether [slug] can name a provider key.

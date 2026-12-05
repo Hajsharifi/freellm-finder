@@ -401,6 +401,42 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the empty state survives a very small screen', (tester) async {
+    tester.view.physicalSize = const Size(320, 400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final service = _FakeAllKeys(
+      const AllKeysResult(
+        providers: <ProviderDiscoveryResult>[
+          ProviderDiscoveryResult(
+            provider: _custom,
+            discovery: DiscoveryResult(
+              models: <DiscoveredModel>[],
+              error: 'کلید نامعتبر است',
+            ),
+            models: <LiveModelResult>[],
+            stoppedEarly: false,
+          ),
+        ],
+        liveModels: <LiveModelResult>[],
+      ),
+    );
+    await tester.pumpWidget(
+      _app(rows: const [], customProviders: const [_custom], service: service),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(StringsFa.testAllKeys));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    // The error card takes most of the short screen: the empty state below
+    // it has to scroll instead of overflowing.
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('custom provider names are shown next to live models',
       (tester) async {
     await tester.pumpWidget(
