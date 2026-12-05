@@ -85,6 +85,38 @@ const _custom = ProviderInfo(
   modelIds: <String>['llama3.2', 'qwen2.5'],
 );
 
+/// A run in which every model of an uncapped provider failed.
+AllKeysResult _manyFailures() {
+  return AllKeysResult(
+    providers: <ProviderDiscoveryResult>[
+      ProviderDiscoveryResult(
+        provider: _custom,
+        discovery: const DiscoveryResult(models: <DiscoveredModel>[]),
+        models: <LiveModelResult>[
+          for (var index = 0; index < 40; index++)
+            LiveModelResult(
+              provider: _custom,
+              modelId: 'model-$index',
+              result: ProbeResult(
+                ok: false,
+                message: 'کلید نامعتبر است',
+                latency: const Duration(milliseconds: 12),
+                httpStatus: 401,
+                technicalDetail:
+                    'HTTP 401 — the key was rejected for model-$index',
+              ),
+              rank: const CodingRank(score: 40, source: 'family'),
+            ),
+        ],
+        stoppedEarly: false,
+        availableModelCount: 40,
+        selectedModelCount: 40,
+      ),
+    ],
+    liveModels: const <LiveModelResult>[],
+  );
+}
+
 Widget _app({
   required List<LiveModelRow> rows,
   AllKeysResult? result,
@@ -399,6 +431,128 @@ void main() {
     // A catalogue provider is not capped, so the failure list can be long:
     // it has to scroll instead of overflowing.
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the report does not overflow on a short landscape screen',
+      (tester) async {
+    tester.view.physicalSize = const Size(480, 320);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      _app(
+        rows: const [],
+        customProviders: const [_custom],
+        service: _FakeAllKeys(_manyFailures()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(StringsFa.testAllKeys));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    // A landscape phone leaves very little room for the button, the report
+    // and the search field: the report may not push them off the screen.
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the report does not overflow at a large text scale',
+      (tester) async {
+    tester.view.physicalSize = const Size(480, 320);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await tester.pumpWidget(
+      _app(
+        rows: const [],
+        customProviders: const [_custom],
+        service: _FakeAllKeys(_manyFailures()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(StringsFa.testAllKeys));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    // The system font is twice as large: every fixed part of the screen grows
+    // with it and the report still has to fit.
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the report does not grow with the number of failures',
+      (tester) async {
+    await tester.pumpWidget(
+      _app(
+        rows: const [],
+        customProviders: const [_custom],
+        service: _FakeAllKeys(_manyFailures()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(StringsFa.testAllKeys));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    // Forty failures are far more than the screen can show, so the card keeps
+    // its bound and scrolls inside it.
+    final screenHeight =
+        tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    final card = tester.getRect(find.byKey(const ValueKey('provider-report')));
+    expect(card.height, lessThanOrEqualTo(screenHeight * 0.3 + 40));
+  });
+
+  testWidgets('every failed model is reachable in the report', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        rows: const [],
+        customProviders: const [_custom],
+        service: _FakeAllKeys(_manyFailures()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(StringsFa.testAllKeys));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    // The report has its own scroll box, so the last failure and its
+    // technical detail have to be reachable inside it.
+    final report = find.byKey(const ValueKey('provider-report'));
+    expect(report, findsOneWidget);
+    final scrollable = find.descendant(
+      of: report,
+      matching: find.byType(Scrollable),
+    );
+
+    // Scroll inside the card until the last failure is painted in it.
+    final card = tester.getRect(report);
+    var failure = tester.getRect(find.textContaining('model-39:'));
+    var detail = tester.getRect(find.textContaining('rejected for model-39'));
+    for (var attempt = 0;
+        attempt < 20 && detail.bottom > card.bottom;
+        attempt++) {
+      await tester.drag(scrollable, const Offset(0, -200));
+      await tester.pumpAndSettle();
+      failure = tester.getRect(find.textContaining('model-39:'));
+      detail = tester.getRect(find.textContaining('rejected for model-39'));
+    }
+
+    expect(find.textContaining('model-39:'), findsOneWidget);
+    expect(find.textContaining('rejected for model-39'), findsOneWidget);
+
+    // The last failure and its reason have to be painted inside the card,
+    // not only built.
+    expect(failure.top, greaterThanOrEqualTo(card.top));
+    expect(failure.bottom, lessThanOrEqualTo(card.bottom));
+    expect(detail.top, greaterThanOrEqualTo(card.top));
+    expect(detail.bottom, lessThanOrEqualTo(card.bottom));
   });
 
   testWidgets('the empty state survives a very small screen', (tester) async {

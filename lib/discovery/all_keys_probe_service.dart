@@ -132,7 +132,7 @@ class AllKeysProbeService {
       // provider offers: a custom provider with a hand-written list is
       // answered without a request, every other provider is asked.
       final discovery = await _discovery.discover(provider, auth);
-      final offered = _uniqueModels(discovery.models);
+      final offered = uniqueDiscoveredModels(discovery.models);
 
       // A custom provider may expose hundreds of models, so its batch is
       // capped just like the single-provider custom test.
@@ -197,25 +197,26 @@ class AllKeysProbeService {
     live.sort((a, b) => b.rank.score.compareTo(a.rank.score));
     return AllKeysResult(providers: providerResults, liveModels: live);
   }
+}
 
-  /// Removes duplicate model IDs while keeping the order of first appearance.
-  ///
-  /// The IDs are trimmed as well: a provider that answers with a padded ID
-  /// would otherwise be probed under a name that never matches the one the
-  /// user sees.
-  static List<DiscoveredModel> _uniqueModels(List<DiscoveredModel> models) {
-    final seen = <String>{};
-    final unique = <DiscoveredModel>[];
-    for (final model in models) {
-      final id = model.id.trim();
-      if (id.isEmpty) continue;
-      if (!seen.add(id)) continue;
-      unique.add(
-        model.id == id
-            ? model
-            : DiscoveredModel(id: id, displayName: model.displayName),
-      );
-    }
-    return unique;
+/// Removes duplicate model IDs while keeping the order of first appearance.
+///
+/// The IDs are trimmed as well: a provider that answers with a padded ID
+/// would otherwise be probed under a name that never matches the one the user
+/// sees. The first of two identical IDs is the one that is kept, so the
+/// display name the user sees belongs to the model that was probed.
+List<DiscoveredModel> uniqueDiscoveredModels(List<DiscoveredModel> models) {
+  final seen = <String>{};
+  final unique = <DiscoveredModel>[];
+  for (final model in models) {
+    final id = model.id.trim();
+    if (id.isEmpty) continue;
+    if (!seen.add(id)) continue;
+    unique.add(
+      model.id == id
+          ? model
+          : DiscoveredModel(id: id, displayName: model.displayName),
+    );
   }
+  return unique;
 }

@@ -126,15 +126,6 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
                     label: const Text(StringsFa.testAllKeys),
                   ),
           ),
-          if (_error != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                _error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            ),
-          if (_result != null) _ProviderErrors(result: _result!),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: TextField(
@@ -146,21 +137,48 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
               ),
             ),
           ),
+          // The report of the run and the model list share one scroll view:
+          // whatever the report needs, the list is pushed down instead of
+          // overflowing the column. Nothing can grow past the screen here.
           Expanded(
-            child: filtered.isEmpty
-                ? const _EmptyState()
-                : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
-                    itemCount: filtered.length,
-                    itemBuilder: (context, index) {
-                      final row = filtered[index];
-                      return _LiveModelTile(
-                        row: row,
-                        providerName:
-                            providerNames[row.providerSlug] ?? row.providerSlug,
-                      );
-                    },
+            child: CustomScrollView(
+              slivers: [
+                if (_error != null)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Text(
+                        _error!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ),
                   ),
+                if (_result != null)
+                  SliverToBoxAdapter(child: _ProviderErrors(result: _result!)),
+                if (filtered.isEmpty)
+                  const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: _EmptyState(),
+                  )
+                else
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+                    sliver: SliverList.builder(
+                      itemCount: filtered.length,
+                      itemBuilder: (context, index) {
+                        final row = filtered[index];
+                        return _LiveModelTile(
+                          row: row,
+                          providerName: providerNames[row.providerSlug] ??
+                              row.providerSlug,
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            ),
           ),
         ],
       ),
@@ -253,6 +271,7 @@ class _ProviderErrors extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Card(
+        key: const ValueKey('provider-report'),
         color: background,
         child: Padding(
           padding: const EdgeInsets.all(12),
@@ -301,10 +320,12 @@ class _ProviderErrors extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    // Every failed model is named, with the reason it failed: the
-                    // user has to know which model to drop and which key to fix.
+                    // Every failed model is named, with the reason it failed:
+                    // the user has to know which model to drop and which key to
+                    // fix. The reason stays right under its model, so the two
+                    // cannot be mixed up.
                     for (final model in provider.models)
-                      if (!model.result.ok)
+                      if (!model.result.ok) ...[
                         Padding(
                           padding: const EdgeInsets.only(top: 2),
                           child: Text(
@@ -313,18 +334,17 @@ class _ProviderErrors extends StatelessWidget {
                             style: style(foreground),
                           ),
                         ),
-                    for (final model in provider.models)
-                      if (!model.result.ok &&
-                          model.result.technicalDetail != null &&
-                          model.result.technicalDetail!.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 2, bottom: 6),
-                          child: Text(
-                            model.result.technicalDetail!,
-                            style: style(foreground)
-                                ?.copyWith(fontFamily: 'monospace'),
+                        if (model.result.technicalDetail != null &&
+                            model.result.technicalDetail!.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2, bottom: 6),
+                            child: Text(
+                              model.result.technicalDetail!,
+                              style: style(foreground)
+                                  ?.copyWith(fontFamily: 'monospace'),
+                            ),
                           ),
-                        ),
+                      ],
                   ],
                   for (final provider in truncated)
                     Padding(
@@ -368,7 +388,9 @@ class _ProviderErrors extends StatelessWidget {
   /// The height the error card may take on the screen.
   ///
   /// It is a share of the screen, so the card stays readable on a phone and
-  /// does not swallow the model list on a tablet.
+  /// does not swallow the model list on a tablet. The card lives in the same
+  /// scroll view as the model list, so the bound is a limit for the reader
+  /// and never a reason for the screen to overflow.
   static double _maxHeight(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
     return (height * 0.3).clamp(120.0, 280.0);

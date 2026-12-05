@@ -30,6 +30,9 @@ class _MemoryStorage implements SecureStorageAdapter {
 }
 
 void main() {
+  // The bundled catalogue is read through the asset bundle, which needs the
+  // binding.
+  TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(configureSqliteForTests);
 
   late AppDatabase db;
@@ -157,6 +160,83 @@ void main() {
 
     final stored = await keys.exportAll();
     expect(stored, <String, String>{'openrouter': 'sk-test-456'});
+  });
+
+  test('a key for a provider the app does not know is not imported', () async {
+    final storage = _MemoryStorage();
+    final service = BackupService(
+      db: db,
+      keys: KeyStore(storage: storage),
+    );
+
+    // `foo` has the shape of a slug but names no provider: the entry would be
+    // invisible in the app and could never be removed from there.
+    await service.import(
+      jsonEncode(<String, dynamic>{'foo': 'sk-test-123'}),
+    );
+
+    expect(storage.raw, isEmpty);
+  });
+
+  test('a key for a bundled catalogue provider is imported', () async {
+    final storage = _MemoryStorage();
+    final service = BackupService(
+      db: db,
+      keys: KeyStore(storage: storage),
+    );
+
+    // The network refresh of the catalogue may still be running when the user
+    // imports, so the bundled snapshot has to be accepted as well.
+    await service.import(
+      jsonEncode(<String, dynamic>{'openrouter': 'sk-test-123'}),
+    );
+
+    expect(
+      await KeyStore(storage: storage).read('openrouter'),
+      'sk-test-123',
+    );
+  });
+
+  test('a key for a custom provider is imported', () async {
+    await db.into(db.customProviders).insert(
+          CustomProvidersCompanion.insert(
+            slug: 'custom-ollama',
+            name: 'Ollama',
+            baseUrl: 'http://192.168.1.10:11434/v1',
+            apiFormat: 'OpenAI Chat Completions',
+            modelIds: jsonEncode(<String>['llama3.2']),
+            createdAt: DateTime.utc(2026, 12, 5),
+          ),
+        );
+
+    await service.import(
+      jsonEncode(<String, dynamic>{'custom-ollama': 'sk-test-123'}),
+    );
+
+    expect(await keys.read('custom-ollama'), 'sk-test-123');
+  });
+
+  test('a key for a custom provider of the same backup is imported', () async {
+    final json = jsonEncode(<String, dynamic>{
+      'version': 1,
+      'customProviders': [
+        <String, dynamic>{
+          'slug': 'custom-ollama',
+          'name': 'Ollama',
+          'baseUrl': 'http://192.168.1.10:11434/v1',
+          'apiFormat': 'OpenAI Chat Completions',
+          'modelIds': <String>['llama3.2'],
+        },
+      ],
+      'keys': <String, String>{'custom-ollama': 'sk-test-123'},
+    });
+
+    await service.import(json);
+
+    // The custom provider has to be restored before its key is accepted.
+    expect(await keys.read('custom-ollama'), 'sk-test-123');
+    final custom = await db.select(db.customProviders).get();
+    expect(custom.single.slug, 'custom-ollama');
   });
 
   test('the key dump carries nothing but the keys', () async {

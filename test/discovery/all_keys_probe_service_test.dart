@@ -331,6 +331,25 @@ void main() {
     expect(result.providers.single.models.single.modelId, 'llama3.2');
   });
 
+  test('the first of two identical model IDs is the one that is kept', () {
+    final unique = uniqueDiscoveredModels(<DiscoveredModel>[
+      const DiscoveredModel(id: 'llama3.2', displayName: 'first'),
+      const DiscoveredModel(id: 'llama3.2', displayName: 'second'),
+    ]);
+
+    expect(unique, hasLength(1));
+    expect(unique.single.displayName, 'first');
+  });
+
+  test('a model ID with surrounding whitespace is normalized', () {
+    final unique = uniqueDiscoveredModels(<DiscoveredModel>[
+      const DiscoveredModel(id: ' llama3.2 ', displayName: 'padded'),
+    ]);
+
+    expect(unique.single.id, 'llama3.2');
+    expect(unique.single.displayName, 'padded');
+  });
+
   test('probes every discovered model and sorts live models by rank', () async {
     final discovery = _FakeDiscovery(<String, DiscoveryResult>{
       'a': const DiscoveryResult(

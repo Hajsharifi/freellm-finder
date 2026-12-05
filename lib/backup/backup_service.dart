@@ -1,7 +1,9 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/services.dart';
 
+import 'package:freellm_finder/data/catalog_snapshot_codec.dart';
 import 'package:freellm_finder/data/custom_provider_models.dart';
 import 'package:freellm_finder/data/custom_provider_repository.dart';
 import 'package:freellm_finder/data/db/app_database.dart';
@@ -12,12 +14,20 @@ import 'package:freellm_finder/keys/key_store.dart';
 /// A backup never carries an API key; the keys are exported on their own,
 /// through [exportKeys], and only when the user asks for it explicitly.
 class BackupService {
-  BackupService({required AppDatabase db, required KeyStore keys})
-      : _db = db,
-        _keys = keys;
+  BackupService({
+    required AppDatabase db,
+    required KeyStore keys,
+    Future<Set<String>> Function()? bundledProviderSlugs,
+  })  : _db = db,
+        _keys = keys,
+        _bundledProviderSlugs =
+            bundledProviderSlugs ?? _loadBundledProviderSlugs;
 
   final AppDatabase _db;
   final KeyStore _keys;
+
+  /// The provider slugs of the catalogue that ships with the app.
+  final Future<Set<String>> Function() _bundledProviderSlugs;
 
   static const int formatVersion = 1;
 
@@ -123,14 +133,17 @@ class BackupService {
       }
     }
 
+    // The custom providers come first: a backup may carry the key of a
+    // provider it also carries, and that provider has to be known before its
+    // key can be accepted.
+    await _importCustomProviders(decoded['customProviders']);
+
     final keys = decoded['keys'];
     if (keys is Map<String, dynamic>) {
       await _importKeys(keys);
     } else if (_isKeyDump(decoded)) {
       await _importKeys(decoded);
     }
-
-    await _importCustomProviders(decoded['customProviders']);
 
     return imported;
   }
@@ -158,13 +171,52 @@ class BackupService {
     return _slugPattern.hasMatch(slug);
   }
 
+  /// The slugs of the providers the app knows.
+  ///
+  /// A key is only useful when the app can show the provider it belongs to.
+  /// The catalogue in the database and the custom providers of the user are
+  /// the providers the app lists; the bundled snapshot is the catalogue the
+  /// app falls back to while the network refresh is still running.
+  Future<Set<String>> _knownProviderSlugs() async {
+    final catalogue = await _db.select(_db.providers).get();
+    final custom = await _db.select(_db.customProviders).get();
+    return <String>{
+      for (final row in catalogue) row.slug,
+      for (final row in custom) row.slug,
+      ...await _bundledProviderSlugs(),
+    };
+  }
+
   /// Writes every non-empty key of [keys] to the secure storage.
+  ///
+  /// A key whose slug names no provider is skipped: the entry would be
+  /// invisible in the app and could never be removed from there.
   Future<void> _importKeys(Map<String, dynamic> keys) async {
+    final known = await _knownProviderSlugs();
     for (final entry in keys.entries) {
       final value = entry.value;
       if (value is! String || value.trim().isEmpty) continue;
       if (!isProviderSlug(entry.key)) continue;
+      if (!known.contains(entry.key)) continue;
       await _keys.save(entry.key, value);
+    }
+  }
+
+  /// The provider slugs of the catalogue that ships with the app.
+  ///
+  /// The snapshot is the fallback the app itself uses when the network is not
+  /// reachable, so its providers are known even before the first refresh has
+  /// finished.
+  static Future<Set<String>> _loadBundledProviderSlugs() async {
+    try {
+      final body = await rootBundle.loadString('assets/catalog_snapshot.json');
+      return <String>{
+        for (final provider in CatalogSnapshotCodec.decode(body).providers)
+          provider.slug,
+      };
+    } catch (_) {
+      // Without the asset only the providers of the database are known.
+      return const <String>{};
     }
   }
 
