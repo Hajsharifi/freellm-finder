@@ -7,6 +7,7 @@ import 'package:freellm_finder/probe/gemini_native_adapter.dart';
 import 'package:freellm_finder/probe/openai_chat_adapter.dart';
 import 'package:freellm_finder/probe/probe_adapter.dart';
 import 'package:freellm_finder/probe/probe_auth.dart';
+import 'package:freellm_finder/probe/probe_redaction.dart';
 import 'package:freellm_finder/probe/protocol_resolver.dart';
 
 /// Probes a single discovered model with the smallest possible request.
@@ -49,7 +50,26 @@ class ModelProbe {
         auth: auth,
       );
     }
-    return result;
+    return _redacted(result, auth.apiKey);
+  }
+
+  /// Removes the API key from a probe result.
+  ///
+  /// The response snippet of a failed probe is shown to the user and stored
+  /// in the live-model table. A provider that echoes the submitted credential
+  /// — the Gemini endpoint even carries it in the query string — must not be
+  /// able to put it on screen.
+  static ProbeResult _redacted(ProbeResult result, String apiKey) {
+    if (apiKey.isEmpty) return result;
+    return ProbeResult(
+      ok: result.ok,
+      message: redactSecret(result.message, apiKey),
+      latency: result.latency,
+      stage: result.stage,
+      httpStatus: result.httpStatus,
+      endpoint: redactSecretNullable(result.endpoint, apiKey),
+      technicalDetail: redactSecretNullable(result.technicalDetail, apiKey),
+    );
   }
 
   ProbeAdapter _adapterFor(ProviderInfo provider, {required int maxTokens}) {

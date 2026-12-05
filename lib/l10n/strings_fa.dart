@@ -35,6 +35,9 @@ class StringsFa {
   static const customProviderBaseUrlRequired = 'آدرس پایه را وارد کنید';
   static const customProviderSaved = 'پرووایدر دستی ذخیره شد';
   static const customProviderSaveError = 'ذخیرهٔ پرووایدر دستی ممکن نشد';
+  static const customProviderKeySaveError =
+      'پرووایدر ذخیره شد، اما کلید ذخیره نشد. دوباره تلاش کن.';
+  static const customProviderLoadError = 'بارگذاری پرووایدر دستی ممکن نشد';
   static const customProviderCleartextWarning =
       'کلیدی که با http:// فرستاده می‌شود در مسیر شبکه رمزنگاری نمی‌شود.';
   static const customProviderNotFound = 'پرووایدر دستی پیدا نشد';
@@ -43,6 +46,8 @@ class StringsFa {
       'این پرووایدر دستی، کلید آن و نتایج تستش حذف می‌شوند. ادامه می‌دهید؟';
   static const customProviderDeleted = 'پرووایدر دستی حذف شد';
   static const customProviderDeleteError = 'حذف پرووایدر دستی ممکن نشد';
+  static const customProviderDeleteKeyLostError =
+      'پرووایدر حذف نشد و کلید هم ذخیره نشد — کلید را دوباره وارد کن';
   static const checkConnection = 'بررسی اتصال';
   static const checkingConnection = 'در حال بررسی…';
   static const fillModels = 'پر کردن فهرست مدل‌ها';
@@ -109,6 +114,8 @@ class StringsFa {
 
   static const probeSuccess = '✓ پاسخ دریافت شد';
   static const probeInvalidKey = 'کلید نامعتبر است';
+  static const probeNoAccess = 'دسترسی به این سرویس با این کلید ممکن نیست';
+  static const probeModelNotFound = 'این مدل در سرویس پیدا نشد';
   static const probeRateLimited = 'محدودیت نرخ';
   static const probeTimeout = 'زمان پاسخ به پایان رسید';
   static const probeNetworkError = 'ارتباط با پرووایدر ممکن نشد';
@@ -117,6 +124,17 @@ class StringsFa {
   static const probeMissingKey = 'کلید API ثبت نشده است';
   static const probeUnsupported = 'تست برای این پرووایدر پشتیبانی نمی‌شود';
   static const probeErrorPrefix = '✗ خطا';
+
+  /// How many probed models of a provider did not answer.
+  static String probeFailedCount(int count) => '$count مدل تست شد و جواب نداد';
+
+  /// How many of the available models the batch cap selected.
+  static String probeTruncated(int selected, int available) =>
+      'فقط $selected مدل از $available مدل انتخاب شد';
+
+  /// The batch was stopped by the provider's rate limit.
+  static String probeStoppedByRateLimit(int tested) =>
+      'به‌خاطر محدودیت نرخ (429) بعد از $tested مدل متوقف شد';
   static const manageKeys = 'مدیریت کلیدها';
   static const technicalDetails = 'جزئیات فنی';
   static const probeStage = 'مرحله';
@@ -179,16 +197,19 @@ class StringsFa {
       'خطا در کشف مدل‌ها (کد $status)';
   static const backup = 'پشتیبان‌گیری';
   static const exportHistory = 'خروجی تاریخچهٔ تست';
-  static const exportKeys = 'خروجی کلیدها + تاریخچه';
+  static const exportKeys = 'خروجی کلیدها';
   static const exportKeysWarning =
-      'این فایل شامل کلیدهای API شماست. آن را در جای امن نگه دارید.';
+      'کلیدهای API شما به‌صورت متن ساده کپی می‌شوند. آن‌ها را در جای امن '
+      'نگه دارید؛ این خروجی پشتیبان نیست و فقط کلید دارد.';
   static const importBackup = 'ورود از فایل';
   static const backupError = 'عملیات پشتیبان‌گیری ناموفق بود';
   static const backupCopied = 'در کلیپ‌بورد کپی شد';
-  static const importHint = 'JSON پشتیبان را اینجا بچسبان';
+  static const importHint = 'JSON پشتیبان یا خروجی کلیدها را اینجا بچسبان';
   static const cancel = 'انصراف';
   static const continueLabel = 'ادامه';
   static String backupImported(int count) => '$count تست وارد شد';
+  static String backupKeysSkipped(List<String> slugs) =>
+      'کلید این نام‌ها ذخیره نشد (پرووایدر ناشناخته): ${slugs.join('، ')}';
   static const about = 'درباره';
   static const version = 'نسخه';
   static const githubRepo = 'مخزن گیت‌هاب';

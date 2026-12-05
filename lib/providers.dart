@@ -59,6 +59,26 @@ final catalogProvider = StreamProvider<CatalogSnapshot>((ref) {
   return ref.watch(catalogRepositoryProvider).watch();
 });
 
+/// The refresh of the catalog that runs at start-up.
+///
+/// The app waits for it before it imports a key dump: a provider that only
+/// the live catalogue knows must not lose its key. The refresh keeps running
+/// in the background when the wait times out.
+final catalogRefreshProvider = FutureProvider<CatalogSnapshot>((ref) async {
+  try {
+    return await ref.watch(catalogRepositoryProvider).refresh();
+  } catch (_) {
+    // The repository degrades gracefully on its own.
+    return const CatalogSnapshot(
+      providers: <ProviderInfo>[],
+      models: <FreeModel>[],
+      sourceUpdatedAt: null,
+      isStale: true,
+      staleReason: 'network unavailable',
+    );
+  }
+});
+
 /// Measured provider latency, uptime and outages bundled from llmlatency.dev.
 ///
 /// The data is an asset so the UI never depends on a live request; refresh it
@@ -402,11 +422,26 @@ final effectiveProvidersProvider = Provider<List<ProviderInfo>>((ref) {
   );
 });
 
-/// Exports and imports probe history and API keys.
+/// Exports and imports the probe history, the custom providers and the keys.
+///
+/// A backup never carries an API key; the keys are exported on their own.
 final backupServiceProvider = Provider<BackupService>((ref) {
   return BackupService(
     db: ref.watch(databaseProvider),
     keys: ref.watch(keyStoreProvider),
+    ensureCatalogueReady: () async {
+      // The catalogue decides which providers the app can show, so a key of
+      // a provider that only the live catalogue knows must not be dropped.
+      // The wait is bounded: a slow network must not block the import, and
+      // the refresh keeps running in the background.
+      try {
+        await ref
+            .read(catalogRefreshProvider.future)
+            .timeout(const Duration(seconds: 8));
+      } catch (_) {
+        // The import continues with the catalogue the app already has.
+      }
+    },
   );
 });
 

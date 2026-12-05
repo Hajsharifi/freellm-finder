@@ -80,7 +80,8 @@ class KeyStore {
 
   /// Returns every stored key as `{providerSlug: key}`.
   ///
-  /// Used only for an explicit, user-initiated backup export.
+  /// Used only for the explicit, user-initiated key dump, which is not a
+  /// backup and never carries anything but the keys.
   Future<Map<String, String>> exportAll() async {
     final all = await _storage.readAll();
     return {

@@ -45,16 +45,11 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
       _error = null;
     });
 
-    final overrides = ref.read(providerOverridesProvider).valueOrNull ??
-        const <String, String>{};
-    final providers = effective.map((provider) {
-      final override = overrides[provider.slug];
-      return override == null ? provider : provider.copyWith(baseUrl: override);
-    }).toList();
-
     try {
       final result = await ref.read(allKeysProbeServiceProvider).run(
-            providers: providers,
+            // `effectiveProvidersProvider` already carries the user's base-URL
+            // overrides, so they are not applied a second time here.
+            providers: effective,
             catalog: snapshot?.models ?? const <FreeModel>[],
             onProgress: (progress) {
               if (mounted) setState(() => _progress = progress);
@@ -131,15 +126,6 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
                     label: const Text(StringsFa.testAllKeys),
                   ),
           ),
-          if (_error != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                _error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            ),
-          if (_result != null) _ProviderErrors(result: _result!),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: TextField(
@@ -151,21 +137,48 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
               ),
             ),
           ),
+          // The report of the run and the model list share one scroll view:
+          // whatever the report needs, the list is pushed down instead of
+          // overflowing the column. Nothing can grow past the screen here.
           Expanded(
-            child: filtered.isEmpty
-                ? const _EmptyState()
-                : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
-                    itemCount: filtered.length,
-                    itemBuilder: (context, index) {
-                      final row = filtered[index];
-                      return _LiveModelTile(
-                        row: row,
-                        providerName:
-                            providerNames[row.providerSlug] ?? row.providerSlug,
-                      );
-                    },
+            child: CustomScrollView(
+              slivers: [
+                if (_error != null)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Text(
+                        _error!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ),
                   ),
+                if (_result != null)
+                  SliverToBoxAdapter(child: _ProviderErrors(result: _result!)),
+                if (filtered.isEmpty)
+                  const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: _EmptyState(),
+                  )
+                else
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+                    sliver: SliverList.builder(
+                      itemCount: filtered.length,
+                      itemBuilder: (context, index) {
+                        final row = filtered[index];
+                        return _LiveModelTile(
+                          row: row,
+                          providerName: providerNames[row.providerSlug] ??
+                              row.providerSlug,
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            ),
           ),
         ],
       ),
@@ -224,23 +237,56 @@ class _ProviderErrors extends StatelessWidget {
     final errors = result.providers
         .where((provider) => provider.discovery.error != null)
         .toList();
-    if (errors.isEmpty) return const SizedBox.shrink();
+    final failures = result.providers
+        .where((provider) =>
+            provider.discovery.error == null &&
+            provider.models.any((model) => !model.result.ok))
+        .toList();
+    final truncated = result.providers
+        .where((provider) =>
+            provider.discovery.error == null && provider.truncated)
+        .toList();
+    final rateLimited =
+        result.providers.where((provider) => provider.stoppedEarly).toList();
+    if (errors.isEmpty &&
+        failures.isEmpty &&
+        truncated.isEmpty &&
+        rateLimited.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    // A truncation or a rate limit is a note, not a failure: the card only
+    // turns red when a provider actually failed.
+    final hasFailure = errors.isNotEmpty || failures.isNotEmpty;
+    final background = hasFailure
+        ? theme.colorScheme.errorContainer
+        : theme.colorScheme.secondaryContainer;
+    final foreground = hasFailure
+        ? theme.colorScheme.onErrorContainer
+        : theme.colorScheme.onSecondaryContainer;
+    TextStyle? style(Color? color) => theme.textTheme.bodySmall?.copyWith(
+          color: color,
+        );
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Card(
-        color: theme.colorScheme.errorContainer,
+        key: const ValueKey('provider-report'),
+        color: background,
         child: Padding(
           padding: const EdgeInsets.all(12),
+          // The report is content of the page's scroll view. A catalogue
+          // provider is not capped, so the failure list can be long: it
+          // scrolls with the page instead of hiding in a box of its own,
+          // which would swallow the gesture and leave the model list below
+          // out of reach.
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (final provider in errors) ...[
                 Text(
                   '${provider.provider.name}: ${provider.discovery.error}',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onErrorContainer,
-                  ),
+                  style: style(foreground),
                 ),
                 if (provider.discovery.technicalDetail != null &&
                     provider.discovery.technicalDetail!.isNotEmpty)
@@ -248,10 +294,8 @@ class _ProviderErrors extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 2, bottom: 6),
                     child: Text(
                       provider.discovery.technicalDetail!,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontFamily: 'monospace',
-                        color: theme.colorScheme.onErrorContainer,
-                      ),
+                      style:
+                          style(foreground)?.copyWith(fontFamily: 'monospace'),
                     ),
                   ),
                 if (_isDnsError(provider.discovery.technicalDetail))
@@ -259,13 +303,64 @@ class _ProviderErrors extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Text(
                       StringsFa.dnsHint,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onErrorContainer,
+                      style: style(foreground)?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
               ],
+              for (final provider in failures) ...[
+                Text(
+                  '${provider.provider.name}: '
+                  '${StringsFa.probeFailedCount(provider.models.where((model) => !model.result.ok).length)}',
+                  style: style(foreground)?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                // Every failed model is named, with the reason it failed:
+                // the user has to know which model to drop and which key to
+                // fix. The reason stays right under its model, so the two
+                // cannot be mixed up.
+                for (final model in provider.models)
+                  if (!model.result.ok) ...[
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        '• ${model.modelId}: ${model.result.message}'
+                        '${_statusSuffix(model.result.httpStatus)}',
+                        style: style(foreground),
+                      ),
+                    ),
+                    if (model.result.technicalDetail != null &&
+                        model.result.technicalDetail!.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2, bottom: 6),
+                        child: Text(
+                          model.result.technicalDetail!,
+                          style: style(foreground)
+                              ?.copyWith(fontFamily: 'monospace'),
+                        ),
+                      ),
+                  ],
+              ],
+              for (final provider in truncated)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text(
+                    '${provider.provider.name}: '
+                    '${StringsFa.probeTruncated(provider.selectedModelCount, provider.availableModelCount)}',
+                    style: style(foreground),
+                  ),
+                ),
+              for (final provider in rateLimited)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text(
+                    '${provider.provider.name}: '
+                    '${StringsFa.probeStoppedByRateLimit(provider.models.length)}',
+                    style: style(foreground),
+                  ),
+                ),
               if (errors.any(
                 (provider) => _isDnsError(provider.discovery.technicalDetail),
               ))
@@ -283,6 +378,10 @@ class _ProviderErrors extends StatelessWidget {
       ),
     );
   }
+
+  /// The HTTP status of a failed probe, when there is one.
+  static String _statusSuffix(int? status) =>
+      status == null ? '' : ' (HTTP $status)';
 }
 
 class _LiveModelTile extends StatelessWidget {
@@ -359,6 +458,9 @@ class _EmptyState extends StatelessWidget {
     final theme = Theme.of(context);
     return Center(
       child: Padding(
+        // The empty state sits below the report, which can leave it very
+        // little room. It is content of the page's scroll view, so the page
+        // scrolls it into view instead of the empty state scrolling itself.
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,

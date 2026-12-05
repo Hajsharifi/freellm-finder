@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/discovery/model_probe.dart';
+import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/probe/probe_auth.dart';
 
 import '../probe/fake_http_client_adapter.dart';
@@ -112,5 +113,87 @@ void main() {
 
     expect(result.ok, isFalse);
     expect(fake.requests, isEmpty);
+  });
+
+  test('the technical detail of a failed probe never contains the key',
+      () async {
+    final fake = FakeHttpClientAdapter(
+      (options, body) async => jsonResponse(<String, dynamic>{
+        'error': 'invalid key sk-test (https://api.example.com/v1?key=sk-test)',
+      }, 401),
+    );
+
+    final result = await ModelProbe(dio: dioWith(fake)).probe(
+      provider: _provider(),
+      modelId: 'llama3.2',
+      auth: ProbeAuth.bearer('sk-test'),
+    );
+
+    expect(result.ok, isFalse);
+    expect(result.technicalDetail, isNotNull);
+    expect(result.technicalDetail, isNot(contains('sk-test')));
+    expect(result.technicalDetail, contains('***'));
+  });
+
+  test('a 403 says the key has no access, not a generic provider error',
+      () async {
+    final fake = FakeHttpClientAdapter(
+      (options, body) async =>
+          jsonResponse(<String, dynamic>{'error': 'forbidden'}, 403),
+    );
+
+    final result = await ModelProbe(dio: dioWith(fake)).probe(
+      provider: _provider(),
+      modelId: 'llama3.2',
+      auth: ProbeAuth.bearer('sk-test'),
+    );
+
+    expect(result.ok, isFalse);
+    expect(result.httpStatus, 403);
+    expect(result.message, StringsFa.probeNoAccess);
+    expect(result.message, isNot(StringsFa.probeStatusError(403)));
+  });
+
+  test('a 404 says the model was not found, not a generic provider error',
+      () async {
+    final fake = FakeHttpClientAdapter(
+      (options, body) async =>
+          jsonResponse(<String, dynamic>{'error': 'no such model'}, 404),
+    );
+
+    final result = await ModelProbe(dio: dioWith(fake)).probe(
+      provider: _provider(),
+      modelId: 'llama3.2',
+      auth: ProbeAuth.bearer('sk-test'),
+    );
+
+    expect(result.ok, isFalse);
+    expect(result.httpStatus, 404);
+    expect(result.message, StringsFa.probeModelNotFound);
+    expect(result.message, isNot(StringsFa.probeStatusError(404)));
+  });
+
+  test('a Gemini key with a space is redacted in its query-encoded form',
+      () async {
+    // The Gemini endpoint carries the key in the query string, where a space
+    // becomes `+` instead of `%20`.
+    const key = 'has space';
+    final fake = FakeHttpClientAdapter(
+      (options, body) async => jsonResponse(<String, dynamic>{
+        'error': 'invalid key has+space',
+      }, 401),
+    );
+
+    final result = await ModelProbe(dio: dioWith(fake)).probe(
+      provider: _provider(apiFormat: 'Gemini generateContent'),
+      modelId: 'gemini-2.0-flash',
+      auth: ProbeAuth.bearer(key),
+    );
+
+    expect(result.ok, isFalse);
+    expect(result.technicalDetail, isNotNull);
+    expect(result.technicalDetail, isNot(contains('has space')));
+    expect(result.technicalDetail, isNot(contains('has+space')));
+    expect(result.technicalDetail, contains('***'));
   });
 }

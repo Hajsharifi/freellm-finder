@@ -1,14 +1,43 @@
+import 'dart:convert';
+
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:freellm_finder/app_version.dart';
+import 'package:freellm_finder/backup/backup_service.dart';
+import 'package:freellm_finder/data/db/app_database.dart';
 import 'package:freellm_finder/features/settings/settings_screen.dart';
+import 'package:freellm_finder/keys/key_store.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
+import 'package:freellm_finder/providers.dart';
 import 'package:freellm_finder/theme/theme_mode.dart';
 
+import '../support/sqlite_test_config.dart';
+
+/// In-memory secure storage for the widget tests.
+class _MemoryStorage implements SecureStorageAdapter {
+  final Map<String, String> _data = <String, String>{};
+
+  @override
+  Future<void> write(String key, String value) async => _data[key] = value;
+
+  @override
+  Future<String?> read(String key) async => _data[key];
+
+  @override
+  Future<void> delete(String key) async => _data.remove(key);
+
+  @override
+  Future<Map<String, String>> readAll() async => Map<String, String>.of(_data);
+}
+
 void main() {
+  setUpAll(configureSqliteForTests);
+
   setUp(() {
     SharedPreferences.setMockInitialValues({});
   });
@@ -62,5 +91,163 @@ void main() {
 
     expect(find.text(StringsFa.about), findsOneWidget);
     expect(find.text(appVersion), findsOneWidget);
+  });
+
+  testWidgets('the import names the keys it did not store', (tester) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final keys = KeyStore(storage: _MemoryStorage());
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          keyStoreProvider.overrideWithValue(keys),
+          backupServiceProvider.overrideWithValue(
+            BackupService(
+              db: db,
+              keys: keys,
+              // The bundled snapshot is an asset: a widget test cannot read
+              // it, so the catalogue of the test is the only source.
+              bundledProviderSlugs: () async => const <String>{},
+              ensureCatalogueReady: () async {},
+            ),
+          ),
+        ],
+        child: const MaterialApp(home: SettingsScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text(StringsFa.importBackup),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text(StringsFa.importBackup));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(StringsFa.importBackup));
+    await tester.pumpAndSettle();
+
+    // `foo` has the shape of a provider but names none: the key cannot be
+    // stored, and the user has to hear about it.
+    await tester.enterText(
+      find.byType(TextField).last,
+      '{"foo":"sk-test-123"}',
+    );
+    await tester.tap(find.text(StringsFa.continueLabel));
+    await tester.pumpAndSettle();
+
+    // The import runs in the background: wait for the message it shows.
+    for (var attempt = 0;
+        attempt < 20 && find.byType(SnackBar).evaluate().isEmpty;
+        attempt++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    expect(find.textContaining('foo'), findsOneWidget);
+    expect(await keys.read('foo'), isNull);
+  });
+
+  testWidgets('the history export never copies a key', (tester) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final keys = KeyStore(storage: _MemoryStorage());
+    await keys.save('openrouter', 'sk-secret-123');
+    var clipboard = '';
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          keyStoreProvider.overrideWithValue(keys),
+        ],
+        child: const MaterialApp(home: SettingsScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          clipboard =
+              (call.arguments as Map<dynamic, dynamic>)['text'] as String;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    await tester.scrollUntilVisible(
+      find.text(StringsFa.exportHistory),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text(StringsFa.exportHistory));
+    await tester.pumpAndSettle();
+
+    expect(clipboard, isNotEmpty);
+    expect(clipboard, isNot(contains('sk-secret-123')));
+    expect(jsonDecode(clipboard), isNot(contains('keys')));
+  });
+
+  testWidgets('the key export copies only the keys', (tester) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final keys = KeyStore(storage: _MemoryStorage());
+    await keys.save('openrouter', 'sk-secret-123');
+    var clipboard = '';
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          keyStoreProvider.overrideWithValue(keys),
+        ],
+        child: const MaterialApp(home: SettingsScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          clipboard =
+              (call.arguments as Map<dynamic, dynamic>)['text'] as String;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    await tester.scrollUntilVisible(
+      find.text(StringsFa.exportKeys),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text(StringsFa.exportKeys));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(StringsFa.continueLabel));
+    await tester.pumpAndSettle();
+
+    expect(clipboard, isNotEmpty);
+    final data = jsonDecode(clipboard) as Map<String, dynamic>;
+    // The key dump is a bare `{slug: key}` mapping and nothing else.
+    expect(data, <String, String>{'openrouter': 'sk-secret-123'});
+    expect(data.containsKey('version'), isFalse);
+    expect(data.containsKey('exportedAt'), isFalse);
+    expect(data.containsKey('probes'), isFalse);
   });
 }

@@ -122,6 +122,28 @@ void main() {
     expect(summary.outcomes.first.model.displayName, 'llama3.2');
   });
 
+  test('a duplicate model ID is probed once', () async {
+    await keys.save('custom-ollama', 'sk-test');
+    final discovery = _FakeDiscovery(<String, DiscoveryResult>{});
+    final probe = _FakeProbe(<String, ProbeResult>{});
+    final service = CustomProviderProbeService(
+      db: db,
+      keys: keys,
+      discovery: discovery,
+      probe: probe,
+    );
+
+    // A legacy row or an imported backup can still hold a duplicate.
+    final summary = await service.run(
+      provider: _provider(
+        modelIds: const <String>['llama3.2', 'llama3.2', ' qwen2.5 '],
+      ),
+    );
+
+    expect(probe.probed, <String>['llama3.2', 'qwen2.5']);
+    expect(summary.outcomes, hasLength(2));
+  });
+
   test('a missing key is not an error when the provider needs no key',
       () async {
     final discovery = _FakeDiscovery(<String, DiscoveryResult>{

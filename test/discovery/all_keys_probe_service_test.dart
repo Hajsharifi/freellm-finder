@@ -8,6 +8,8 @@ import 'package:freellm_finder/keys/key_store.dart';
 import 'package:freellm_finder/probe/probe_adapter.dart';
 import 'package:freellm_finder/probe/probe_auth.dart';
 
+import '../probe/fake_http_client_adapter.dart';
+
 class _FakeDiscovery implements ModelDiscoveryService {
   _FakeDiscovery(this.results);
 
@@ -69,7 +71,12 @@ class _FakeKeys implements KeyStore {
   Future<Map<String, String>> exportAll() async => Map.of(keys);
 }
 
-ProviderInfo _provider(String slug, {bool requiresKey = true}) {
+ProviderInfo _provider(
+  String slug, {
+  bool requiresKey = true,
+  bool isCustom = false,
+  List<String> modelIds = const <String>[],
+}) {
   return ProviderInfo(
     slug: slug,
     name: slug,
@@ -78,10 +85,271 @@ ProviderInfo _provider(String slug, {bool requiresKey = true}) {
     freeModelsCount: 0,
     verifiedProtocols: const <String>[],
     requiresKey: requiresKey,
+    isCustom: isCustom,
+    modelIds: modelIds,
   );
 }
 
 void main() {
+  test('a custom provider probes at most ten models', () async {
+    final discovery = _FakeDiscovery(<String, DiscoveryResult>{
+      'custom-ollama': DiscoveryResult(
+        models: List<DiscoveredModel>.generate(
+          12,
+          (index) => DiscoveredModel(id: 'model-$index'),
+        ),
+      ),
+    });
+    final probe = _FakeProbe(<String, ProbeResult>{});
+    final keys = _FakeKeys(<String, String>{'custom-ollama': 'sk-test'});
+    final service = AllKeysProbeService(
+      discovery: discovery,
+      probe: probe,
+      keys: keys,
+    );
+
+    final result = await service.run(
+      providers: <ProviderInfo>[
+        _provider('custom-ollama', isCustom: true),
+      ],
+      catalog: const [],
+    );
+
+    expect(probe.probed, hasLength(10));
+    expect(result.liveModels, hasLength(10));
+  });
+
+  test('a custom provider with manual models is probed on those models',
+      () async {
+    // The real discovery service answers a custom provider with a hand-written
+    // model list without sending a request.
+    final fake = FakeHttpClientAdapter(
+      (options, body) async => throw StateError('no request was expected'),
+    );
+    final probe = _FakeProbe(<String, ProbeResult>{});
+    final keys = _FakeKeys(<String, String>{'custom-ollama': 'sk-test'});
+    final service = AllKeysProbeService(
+      discovery: ModelDiscoveryService(dio: dioWith(fake)),
+      probe: probe,
+      keys: keys,
+    );
+
+    final result = await service.run(
+      providers: <ProviderInfo>[
+        _provider(
+          'custom-ollama',
+          isCustom: true,
+          modelIds: const <String>['llama3.2', 'qwen2.5'],
+        ),
+      ],
+      catalog: const [],
+    );
+
+    expect(probe.probed, <String>['llama3.2', 'qwen2.5']);
+    expect(fake.requests, isEmpty);
+    expect(result.liveModels, hasLength(2));
+    expect(result.providers.single.discovery.error, isNull);
+  });
+
+  test('a failed probe is reported per provider', () async {
+    final discovery = _FakeDiscovery(<String, DiscoveryResult>{
+      'custom-ollama': const DiscoveryResult(
+        models: <DiscoveredModel>[
+          DiscoveredModel(id: 'llama3.2'),
+          DiscoveredModel(id: 'qwen2.5'),
+        ],
+      ),
+    });
+    final probe = _FakeProbe(<String, ProbeResult>{
+      'llama3.2': const ProbeResult(
+        ok: false,
+        message: 'invalid key',
+        latency: Duration(milliseconds: 10),
+        httpStatus: 401,
+        technicalDetail: 'HTTP 401',
+      ),
+      'qwen2.5': const ProbeResult(
+        ok: false,
+        message: 'invalid key',
+        latency: Duration(milliseconds: 10),
+        httpStatus: 401,
+        technicalDetail: 'HTTP 401',
+      ),
+    });
+    final keys = _FakeKeys(<String, String>{'custom-ollama': 'sk-test'});
+    final service = AllKeysProbeService(
+      discovery: discovery,
+      probe: probe,
+      keys: keys,
+    );
+
+    final result = await service.run(
+      providers: <ProviderInfo>[_provider('custom-ollama', isCustom: true)],
+      catalog: const [],
+    );
+
+    final provider = result.providers.single;
+    final failed = provider.models.where((model) => !model.result.ok).toList();
+    expect(failed, hasLength(2));
+    expect(
+      failed.map((model) => model.modelId),
+      containsAll(<String>['llama3.2', 'qwen2.5']),
+    );
+    expect(failed.first.result.technicalDetail, contains('401'));
+    expect(provider.discovery.error, isNull);
+  });
+
+  test('a truncated provider reports the available model count', () async {
+    final discovery = _FakeDiscovery(<String, DiscoveryResult>{
+      'custom-ollama': DiscoveryResult(
+        models: List<DiscoveredModel>.generate(
+          12,
+          (index) => DiscoveredModel(id: 'model-$index'),
+        ),
+      ),
+    });
+    final probe = _FakeProbe(<String, ProbeResult>{});
+    final keys = _FakeKeys(<String, String>{'custom-ollama': 'sk-test'});
+    final service = AllKeysProbeService(
+      discovery: discovery,
+      probe: probe,
+      keys: keys,
+    );
+
+    final result = await service.run(
+      providers: <ProviderInfo>[_provider('custom-ollama', isCustom: true)],
+      catalog: const [],
+    );
+
+    final provider = result.providers.single;
+    expect(provider.availableModelCount, 12);
+    expect(provider.truncated, isTrue);
+    expect(provider.selectedModelCount, 10);
+    expect(provider.models, hasLength(10));
+  });
+
+  test('a catalogue provider is not capped', () async {
+    final discovery = _FakeDiscovery(<String, DiscoveryResult>{
+      'a': DiscoveryResult(
+        models: List<DiscoveredModel>.generate(
+          12,
+          (index) => DiscoveredModel(id: 'model-$index'),
+        ),
+      ),
+    });
+    final probe = _FakeProbe(<String, ProbeResult>{});
+    final keys = _FakeKeys(<String, String>{'a': 'sk-test'});
+    final service = AllKeysProbeService(
+      discovery: discovery,
+      probe: probe,
+      keys: keys,
+    );
+
+    final result = await service.run(
+      providers: <ProviderInfo>[_provider('a')],
+      catalog: const [],
+    );
+
+    expect(probe.probed, hasLength(12));
+    expect(result.providers.single.truncated, isFalse);
+    expect(result.providers.single.availableModelCount, 12);
+  });
+
+  test('duplicate model IDs are probed once', () async {
+    final discovery = _FakeDiscovery(<String, DiscoveryResult>{
+      'custom-ollama': const DiscoveryResult(
+        models: <DiscoveredModel>[
+          DiscoveredModel(id: 'llama3.2'),
+          DiscoveredModel(id: 'llama3.2'),
+        ],
+      ),
+    });
+    final probe = _FakeProbe(<String, ProbeResult>{});
+    final keys = _FakeKeys(<String, String>{'custom-ollama': 'sk-test'});
+    final service = AllKeysProbeService(
+      discovery: discovery,
+      probe: probe,
+      keys: keys,
+    );
+
+    await service.run(
+      providers: <ProviderInfo>[_provider('custom-ollama', isCustom: true)],
+      catalog: const [],
+    );
+
+    expect(probe.probed, <String>['llama3.2']);
+  });
+
+  test('a model ID with surrounding whitespace is normalized', () async {
+    final discovery = _FakeDiscovery(<String, DiscoveryResult>{
+      'custom-ollama': const DiscoveryResult(
+        models: <DiscoveredModel>[DiscoveredModel(id: ' llama3.2 ')],
+      ),
+    });
+    final probe = _FakeProbe(<String, ProbeResult>{});
+    final keys = _FakeKeys(<String, String>{'custom-ollama': 'sk-test'});
+    final service = AllKeysProbeService(
+      discovery: discovery,
+      probe: probe,
+      keys: keys,
+    );
+
+    final result = await service.run(
+      providers: <ProviderInfo>[_provider('custom-ollama', isCustom: true)],
+      catalog: const [],
+    );
+
+    expect(probe.probed, <String>['llama3.2']);
+    expect(result.providers.single.models.single.modelId, 'llama3.2');
+  });
+
+  test('the first of two identical model IDs wins', () async {
+    final discovery = _FakeDiscovery(<String, DiscoveryResult>{
+      'custom-ollama': const DiscoveryResult(
+        models: <DiscoveredModel>[
+          DiscoveredModel(id: 'llama3.2', displayName: 'first'),
+          DiscoveredModel(id: 'llama3.2', displayName: 'second'),
+        ],
+      ),
+    });
+    final probe = _FakeProbe(<String, ProbeResult>{});
+    final keys = _FakeKeys(<String, String>{'custom-ollama': 'sk-test'});
+    final service = AllKeysProbeService(
+      discovery: discovery,
+      probe: probe,
+      keys: keys,
+    );
+
+    final result = await service.run(
+      providers: <ProviderInfo>[_provider('custom-ollama', isCustom: true)],
+      catalog: const [],
+    );
+
+    // The duplicate is dropped, so the model is probed and reported once.
+    expect(probe.probed, <String>['llama3.2']);
+    expect(result.providers.single.models, hasLength(1));
+    expect(result.providers.single.models.single.modelId, 'llama3.2');
+  });
+
+  test('the first of two identical model IDs is the one that is kept', () {
+    final unique = uniqueDiscoveredModels(<DiscoveredModel>[
+      const DiscoveredModel(id: 'llama3.2', displayName: 'first'),
+      const DiscoveredModel(id: 'llama3.2', displayName: 'second'),
+    ]);
+
+    expect(unique, hasLength(1));
+    expect(unique.single.displayName, 'first');
+  });
+
+  test('a model ID with surrounding whitespace is normalized', () {
+    final unique = uniqueDiscoveredModels(<DiscoveredModel>[
+      const DiscoveredModel(id: ' llama3.2 ', displayName: 'padded'),
+    ]);
+
+    expect(unique.single.id, 'llama3.2');
+    expect(unique.single.displayName, 'padded');
+  });
+
   test('probes every discovered model and sorts live models by rank', () async {
     final discovery = _FakeDiscovery(<String, DiscoveryResult>{
       'a': const DiscoveryResult(
@@ -148,6 +416,45 @@ void main() {
 
     expect(probe.probed, ['m1', 'm2']);
     expect(result.providers.single.stoppedEarly, isTrue);
+  });
+
+  test('a rate limit keeps the selected count apart from the probed count',
+      () async {
+    final discovery = _FakeDiscovery(<String, DiscoveryResult>{
+      'custom-ollama': DiscoveryResult(
+        models: List<DiscoveredModel>.generate(
+          12,
+          (index) => DiscoveredModel(id: 'model-$index'),
+        ),
+      ),
+    });
+    final probe = _FakeProbe(<String, ProbeResult>{
+      'model-2': const ProbeResult(
+        ok: false,
+        message: 'rate',
+        latency: Duration(milliseconds: 10),
+        httpStatus: 429,
+      ),
+    });
+    final keys = _FakeKeys(<String, String>{'custom-ollama': 'sk-test'});
+    final service = AllKeysProbeService(
+      discovery: discovery,
+      probe: probe,
+      keys: keys,
+    );
+
+    final result = await service.run(
+      providers: <ProviderInfo>[_provider('custom-ollama', isCustom: true)],
+      catalog: const [],
+    );
+
+    final provider = result.providers.single;
+    // The cap selected ten models, the rate limit stopped the run after three.
+    expect(provider.selectedModelCount, 10);
+    expect(provider.availableModelCount, 12);
+    expect(provider.truncated, isTrue);
+    expect(provider.models, hasLength(3));
+    expect(provider.stoppedEarly, isTrue);
   });
 
   test('skips providers without a saved key', () async {

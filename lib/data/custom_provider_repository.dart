@@ -2,10 +2,23 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import 'package:freellm_finder/data/custom_provider_models.dart';
 import 'package:freellm_finder/data/db/app_database.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/keys/key_store.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
+
+/// Thrown when a custom provider could not be deleted and its API key could
+/// not be written back to the secure storage.
+///
+/// The provider itself is still there; only the key is lost, so the user has
+/// to enter it again.
+class CustomProviderKeyLostException implements Exception {
+  const CustomProviderKeyLostException();
+
+  @override
+  String toString() => 'The custom provider key could not be restored';
+}
 
 /// Stores, loads and deletes the user's custom providers.
 ///
@@ -46,8 +59,7 @@ class CustomProviderRepository {
     final trimmedName = name.trim();
     final trimmedBaseUrl = baseUrl.trim();
     final trimmedHeader = authHeader?.trim();
-    final models =
-        modelIds.map((id) => id.trim()).where((id) => id.isNotEmpty).toList();
+    final models = normalizeCustomModelIds(modelIds);
 
     final targetSlug = slug?.trim().isNotEmpty == true
         ? slug!.trim()
@@ -91,19 +103,41 @@ class CustomProviderRepository {
   }
 
   /// Deletes a custom provider with its key and its probe history.
+  ///
+  /// The key is removed first: when the secure storage is unavailable nothing
+  /// is deleted at all, and no orphaned key is left behind in the key store.
+  /// If anything fails afterwards, the key is written back so the credential
+  /// is not lost. When the key cannot be written back, a
+  /// [CustomProviderKeyLostException] is thrown so the user can enter it
+  /// again.
   Future<void> delete(String slug) async {
-    await _db.transaction(() async {
-      await (_db.delete(_db.customProviders)
-            ..where((table) => table.slug.equals(slug)))
-          .go();
-      await (_db.delete(_db.liveModels)
-            ..where((table) => table.providerSlug.equals(slug)))
-          .go();
-      await (_db.delete(_db.probes)
-            ..where((table) => table.rowId.like('custom:$slug:%')))
-          .go();
-    });
-    await _keys.delete(slug);
+    final storedKey = await _keys.read(slug);
+    try {
+      await _keys.delete(slug);
+      await _db.transaction(() async {
+        await (_db.delete(_db.customProviders)
+              ..where((table) => table.slug.equals(slug)))
+            .go();
+        await (_db.delete(_db.liveModels)
+              ..where((table) => table.providerSlug.equals(slug)))
+            .go();
+        await (_db.delete(_db.probes)
+              ..where((table) => table.rowId.like('custom:$slug:%')))
+            .go();
+      });
+    } catch (_) {
+      // Put the key back so a failed delete does not lose the credential.
+      if (storedKey != null && storedKey.trim().isNotEmpty) {
+        try {
+          await _keys.save(slug, storedKey);
+        } catch (_) {
+          // The key is gone and cannot be written back: the user has to enter
+          // it again, so the failure is reported instead of being swallowed.
+          throw const CustomProviderKeyLostException();
+        }
+      }
+      rethrow;
+    }
   }
 
   /// Builds a unique slug for [name].
@@ -147,7 +181,9 @@ class CustomProviderRepository {
     try {
       final decoded = jsonDecode(raw);
       if (decoded is! List) return const <String>[];
-      return decoded.whereType<String>().toList();
+      // A legacy row or an imported backup can still hold a duplicate, so the
+      // shared normalizer runs on every read as well as on every write.
+      return normalizeCustomModelIds(decoded.whereType<String>().toList());
     } on FormatException {
       return const <String>[];
     }

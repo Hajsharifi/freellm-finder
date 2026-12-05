@@ -10,7 +10,11 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
   final container = ProviderContainer();
-  unawaited(_warmUpCatalog(container));
+
+  // Opens the cache and refreshes the catalog without blocking first paint.
+  // [CatalogRepository.refresh] already falls back to cached/asset data, so a
+  // failure here only means the UI keeps showing whatever is cached.
+  unawaited(container.read(catalogRefreshProvider.future));
 
   runApp(
     UncontrolledProviderScope(
@@ -18,16 +22,4 @@ void main() {
       child: const FreeLlmFinderApp(),
     ),
   );
-}
-
-/// Opens the cache and refreshes the catalog without blocking first paint.
-///
-/// [CatalogRepository.refresh] already falls back to cached/asset data, so a
-/// failure here only means the UI keeps showing whatever is cached.
-Future<void> _warmUpCatalog(ProviderContainer container) async {
-  try {
-    await container.read(catalogRepositoryProvider).refresh();
-  } catch (_) {
-    // Ignore: the repository degrades gracefully on its own.
-  }
 }

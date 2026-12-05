@@ -38,6 +38,8 @@ class _CustomProviderFormScreenState
   bool _saving = false;
   bool _checking = false;
   bool _notFound = false;
+  bool _loadFailed = false;
+  String? _savedSlug;
   String? _nameError;
   String? _baseUrlError;
   ConnectionCheckResult? _checkResult;
@@ -71,7 +73,17 @@ class _CustomProviderFormScreenState
 
   /// Loads the provider being edited and fills the form with its values.
   Future<void> _loadExisting() async {
-    final providers = await ref.read(customProvidersProvider.future);
+    List<ProviderInfo> providers;
+    try {
+      providers = await ref.read(customProvidersProvider.future);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _loadFailed = true;
+      });
+      return;
+    }
     if (!mounted) return;
     final slug = widget.slug;
     ProviderInfo? provider;
@@ -192,7 +204,9 @@ class _CustomProviderFormScreenState
     setState(() => _saving = true);
     try {
       final saved = await ref.read(customProviderRepositoryProvider).save(
-            slug: widget.slug,
+            // A retry after a failed key save updates the provider that was
+            // already stored instead of creating a second one.
+            slug: _savedSlug ?? widget.slug,
             name: name,
             baseUrl: baseUrl,
             apiFormat: _format.label,
@@ -200,10 +214,24 @@ class _CustomProviderFormScreenState
             authHeader: _authHeader.text.trim(),
             requiresKey: _requiresKey,
           );
+      _savedSlug = saved.slug;
 
       final key = _apiKey.text.trim();
       if (key.isNotEmpty) {
-        await ref.read(keyStoreProvider).save(saved.slug, key);
+        try {
+          await ref.read(keyStoreProvider).save(saved.slug, key);
+        } catch (_) {
+          if (!mounted) return;
+          setState(() => _saving = false);
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              const SnackBar(
+                  content: Text(StringsFa.customProviderKeySaveError)),
+            );
+          // The form stays open so the key can be entered again.
+          return;
+        }
         _apiKey.clear();
         ref.invalidate(savedKeysProvider);
       }
@@ -243,6 +271,18 @@ class _CustomProviderFormScreenState
   Widget _buildBody(BuildContext context) {
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
+    }
+    if (_loadFailed) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Text(
+            StringsFa.customProviderLoadError,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+      );
     }
     if (_notFound) {
       return Center(

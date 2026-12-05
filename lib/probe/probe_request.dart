@@ -162,6 +162,13 @@ String _messageForStatus(int status) {
   switch (status) {
     case 401:
       return StringsFa.probeInvalidKey;
+    case 403:
+      // The provider understood the credential and refused it: the key is not
+      // allowed to use this service or this model.
+      return StringsFa.probeNoAccess;
+    case 404:
+      // The service did not serve this model.
+      return StringsFa.probeModelNotFound;
     case 429:
       return StringsFa.probeRateLimited;
     default:
