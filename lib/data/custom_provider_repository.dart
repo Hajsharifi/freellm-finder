@@ -7,6 +7,18 @@ import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/keys/key_store.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 
+/// Thrown when a custom provider could not be deleted and its API key could
+/// not be written back to the secure storage.
+///
+/// The provider itself is still there; only the key is lost, so the user has
+/// to enter it again.
+class CustomProviderKeyLostException implements Exception {
+  const CustomProviderKeyLostException();
+
+  @override
+  String toString() => 'The custom provider key could not be restored';
+}
+
 /// Stores, loads and deletes the user's custom providers.
 ///
 /// A custom provider is a provider the user defined by hand: it has its own
@@ -116,7 +128,9 @@ class CustomProviderRepository {
         try {
           await _keys.save(slug, storedKey);
         } catch (_) {
-          // The key is gone; the user can enter it again.
+          // The key is gone and cannot be written back: the user has to enter
+          // it again, so the failure is reported instead of being swallowed.
+          throw const CustomProviderKeyLostException();
         }
       }
       rethrow;

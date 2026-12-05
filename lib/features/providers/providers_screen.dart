@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:freellm_finder/data/catalog_repository.dart';
+import 'package:freellm_finder/data/custom_provider_repository.dart';
 import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/data/provider_health.dart';
@@ -189,6 +190,14 @@ class _ProviderCardState extends ConsumerState<_ProviderCard> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
             const SnackBar(content: Text(StringsFa.customProviderDeleted)));
+    } on CustomProviderKeyLostException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+              content: Text(StringsFa.customProviderDeleteKeyLostError)),
+        );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)

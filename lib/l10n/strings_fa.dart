@@ -46,6 +46,8 @@ class StringsFa {
       'این پرووایدر دستی، کلید آن و نتایج تستش حذف می‌شوند. ادامه می‌دهید؟';
   static const customProviderDeleted = 'پرووایدر دستی حذف شد';
   static const customProviderDeleteError = 'حذف پرووایدر دستی ممکن نشد';
+  static const customProviderDeleteKeyLostError =
+      'پرووایدر حذف نشد و کلید هم ذخیره نشد — کلید را دوباره وارد کن';
   static const checkConnection = 'بررسی اتصال';
   static const checkingConnection = 'در حال بررسی…';
   static const fillModels = 'پر کردن فهرست مدل‌ها';

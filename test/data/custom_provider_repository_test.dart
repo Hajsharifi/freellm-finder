@@ -39,6 +39,27 @@ class _FailingDeleteStorage implements SecureStorageAdapter {
   Future<Map<String, String>> readAll() async => const <String, String>{};
 }
 
+/// Secure storage that holds its value but cannot write it back.
+class _ReadOnlyStorage implements SecureStorageAdapter {
+  _ReadOnlyStorage([Map<String, String>? initial])
+      : _data = <String, String>{...?initial};
+
+  final Map<String, String> _data;
+
+  @override
+  Future<void> write(String key, String value) async =>
+      throw StateError('secure storage is unavailable');
+
+  @override
+  Future<String?> read(String key) async => _data[key];
+
+  @override
+  Future<void> delete(String key) async => _data.remove(key);
+
+  @override
+  Future<Map<String, String>> readAll() async => Map<String, String>.of(_data);
+}
+
 void main() {
   setUpAll(configureSqliteForTests);
 
@@ -128,6 +149,51 @@ void main() {
     );
 
     expect(stored.modelIds, <String>['llama3.2', 'qwen2.5']);
+  });
+
+  test('a failed database cleanup restores the key', () async {
+    final stored = await repository.save(
+      name: 'Ollama',
+      baseUrl: 'http://192.168.1.10:11434/v1',
+      apiFormat: 'OpenAI Chat Completions',
+      modelIds: const <String>['llama3.2'],
+    );
+    await keys.save(stored.slug, 'sk-test-123');
+    await db.customStatement(
+      'CREATE TRIGGER block_custom_provider_delete BEFORE DELETE ON '
+      'custom_providers BEGIN SELECT RAISE(ABORT, \'blocked\'); END',
+    );
+
+    await expectLater(repository.delete(stored.slug), throwsA(anything));
+
+    expect(await keys.read(stored.slug), 'sk-test-123');
+    expect(await repository.watch().first, hasLength(1));
+  });
+
+  test('a failed key restore is reported', () async {
+    final stored = await repository.save(
+      name: 'Ollama',
+      baseUrl: 'http://192.168.1.10:11434/v1',
+      apiFormat: 'OpenAI Chat Completions',
+      modelIds: const <String>['llama3.2'],
+    );
+    await db.customStatement(
+      'CREATE TRIGGER block_custom_provider_delete BEFORE DELETE ON '
+      'custom_providers BEGIN SELECT RAISE(ABORT, \'blocked\'); END',
+    );
+    final failing = CustomProviderRepository(
+      db: db,
+      keys: KeyStore(
+        storage: _ReadOnlyStorage(<String, String>{
+          'api_key_${stored.slug}': 'sk-test-123',
+        }),
+      ),
+    );
+
+    await expectLater(
+      failing.delete(stored.slug),
+      throwsA(isA<CustomProviderKeyLostException>()),
+    );
   });
 
   test('deleting removes the key, the live models and the probe history',
