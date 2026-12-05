@@ -46,8 +46,7 @@ class CustomProviderRepository {
     final trimmedName = name.trim();
     final trimmedBaseUrl = baseUrl.trim();
     final trimmedHeader = authHeader?.trim();
-    final models =
-        modelIds.map((id) => id.trim()).where((id) => id.isNotEmpty).toList();
+    final models = _uniqueModelIds(modelIds);
 
     final targetSlug = slug?.trim().isNotEmpty == true
         ? slug!.trim()
@@ -122,6 +121,22 @@ class CustomProviderRepository {
       }
       rethrow;
     }
+  }
+
+  /// Trims the model IDs, drops the empty ones and removes duplicates.
+  ///
+  /// A duplicate model ID would be probed twice and would break the live-model
+  /// table, whose primary key is the provider slug plus the model ID.
+  static List<String> _uniqueModelIds(List<String> modelIds) {
+    final seen = <String>{};
+    final unique = <String>[];
+    for (final id in modelIds) {
+      final trimmed = id.trim();
+      if (trimmed.isEmpty) continue;
+      if (!seen.add(trimmed)) continue;
+      unique.add(trimmed);
+    }
+    return unique;
   }
 
   /// Builds a unique slug for [name].

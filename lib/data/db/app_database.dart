@@ -201,10 +201,15 @@ class AppDatabase extends _$AppDatabase {
   }
 
   /// Replaces the stored live-model results with [rows].
+  ///
+  /// The rows are written as an upsert: a duplicate provider/model pair must
+  /// not abort the whole replacement and lose the previous snapshot.
   Future<void> replaceLiveModels(Iterable<LiveModelsCompanion> rows) async {
     await transaction(() async {
       await delete(liveModels).go();
-      await batch((batch) => batch.insertAll(liveModels, rows.toList()));
+      await batch(
+        (batch) => batch.insertAllOnConflictUpdate(liveModels, rows.toList()),
+      );
     });
   }
 

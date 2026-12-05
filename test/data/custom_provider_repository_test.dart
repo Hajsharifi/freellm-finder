@@ -119,6 +119,17 @@ void main() {
     expect(await repository.watch().first, hasLength(1));
   });
 
+  test('duplicate model IDs are stored once', () async {
+    final stored = await repository.save(
+      name: 'Ollama',
+      baseUrl: 'http://192.168.1.10:11434/v1',
+      apiFormat: 'OpenAI Chat Completions',
+      modelIds: const <String>['llama3.2', 'llama3.2', ' qwen2.5 ', ''],
+    );
+
+    expect(stored.modelIds, <String>['llama3.2', 'qwen2.5']);
+  });
+
   test('deleting removes the key, the live models and the probe history',
       () async {
     final stored = await repository.save(
