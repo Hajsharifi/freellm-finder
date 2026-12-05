@@ -13,6 +13,9 @@ import '../support/sqlite_test_config.dart';
 class _MemoryStorage implements SecureStorageAdapter {
   final Map<String, String> _data = <String, String>{};
 
+  /// The raw storage entries, including the ones the key store hides.
+  Map<String, String> get raw => Map<String, String>.of(_data);
+
   @override
   Future<void> write(String key, String value) async => _data[key] = value;
 
@@ -85,6 +88,75 @@ void main() {
     await service2.import(json);
 
     expect(await keys2.read('openrouter'), 'sk-test-123');
+  });
+
+  test('the old key envelope is still accepted', () async {
+    final json = jsonEncode(<String, dynamic>{
+      'version': 1,
+      'exportedAt': '2026-12-05T00:00:00.000Z',
+      'keys': <String, String>{'openrouter': 'sk-test-123'},
+    });
+
+    await service.import(json);
+
+    expect(await keys.read('openrouter'), 'sk-test-123');
+  });
+
+  test('a pasted JSON object that is not a key dump imports nothing', () async {
+    final storage = _MemoryStorage();
+    final service = BackupService(
+      db: db,
+      keys: KeyStore(storage: storage),
+    );
+
+    // A backup envelope that lost its probes must not turn into a key.
+    await service.import(
+      jsonEncode(<String, dynamic>{'exportedAt': '2026-12-05T00:00:00.000Z'}),
+    );
+
+    expect(storage.raw, isEmpty);
+  });
+
+  test('a key dump with an empty slug imports nothing', () async {
+    final storage = _MemoryStorage();
+    final service = BackupService(
+      db: db,
+      keys: KeyStore(storage: storage),
+    );
+
+    await service.import(
+      jsonEncode(<String, dynamic>{'': 'sk-test-123'}),
+    );
+
+    // No hidden `api_key_` entry is created either.
+    expect(storage.raw, isEmpty);
+  });
+
+  test('a key dump with a reserved name imports nothing', () async {
+    final storage = _MemoryStorage();
+    final service = BackupService(
+      db: db,
+      keys: KeyStore(storage: storage),
+    );
+
+    await service.import(
+      jsonEncode(<String, dynamic>{'version': 'sk-test-123'}),
+    );
+
+    expect(storage.raw, isEmpty);
+  });
+
+  test('a key dump with a slug that is not a provider slug is skipped',
+      () async {
+    await service.import(
+      jsonEncode(<String, dynamic>{
+        'open router': 'sk-test-123',
+        'openrouter': 'sk-test-456',
+      }),
+    );
+
+    final stored = await keys.exportAll();
+    expect(stored, <String, String>{'openrouter': 'sk-test-456'});
   });
 
   test('the key dump carries nothing but the keys', () async {

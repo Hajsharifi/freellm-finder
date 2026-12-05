@@ -280,6 +280,57 @@ void main() {
     expect(probe.probed, <String>['llama3.2']);
   });
 
+  test('a model ID with surrounding whitespace is normalized', () async {
+    final discovery = _FakeDiscovery(<String, DiscoveryResult>{
+      'custom-ollama': const DiscoveryResult(
+        models: <DiscoveredModel>[DiscoveredModel(id: ' llama3.2 ')],
+      ),
+    });
+    final probe = _FakeProbe(<String, ProbeResult>{});
+    final keys = _FakeKeys(<String, String>{'custom-ollama': 'sk-test'});
+    final service = AllKeysProbeService(
+      discovery: discovery,
+      probe: probe,
+      keys: keys,
+    );
+
+    final result = await service.run(
+      providers: <ProviderInfo>[_provider('custom-ollama', isCustom: true)],
+      catalog: const [],
+    );
+
+    expect(probe.probed, <String>['llama3.2']);
+    expect(result.providers.single.models.single.modelId, 'llama3.2');
+  });
+
+  test('the first of two identical model IDs wins', () async {
+    final discovery = _FakeDiscovery(<String, DiscoveryResult>{
+      'custom-ollama': const DiscoveryResult(
+        models: <DiscoveredModel>[
+          DiscoveredModel(id: 'llama3.2', displayName: 'first'),
+          DiscoveredModel(id: 'llama3.2', displayName: 'second'),
+        ],
+      ),
+    });
+    final probe = _FakeProbe(<String, ProbeResult>{});
+    final keys = _FakeKeys(<String, String>{'custom-ollama': 'sk-test'});
+    final service = AllKeysProbeService(
+      discovery: discovery,
+      probe: probe,
+      keys: keys,
+    );
+
+    final result = await service.run(
+      providers: <ProviderInfo>[_provider('custom-ollama', isCustom: true)],
+      catalog: const [],
+    );
+
+    // The duplicate is dropped, so the model is probed and reported once.
+    expect(probe.probed, <String>['llama3.2']);
+    expect(result.providers.single.models, hasLength(1));
+    expect(result.providers.single.models.single.modelId, 'llama3.2');
+  });
+
   test('probes every discovered model and sorts live models by rank', () async {
     final discovery = _FakeDiscovery(<String, DiscoveryResult>{
       'a': const DiscoveryResult(

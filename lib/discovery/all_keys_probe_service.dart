@@ -199,13 +199,23 @@ class AllKeysProbeService {
   }
 
   /// Removes duplicate model IDs while keeping the order of first appearance.
+  ///
+  /// The IDs are trimmed as well: a provider that answers with a padded ID
+  /// would otherwise be probed under a name that never matches the one the
+  /// user sees.
   static List<DiscoveredModel> _uniqueModels(List<DiscoveredModel> models) {
-    final ids = normalizeCustomModelIds(
-      models.map((model) => model.id).toList(),
-    );
-    final byId = <String, DiscoveredModel>{
-      for (final model in models) model.id: model,
-    };
-    return [for (final id in ids) byId[id]!];
+    final seen = <String>{};
+    final unique = <DiscoveredModel>[];
+    for (final model in models) {
+      final id = model.id.trim();
+      if (id.isEmpty) continue;
+      if (!seen.add(id)) continue;
+      unique.add(
+        model.id == id
+            ? model
+            : DiscoveredModel(id: id, displayName: model.displayName),
+      );
+    }
+    return unique;
   }
 }

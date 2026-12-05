@@ -21,6 +21,18 @@ class BackupService {
 
   static const int formatVersion = 1;
 
+  /// The names a backup envelope uses; they never name a provider.
+  static const Set<String> _reservedNames = <String>{
+    'version',
+    'exportedat',
+    'probes',
+    'customproviders',
+    'keys',
+  };
+
+  /// The shape of a provider slug.
+  static final RegExp _slugPattern = RegExp(r'^[A-Za-z0-9][A-Za-z0-9._()/-]*$');
+
   /// Serializes the probe history and the custom providers.
   ///
   /// A backup never contains an API key: it is a plain document that can be
@@ -126,24 +138,34 @@ class BackupService {
   /// Whether [data] is a bare `{providerSlug: key}` dump.
   ///
   /// A backup always carries a version, a probe list or the custom providers,
-  /// so a map that holds nothing but strings is a key dump.
+  /// so a map that holds nothing but strings and names at least one provider
+  /// is a key dump. An arbitrary pasted JSON object is not a key dump and
+  /// must not create keys.
   static bool _isKeyDump(Map<String, dynamic> data) {
     if (data.isEmpty) return false;
-    if (data.containsKey('version') ||
-        data.containsKey('probes') ||
-        data.containsKey('customProviders')) {
-      return false;
-    }
-    return data.values.every((value) => value is String);
+    if (!data.values.every((value) => value is String)) return false;
+    return data.keys.any(isProviderSlug);
+  }
+
+  /// Whether [slug] can name a provider key.
+  ///
+  /// The catalogue slugs are lower-case words with dashes, a few of them with
+  /// dots, slashes or parentheses (`grok-(xai)`), and a custom provider is
+  /// `custom-<name>`. The names a backup envelope uses are reserved: they are
+  /// never a provider, so a pasted envelope must not become a key.
+  static bool isProviderSlug(String slug) {
+    if (slug.isEmpty) return false;
+    if (_reservedNames.contains(slug.toLowerCase())) return false;
+    return _slugPattern.hasMatch(slug);
   }
 
   /// Writes every non-empty key of [keys] to the secure storage.
   Future<void> _importKeys(Map<String, dynamic> keys) async {
     for (final entry in keys.entries) {
       final value = entry.value;
-      if (value is String && value.trim().isNotEmpty) {
-        await _keys.save(entry.key, value);
-      }
+      if (value is! String || value.trim().isEmpty) continue;
+      if (!isProviderSlug(entry.key)) continue;
+      await _keys.save(entry.key, value);
     }
   }
 

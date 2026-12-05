@@ -291,6 +291,116 @@ void main() {
     expect(find.textContaining('429'), findsWidgets);
   });
 
+  testWidgets('the cap and the rate limit report the exact counts',
+      (tester) async {
+    final service = _FakeAllKeys(
+      const AllKeysResult(
+        providers: <ProviderDiscoveryResult>[
+          ProviderDiscoveryResult(
+            provider: _custom,
+            discovery: DiscoveryResult(models: <DiscoveredModel>[]),
+            models: <LiveModelResult>[
+              LiveModelResult(
+                provider: _custom,
+                modelId: 'model-0',
+                result: ProbeResult(
+                  ok: true,
+                  message: 'ok',
+                  latency: Duration(milliseconds: 12),
+                ),
+                rank: CodingRank(score: 40, source: 'family'),
+              ),
+              LiveModelResult(
+                provider: _custom,
+                modelId: 'model-1',
+                result: ProbeResult(
+                  ok: false,
+                  message: 'rate',
+                  latency: Duration(milliseconds: 30),
+                  httpStatus: 429,
+                ),
+                rank: CodingRank(score: 20, source: 'family'),
+              ),
+            ],
+            stoppedEarly: true,
+            availableModelCount: 12,
+            selectedModelCount: 10,
+            truncated: true,
+          ),
+        ],
+        liveModels: <LiveModelResult>[],
+      ),
+    );
+    await tester.pumpWidget(
+      _app(rows: const [], customProviders: const [_custom], service: service),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(StringsFa.testAllKeys));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    // The cap line names the selected count, the rate-limit line names the
+    // number of models that were actually tested.
+    expect(
+      find.textContaining(StringsFa.probeTruncated(10, 12)),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(StringsFa.probeStoppedByRateLimit(2)),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('many failed models do not overflow the screen', (tester) async {
+    tester.view.physicalSize = const Size(400, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final service = _FakeAllKeys(
+      AllKeysResult(
+        providers: <ProviderDiscoveryResult>[
+          ProviderDiscoveryResult(
+            provider: _custom,
+            discovery: const DiscoveryResult(models: <DiscoveredModel>[]),
+            models: <LiveModelResult>[
+              for (var index = 0; index < 40; index++)
+                LiveModelResult(
+                  provider: _custom,
+                  modelId: 'model-$index',
+                  result: const ProbeResult(
+                    ok: false,
+                    message: 'کلید نامعتبر است',
+                    latency: Duration(milliseconds: 12),
+                    httpStatus: 401,
+                    technicalDetail: 'HTTP 401 — the key was rejected',
+                  ),
+                  rank: const CodingRank(score: 40, source: 'family'),
+                ),
+            ],
+            stoppedEarly: false,
+            availableModelCount: 40,
+            selectedModelCount: 40,
+          ),
+        ],
+        liveModels: const <LiveModelResult>[],
+      ),
+    );
+    await tester.pumpWidget(
+      _app(rows: const [], customProviders: const [_custom], service: service),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(StringsFa.testAllKeys));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    // A catalogue provider is not capped, so the failure list can be long:
+    // it has to scroll instead of overflowing.
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('custom provider names are shown next to live models',
       (tester) async {
     await tester.pumpWidget(
