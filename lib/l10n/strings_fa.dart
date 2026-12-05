@@ -122,6 +122,16 @@ class StringsFa {
   static const probeMissingKey = 'کلید API ثبت نشده است';
   static const probeUnsupported = 'تست برای این پرووایدر پشتیبانی نمی‌شود';
   static const probeErrorPrefix = '✗ خطا';
+
+  /// How many probed models of a provider did not answer.
+  static String probeFailedCount(int count) => '$count مدل تست شد و جواب نداد';
+
+  /// How many of the available models were actually tested.
+  static String probeTruncated(int tested, int available) =>
+      'فقط $tested مدل از $available مدل تست شد';
+
+  /// The batch was stopped by the provider's rate limit.
+  static const probeStoppedByRateLimit = 'به‌خاطر محدودیت نرخ (429) متوقف شد';
   static const manageKeys = 'مدیریت کلیدها';
   static const technicalDetails = 'جزئیات فنی';
   static const probeStage = 'مرحله';

@@ -8,6 +8,8 @@ import 'package:freellm_finder/data/db/app_database.dart';
 import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/discovery/all_keys_probe_service.dart';
+import 'package:freellm_finder/discovery/model_discovery_service.dart'
+    show DiscoveredModel, DiscoveryResult;
 import 'package:freellm_finder/features/live/live_models_screen.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/providers.dart';
@@ -171,6 +173,37 @@ void main() {
       service.lastProviders.map((provider) => provider.slug),
       containsAll(<String>['openrouter', 'custom-ollama']),
     );
+  });
+
+  testWidgets('a provider whose models all failed is reported', (tester) async {
+    final service = _FakeAllKeys(
+      const AllKeysResult(
+        providers: <ProviderDiscoveryResult>[
+          ProviderDiscoveryResult(
+            provider: _custom,
+            discovery: DiscoveryResult(models: <DiscoveredModel>[]),
+            models: <LiveModelResult>[],
+            stoppedEarly: false,
+            availableModelCount: 2,
+            failedCount: 2,
+            failureDetail: 'HTTP 401',
+          ),
+        ],
+        liveModels: <LiveModelResult>[],
+      ),
+    );
+    await tester.pumpWidget(
+      _app(rows: const [], customProviders: const [_custom], service: service),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(StringsFa.testAllKeys));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.textContaining('Ollama'), findsWidgets);
+    expect(find.textContaining('2'), findsWidgets);
+    expect(find.textContaining('HTTP 401'), findsOneWidget);
   });
 
   testWidgets('custom provider names are shown next to live models',

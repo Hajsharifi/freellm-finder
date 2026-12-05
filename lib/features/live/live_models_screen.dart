@@ -219,12 +219,40 @@ class _ProviderErrors extends StatelessWidget {
     final errors = result.providers
         .where((provider) => provider.discovery.error != null)
         .toList();
-    if (errors.isEmpty) return const SizedBox.shrink();
+    final failures = result.providers
+        .where((provider) =>
+            provider.discovery.error == null && provider.failedCount > 0)
+        .toList();
+    final truncated = result.providers
+        .where((provider) =>
+            provider.discovery.error == null && provider.truncated)
+        .toList();
+    final rateLimited =
+        result.providers.where((provider) => provider.stoppedEarly).toList();
+    if (errors.isEmpty &&
+        failures.isEmpty &&
+        truncated.isEmpty &&
+        rateLimited.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    // A truncation or a rate limit is a note, not a failure: the card only
+    // turns red when a provider actually failed.
+    final hasFailure = errors.isNotEmpty || failures.isNotEmpty;
+    final background = hasFailure
+        ? theme.colorScheme.errorContainer
+        : theme.colorScheme.secondaryContainer;
+    final foreground = hasFailure
+        ? theme.colorScheme.onErrorContainer
+        : theme.colorScheme.onSecondaryContainer;
+    TextStyle? style(Color? color) => theme.textTheme.bodySmall?.copyWith(
+          color: color,
+        );
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Card(
-        color: theme.colorScheme.errorContainer,
+        color: background,
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Column(
@@ -233,9 +261,7 @@ class _ProviderErrors extends StatelessWidget {
               for (final provider in errors) ...[
                 Text(
                   '${provider.provider.name}: ${provider.discovery.error}',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onErrorContainer,
-                  ),
+                  style: style(foreground),
                 ),
                 if (provider.discovery.technicalDetail != null &&
                     provider.discovery.technicalDetail!.isNotEmpty)
@@ -243,10 +269,8 @@ class _ProviderErrors extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 2, bottom: 6),
                     child: Text(
                       provider.discovery.technicalDetail!,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontFamily: 'monospace',
-                        color: theme.colorScheme.onErrorContainer,
-                      ),
+                      style:
+                          style(foreground)?.copyWith(fontFamily: 'monospace'),
                     ),
                   ),
                 if (_isDnsError(provider.discovery.technicalDetail))
@@ -254,13 +278,47 @@ class _ProviderErrors extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Text(
                       StringsFa.dnsHint,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onErrorContainer,
+                      style: style(foreground)?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
               ],
+              for (final provider in failures) ...[
+                Text(
+                  '${provider.provider.name}: '
+                  '${StringsFa.probeFailedCount(provider.failedCount)}',
+                  style: style(foreground),
+                ),
+                if (provider.failureDetail != null &&
+                    provider.failureDetail!.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2, bottom: 6),
+                    child: Text(
+                      provider.failureDetail!,
+                      style:
+                          style(foreground)?.copyWith(fontFamily: 'monospace'),
+                    ),
+                  ),
+              ],
+              for (final provider in truncated)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text(
+                    '${provider.provider.name}: '
+                    '${StringsFa.probeTruncated(provider.models.length, provider.availableModelCount)}',
+                    style: style(foreground),
+                  ),
+                ),
+              for (final provider in rateLimited)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text(
+                    '${provider.provider.name}: '
+                    '${StringsFa.probeStoppedByRateLimit}',
+                    style: style(foreground),
+                  ),
+                ),
               if (errors.any(
                 (provider) => _isDnsError(provider.discovery.technicalDetail),
               ))

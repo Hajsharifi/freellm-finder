@@ -7,6 +7,7 @@ import 'package:freellm_finder/discovery/model_probe.dart';
 import 'package:freellm_finder/keys/key_store.dart';
 import 'package:freellm_finder/probe/probe_adapter.dart';
 import 'package:freellm_finder/probe/probe_auth.dart';
+import 'package:freellm_finder/probe/probe_redaction.dart';
 
 /// Progress of an all-keys run.
 class AllKeysProgress {
@@ -49,12 +50,28 @@ class ProviderDiscoveryResult {
     required this.discovery,
     required this.models,
     required this.stoppedEarly,
+    this.availableModelCount = 0,
+    this.truncated = false,
+    this.failedCount = 0,
+    this.failureDetail,
   });
 
   final ProviderInfo provider;
   final DiscoveryResult discovery;
   final List<LiveModelResult> models;
   final bool stoppedEarly;
+
+  /// How many models the provider offered before the batch cap.
+  final int availableModelCount;
+
+  /// Whether the batch cap cut the model list short.
+  final bool truncated;
+
+  /// How many of the probed models failed.
+  final int failedCount;
+
+  /// A redacted summary of the first failure, for the user.
+  final String? failureDetail;
 }
 
 /// Aggregated result of testing every saved key.
@@ -111,24 +128,17 @@ class AllKeysProbeService {
       final provider = withKeys[p];
       final auth = ProbeAuth.forProvider(provider, keysBySlug[provider.slug]);
 
-      // A custom provider with hand-written models is probed on exactly those
-      // models; only an empty list needs the discovery call.
-      final DiscoveryResult discovery;
-      final List<DiscoveredModel> discoveredModels;
-      if (provider.isCustom && provider.modelIds.isNotEmpty) {
-        discovery = const DiscoveryResult(models: <DiscoveredModel>[]);
-        discoveredModels =
-            provider.modelIds.map((id) => DiscoveredModel(id: id)).toList();
-      } else {
-        discovery = await _discovery.discover(provider, auth);
-        discoveredModels = discovery.models;
-      }
+      // The discovery service is the single place that decides which models a
+      // provider offers: a custom provider with a hand-written list is
+      // answered without a request, every other provider is asked.
+      final discovery = await _discovery.discover(provider, auth);
+      final offered = _uniqueModels(discovery.models);
 
       // A custom provider may expose hundreds of models, so its batch is
       // capped just like the single-provider custom test.
       final selected = provider.isCustom
-          ? discoveredModels.take(customProviderMaxModels).toList()
-          : discoveredModels;
+          ? offered.take(customProviderMaxModels).toList()
+          : offered;
 
       final models = <LiveModelResult>[];
       var stoppedEarly = false;
@@ -171,17 +181,45 @@ class AllKeysProbeService {
         }
       }
 
+      final failures = models.where((model) => !model.result.ok).toList();
       providerResults.add(
         ProviderDiscoveryResult(
           provider: provider,
           discovery: discovery,
           models: models,
           stoppedEarly: stoppedEarly,
+          availableModelCount: offered.length,
+          truncated: offered.length > selected.length,
+          failedCount: failures.length,
+          failureDetail: failures.isEmpty
+              ? null
+              : _failureDetail(failures.first, auth.apiKey),
         ),
       );
     }
 
     live.sort((a, b) => b.rank.score.compareTo(a.rank.score));
     return AllKeysResult(providers: providerResults, liveModels: live);
+  }
+
+  /// Removes duplicate model IDs while keeping the order of first appearance.
+  static List<DiscoveredModel> _uniqueModels(List<DiscoveredModel> models) {
+    final seen = <String>{};
+    final unique = <DiscoveredModel>[];
+    for (final model in models) {
+      if (!seen.add(model.id)) continue;
+      unique.add(model);
+    }
+    return unique;
+  }
+
+  /// Builds a short, redacted summary of a failed probe.
+  static String _failureDetail(LiveModelResult model, String apiKey) {
+    final detail = model.result.technicalDetail;
+    final message = model.result.message;
+    final text = detail == null || detail.isEmpty ? message : detail;
+    final redacted = redactSecret(text, apiKey);
+    final status = model.result.httpStatus;
+    return status == null ? redacted : '$redacted (HTTP $status)';
   }
 }
