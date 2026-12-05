@@ -194,9 +194,10 @@ class StringsFa {
       'خطا در کشف مدل‌ها (کد $status)';
   static const backup = 'پشتیبان‌گیری';
   static const exportHistory = 'خروجی تاریخچهٔ تست';
-  static const exportKeys = 'خروجی کلیدها + تاریخچه';
+  static const exportKeys = 'خروجی کلیدها';
   static const exportKeysWarning =
-      'این فایل شامل کلیدهای API شماست. آن را در جای امن نگه دارید.';
+      'کلیدهای API شما به‌صورت متن ساده کپی می‌شوند. آن‌ها را در جای امن '
+      'نگه دارید؛ این خروجی پشتیبان نیست و فقط کلید دارد.';
   static const importBackup = 'ورود از فایل';
   static const backupError = 'عملیات پشتیبان‌گیری ناموفق بود';
   static const backupCopied = 'در کلیپ‌بورد کپی شد';

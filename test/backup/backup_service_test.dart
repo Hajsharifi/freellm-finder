@@ -43,7 +43,51 @@ void main() {
     await db.close();
   });
 
-  test('export/import round-trips probes and keys', () async {
+  test('export/import round-trips the probes', () async {
+    await db.into(db.probes).insert(
+          ProbesCompanion.insert(
+            rowId: '/models/a/1',
+            ok: true,
+            message: 'ok',
+            latencyMs: 120,
+            probedAt: DateTime.utc(2026, 12, 1),
+          ),
+        );
+
+    final json = await service.export();
+    expect(json, contains('/models/a/1'));
+
+    final db2 = AppDatabase(NativeDatabase.memory());
+    addTearDown(db2.close);
+    final service2 = BackupService(
+      db: db2,
+      keys: KeyStore(storage: _MemoryStorage()),
+    );
+
+    final count = await service2.import(json);
+
+    expect(count, 1);
+    final probes = await db2.select(db2.probes).get();
+    expect(probes.single.rowId, '/models/a/1');
+  });
+
+  test('a key dump round-trips through the import', () async {
+    await keys.save('openrouter', 'sk-test-123');
+
+    final json = await service.exportKeys();
+    expect(json, contains('sk-test-123'));
+
+    final db2 = AppDatabase(NativeDatabase.memory());
+    addTearDown(db2.close);
+    final keys2 = KeyStore(storage: _MemoryStorage());
+    final service2 = BackupService(db: db2, keys: keys2);
+
+    await service2.import(json);
+
+    expect(await keys2.read('openrouter'), 'sk-test-123');
+  });
+
+  test('the key dump carries nothing but the keys', () async {
     await db.into(db.probes).insert(
           ProbesCompanion.insert(
             rowId: '/models/a/1',
@@ -55,27 +99,15 @@ void main() {
         );
     await keys.save('openrouter', 'sk-test-123');
 
-    final json = await service.export(includeKeys: true);
-    expect(json, contains('/models/a/1'));
-    expect(json, contains('sk-test-123'));
+    final data = jsonDecode(await service.exportKeys()) as Map<String, dynamic>;
 
-    final db2 = AppDatabase(NativeDatabase.memory());
-    addTearDown(db2.close);
-    final keys2 = KeyStore(storage: _MemoryStorage());
-    final service2 = BackupService(db: db2, keys: keys2);
-
-    final count = await service2.import(json);
-
-    expect(count, 1);
-    final probes = await db2.select(db2.probes).get();
-    expect(probes.single.rowId, '/models/a/1');
-    expect(await keys2.read('openrouter'), 'sk-test-123');
+    expect(data.keys, <String>['version', 'exportedAt', 'keys']);
   });
 
-  test('export without keys omits the keys section', () async {
+  test('the backup omits the keys section', () async {
     await keys.save('openrouter', 'sk-test-123');
 
-    final json = await service.export(includeKeys: false);
+    final json = await service.export();
 
     expect(json, isNot(contains('sk-test-123')));
     expect(json, isNot(contains('"keys"')));
@@ -137,6 +169,25 @@ void main() {
     expect(await db.select(db.customProviders).get(), isEmpty);
   });
 
+  test('the backup contains no key at all', () async {
+    await db.into(db.customProviders).insert(
+          CustomProvidersCompanion.insert(
+            slug: 'custom-ollama',
+            name: 'Ollama',
+            baseUrl: 'http://192.168.1.10:11434/v1',
+            apiFormat: 'OpenAI Chat Completions',
+            modelIds: jsonEncode(<String>['llama3.2']),
+            createdAt: DateTime.utc(2026, 12, 1),
+          ),
+        );
+    await keys.save('custom-ollama', 'sk-secret-123');
+
+    final json = await service.export();
+
+    expect(json, isNot(contains('sk-secret-123')));
+    expect(jsonDecode(json), isNot(contains('keys')));
+  });
+
   test('the exported custom providers never contain the API key', () async {
     await db.into(db.customProviders).insert(
           CustomProvidersCompanion.insert(
@@ -150,7 +201,7 @@ void main() {
         );
     await keys.save('custom-ollama', 'sk-secret-123');
 
-    final json = await service.export(includeKeys: true);
+    final json = await service.export();
 
     final data = jsonDecode(json) as Map<String, dynamic>;
     final providers =

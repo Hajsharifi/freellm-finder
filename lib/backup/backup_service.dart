@@ -6,7 +6,7 @@ import 'package:freellm_finder/data/custom_provider_repository.dart';
 import 'package:freellm_finder/data/db/app_database.dart';
 import 'package:freellm_finder/keys/key_store.dart';
 
-/// Exports and imports probe history (and optionally API keys).
+/// Exports and imports the probe history, the custom providers and the keys.
 class BackupService {
   BackupService({required AppDatabase db, required KeyStore keys})
       : _db = db,
@@ -17,13 +17,13 @@ class BackupService {
 
   static const int formatVersion = 1;
 
-  /// Serializes the probe history, the custom providers and, optionally, the
-  /// stored API keys.
+  /// Serializes the probe history and the custom providers.
   ///
-  /// The custom providers are exported without their API key. The key only
-  /// appears in the separate `keys` section, and only when [includeKeys] is
-  /// set.
-  Future<String> export({bool includeKeys = false}) async {
+  /// A backup never contains an API key: it is a plain document that can be
+  /// shared or kept around, and a key may only live in the encrypted storage
+  /// of the device it belongs to. The keys are exported on their own through
+  /// [exportKeys], and only when the user asks for it explicitly.
+  Future<String> export() async {
     final probes = await _db.select(_db.probes).get();
     final customProviders = await _db.select(_db.customProviders).get();
     final data = <String, dynamic>{
@@ -55,13 +55,25 @@ class BackupService {
           },
       ],
     };
-    if (includeKeys) {
-      data['keys'] = await _keys.exportAll();
-    }
     return const JsonEncoder.withIndent('  ').convert(data);
   }
 
-  /// Imports a backup produced by [export]. Returns the number of probes added.
+  /// Serializes the stored API keys on their own.
+  ///
+  /// The result is a plain-text key dump, not a backup: it carries nothing
+  /// but the keys, so it can be pasted into another device. [import] restores
+  /// such a dump.
+  Future<String> exportKeys() async {
+    final data = <String, dynamic>{
+      'version': formatVersion,
+      'exportedAt': DateTime.now().toUtc().toIso8601String(),
+      'keys': await _keys.exportAll(),
+    };
+    return const JsonEncoder.withIndent('  ').convert(data);
+  }
+
+  /// Imports a backup produced by [export], or a key dump produced by
+  /// [exportKeys]. Returns the number of probes added.
   Future<int> import(String json) async {
     final decoded = jsonDecode(json);
     if (decoded is! Map<String, dynamic>) {

@@ -113,7 +113,7 @@ class SettingsScreen extends ConsumerWidget {
                 ListTile(
                   leading: const Icon(Icons.copy),
                   title: const Text(StringsFa.exportHistory),
-                  onTap: () => _export(context, ref, includeKeys: false),
+                  onTap: () => _exportBackup(context, ref),
                 ),
                 ListTile(
                   leading: const Icon(Icons.key),
@@ -165,15 +165,9 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  static Future<void> _export(
-    BuildContext context,
-    WidgetRef ref, {
-    required bool includeKeys,
-  }) async {
+  static Future<void> _exportBackup(BuildContext context, WidgetRef ref) async {
     try {
-      final json = await ref
-          .read(backupServiceProvider)
-          .export(includeKeys: includeKeys);
+      final json = await ref.read(backupServiceProvider).export();
       await Clipboard.setData(ClipboardData(text: json));
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -211,7 +205,29 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
     if (confirmed == true && context.mounted) {
-      await _export(context, ref, includeKeys: true);
+      await _exportKeys(context, ref);
+    }
+  }
+
+  /// Copies the stored keys to the clipboard as a plain-text dump.
+  ///
+  /// The dump is not a backup: it carries only the keys, so it can be pasted
+  /// into the key field of the other device.
+  static Future<void> _exportKeys(BuildContext context, WidgetRef ref) async {
+    try {
+      final json = await ref.read(backupServiceProvider).exportKeys();
+      await Clipboard.setData(ClipboardData(text: json));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text(StringsFa.backupCopied)),
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text(StringsFa.backupError)),
+        );
+      }
     }
   }
 
