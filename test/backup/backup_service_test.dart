@@ -72,7 +72,7 @@ void main() {
 
     final count = await service2.import(json);
 
-    expect(count, 1);
+    expect(count.probes, 1);
     final probes = await db2.select(db2.probes).get();
     expect(probes.single.rowId, '/models/a/1');
   });
@@ -147,6 +147,61 @@ void main() {
     );
 
     expect(storage.raw, isEmpty);
+  });
+
+  test('a key for a provider of the live catalogue is imported', () async {
+    final storage = _MemoryStorage();
+    final service = BackupService(
+      db: db,
+      keys: KeyStore(storage: storage),
+      ensureCatalogueReady: () async {
+        // The catalogue refresh that runs at start-up writes the providers of
+        // the live catalogue into the database.
+        await db.into(db.providers).insert(
+              ProvidersCompanion.insert(
+                slug: 'live-only',
+                name: 'Live Only',
+                status: 'Operational',
+                freeModelsCount: 1,
+                verifiedProtocols: '[]',
+              ),
+            );
+      },
+    );
+
+    // The provider is in none of the other sources when the import starts:
+    // only the refreshed catalogue knows it.
+    await service.import(
+      jsonEncode(<String, dynamic>{'live-only': 'sk-test-123'}),
+    );
+
+    expect(
+      await KeyStore(storage: storage).read('live-only'),
+      'sk-test-123',
+    );
+  });
+
+  test('the import reports the keys it did not store', () async {
+    final storage = _MemoryStorage();
+    final service = BackupService(
+      db: db,
+      keys: KeyStore(storage: storage),
+    );
+
+    final result = await service.import(
+      jsonEncode(<String, dynamic>{
+        'foo': 'sk-test-123',
+        'openrouter': 'sk-test-456',
+      }),
+    );
+
+    // The key of an unknown provider is not stored, and the user is told
+    // which name was refused instead of a silent success.
+    expect(result.skippedProviderSlugs, <String>['foo']);
+    expect(
+      await KeyStore(storage: storage).read('openrouter'),
+      'sk-test-456',
+    );
   });
 
   test('a key dump with a slug that is not a provider slug is skipped',

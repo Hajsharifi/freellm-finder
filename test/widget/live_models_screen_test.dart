@@ -151,6 +151,19 @@ Widget _app({
   );
 }
 
+/// The scrollable of the page itself.
+///
+/// The page has exactly one scroll path: the report and the model list share
+/// it, so a drag anywhere scrolls the page.
+Finder _pageScrollable() {
+  return find
+      .descendant(
+        of: find.byType(CustomScrollView),
+        matching: find.byType(Scrollable),
+      )
+      .first;
+}
+
 void main() {
   setUpAll(configureSqliteForTests);
 
@@ -485,7 +498,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the report does not grow with the number of failures',
+  testWidgets('the report is part of the page, not a box of its own',
       (tester) async {
     await tester.pumpWidget(
       _app(
@@ -500,12 +513,130 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    // Forty failures are far more than the screen can show, so the card keeps
-    // its bound and scrolls inside it.
-    final screenHeight =
+    // Forty failures are far more than the screen can show. The report may
+    // not escape the screen, so it has to be content of the page's scroll
+    // view: the page scrolls instead of the card.
+    expect(
+      find.descendant(
+        of: find.byType(CustomScrollView),
+        matching: find.byKey(const ValueKey('provider-report')),
+      ),
+      findsOneWidget,
+    );
+
+    // A scroll box inside the report would swallow the gesture of the page:
+    // the report must not have one.
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('provider-report')),
+        matching: find.byType(Scrollable),
+      ),
+      findsNothing,
+    );
+
+    // The page keeps exactly one scroll path.
+    expect(
+      find.descendant(
+        of: find.byType(CustomScrollView),
+        matching: find.byType(Scrollable),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the empty state has no scroll box of its own', (tester) async {
+    await tester.pumpWidget(_app(rows: const []));
+    await tester.pumpAndSettle();
+
+    // The empty state sits in the page's scroll view. A scroll box inside it
+    // would swallow the gesture of the page.
+    expect(find.text(StringsFa.liveModelsEmpty), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(CustomScrollView),
+        matching: find.byType(Scrollable),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('dragging the report scrolls the page', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        rows: [
+          for (var index = 0; index < 20; index++)
+            _row(
+              providerSlug: 'custom-ollama',
+              modelId: 'live-model-$index',
+              codingRank: 50,
+            ),
+        ],
+        customProviders: const [_custom],
+        service: _FakeAllKeys(_manyFailures()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(StringsFa.testAllKeys));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final page = _pageScrollable();
+
+    // A drag over the report scrolls the page. A scroll box inside the card
+    // would take the gesture instead and leave the page where it was.
+    final origin =
+        tester.getTopLeft(find.byKey(const ValueKey('provider-report'))) +
+            const Offset(30, 30);
+    await tester.dragFrom(origin, const Offset(0, -200));
+    await tester.pumpAndSettle();
+
+    expect(tester.state<ScrollableState>(page).position.pixels, greaterThan(0));
+  });
+
+  testWidgets(
+      'the model list stays reachable on a short screen with a large text',
+      (tester) async {
+    tester.view.physicalSize = const Size(480, 320);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await tester.pumpWidget(
+      _app(
+        rows: [
+          _row(
+              providerSlug: 'custom-ollama',
+              modelId: 'llama-3',
+              codingRank: 72),
+        ],
+        customProviders: const [_custom],
+        service: _FakeAllKeys(_manyFailures()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(StringsFa.testAllKeys));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    // On a short screen with a large font the report may fill the whole
+    // viewport. The page still has to scroll, otherwise the model list below
+    // it is out of reach.
+    await tester.scrollUntilVisible(
+      find.text('llama-3'),
+      400,
+      scrollable: _pageScrollable(),
+      maxScrolls: 40,
+    );
+
+    final viewportHeight =
         tester.view.physicalSize.height / tester.view.devicePixelRatio;
-    final card = tester.getRect(find.byKey(const ValueKey('provider-report')));
-    expect(card.height, lessThanOrEqualTo(screenHeight * 0.3 + 40));
+    final tile = tester.getRect(find.text('llama-3'));
+    expect(tile.top, greaterThanOrEqualTo(0));
+    expect(tile.bottom, lessThanOrEqualTo(viewportHeight));
   });
 
   testWidgets('every failed model is reachable in the report', (tester) async {
@@ -522,37 +653,43 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    // The report has its own scroll box, so the last failure and its
-    // technical detail have to be reachable inside it.
-    final report = find.byKey(const ValueKey('provider-report'));
-    expect(report, findsOneWidget);
-    final scrollable = find.descendant(
-      of: report,
-      matching: find.byType(Scrollable),
-    );
+    // The report is content of the page, so the last failure and its reason
+    // come into view when the page is scrolled.
+    final viewportHeight =
+        tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    Rect failureRect() => tester.getRect(find.textContaining('model-39:'));
+    Rect detailRect() =>
+        tester.getRect(find.textContaining('rejected for model-39'));
 
-    // Scroll inside the card until the last failure is painted in it.
-    final card = tester.getRect(report);
-    var failure = tester.getRect(find.textContaining('model-39:'));
-    var detail = tester.getRect(find.textContaining('rejected for model-39'));
-    for (var attempt = 0;
-        attempt < 20 && detail.bottom > card.bottom;
-        attempt++) {
-      await tester.drag(scrollable, const Offset(0, -200));
+    for (var attempt = 0; attempt < 40; attempt++) {
+      final failure = failureRect();
+      final detail = detailRect();
+      final inside = failure.top >= 0 &&
+          failure.bottom <= viewportHeight &&
+          detail.top >= 0 &&
+          detail.bottom <= viewportHeight;
+      if (inside) break;
+
+      // Scroll the page so the pair lands in the middle of the viewport.
+      final offset = (failure.top + detail.bottom) / 2 - viewportHeight / 2;
+      await tester.drag(
+        _pageScrollable(),
+        Offset(0, -offset.clamp(-600.0, 600.0)),
+      );
       await tester.pumpAndSettle();
-      failure = tester.getRect(find.textContaining('model-39:'));
-      detail = tester.getRect(find.textContaining('rejected for model-39'));
     }
 
     expect(find.textContaining('model-39:'), findsOneWidget);
     expect(find.textContaining('rejected for model-39'), findsOneWidget);
 
-    // The last failure and its reason have to be painted inside the card,
-    // not only built.
-    expect(failure.top, greaterThanOrEqualTo(card.top));
-    expect(failure.bottom, lessThanOrEqualTo(card.bottom));
-    expect(detail.top, greaterThanOrEqualTo(card.top));
-    expect(detail.bottom, lessThanOrEqualTo(card.bottom));
+    // The reason sits right under its model: both have to be painted in the
+    // viewport, not only built.
+    final failure = failureRect();
+    final detail = detailRect();
+    expect(failure.top, greaterThanOrEqualTo(0));
+    expect(failure.bottom, lessThanOrEqualTo(viewportHeight));
+    expect(detail.top, greaterThanOrEqualTo(0));
+    expect(detail.bottom, lessThanOrEqualTo(viewportHeight));
   });
 
   testWidgets('the empty state survives a very small screen', (tester) async {

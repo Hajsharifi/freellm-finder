@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:freellm_finder/app_version.dart';
+import 'package:freellm_finder/backup/backup_service.dart';
 import 'package:freellm_finder/data/db/app_database.dart';
 import 'package:freellm_finder/features/settings/settings_screen.dart';
 import 'package:freellm_finder/keys/key_store.dart';
@@ -90,6 +91,62 @@ void main() {
 
     expect(find.text(StringsFa.about), findsOneWidget);
     expect(find.text(appVersion), findsOneWidget);
+  });
+
+  testWidgets('the import names the keys it did not store', (tester) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final keys = KeyStore(storage: _MemoryStorage());
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          keyStoreProvider.overrideWithValue(keys),
+          backupServiceProvider.overrideWithValue(
+            BackupService(
+              db: db,
+              keys: keys,
+              // The bundled snapshot is an asset: a widget test cannot read
+              // it, so the catalogue of the test is the only source.
+              bundledProviderSlugs: () async => const <String>{},
+              ensureCatalogueReady: () async {},
+            ),
+          ),
+        ],
+        child: const MaterialApp(home: SettingsScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text(StringsFa.importBackup),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text(StringsFa.importBackup));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(StringsFa.importBackup));
+    await tester.pumpAndSettle();
+
+    // `foo` has the shape of a provider but names none: the key cannot be
+    // stored, and the user has to hear about it.
+    await tester.enterText(
+      find.byType(TextField).last,
+      '{"foo":"sk-test-123"}',
+    );
+    await tester.tap(find.text(StringsFa.continueLabel));
+    await tester.pumpAndSettle();
+
+    // The import runs in the background: wait for the message it shows.
+    for (var attempt = 0;
+        attempt < 20 && find.byType(SnackBar).evaluate().isEmpty;
+        attempt++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    expect(find.textContaining('foo'), findsOneWidget);
+    expect(await keys.read('foo'), isNull);
   });
 
   testWidgets('the history export never copies a key', (tester) async {

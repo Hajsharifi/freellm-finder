@@ -275,125 +275,108 @@ class _ProviderErrors extends StatelessWidget {
         color: background,
         child: Padding(
           padding: const EdgeInsets.all(12),
-          // A catalogue provider is not capped, so the failure list can be
-          // long: the card scrolls inside a bounded box instead of growing
-          // past the screen and hiding the failures.
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: _maxHeight(context),
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final provider in errors) ...[
-                    Text(
-                      '${provider.provider.name}: ${provider.discovery.error}',
-                      style: style(foreground),
+          // The report is content of the page's scroll view. A catalogue
+          // provider is not capped, so the failure list can be long: it
+          // scrolls with the page instead of hiding in a box of its own,
+          // which would swallow the gesture and leave the model list below
+          // out of reach.
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final provider in errors) ...[
+                Text(
+                  '${provider.provider.name}: ${provider.discovery.error}',
+                  style: style(foreground),
+                ),
+                if (provider.discovery.technicalDetail != null &&
+                    provider.discovery.technicalDetail!.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2, bottom: 6),
+                    child: Text(
+                      provider.discovery.technicalDetail!,
+                      style:
+                          style(foreground)?.copyWith(fontFamily: 'monospace'),
                     ),
-                    if (provider.discovery.technicalDetail != null &&
-                        provider.discovery.technicalDetail!.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2, bottom: 6),
-                        child: Text(
-                          provider.discovery.technicalDetail!,
-                          style: style(foreground)
-                              ?.copyWith(fontFamily: 'monospace'),
-                        ),
-                      ),
-                    if (_isDnsError(provider.discovery.technicalDetail))
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Text(
-                          StringsFa.dnsHint,
-                          style: style(foreground)?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                  ],
-                  for (final provider in failures) ...[
-                    Text(
-                      '${provider.provider.name}: '
-                      '${StringsFa.probeFailedCount(provider.models.where((model) => !model.result.ok).length)}',
+                  ),
+                if (_isDnsError(provider.discovery.technicalDetail))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(
+                      StringsFa.dnsHint,
                       style: style(foreground)?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    // Every failed model is named, with the reason it failed:
-                    // the user has to know which model to drop and which key to
-                    // fix. The reason stays right under its model, so the two
-                    // cannot be mixed up.
-                    for (final model in provider.models)
-                      if (!model.result.ok) ...[
-                        Padding(
-                          padding: const EdgeInsets.only(top: 2),
-                          child: Text(
-                            '• ${model.modelId}: ${model.result.message}'
-                            '${_statusSuffix(model.result.httpStatus)}',
-                            style: style(foreground),
-                          ),
+                  ),
+              ],
+              for (final provider in failures) ...[
+                Text(
+                  '${provider.provider.name}: '
+                  '${StringsFa.probeFailedCount(provider.models.where((model) => !model.result.ok).length)}',
+                  style: style(foreground)?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                // Every failed model is named, with the reason it failed:
+                // the user has to know which model to drop and which key to
+                // fix. The reason stays right under its model, so the two
+                // cannot be mixed up.
+                for (final model in provider.models)
+                  if (!model.result.ok) ...[
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        '• ${model.modelId}: ${model.result.message}'
+                        '${_statusSuffix(model.result.httpStatus)}',
+                        style: style(foreground),
+                      ),
+                    ),
+                    if (model.result.technicalDetail != null &&
+                        model.result.technicalDetail!.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2, bottom: 6),
+                        child: Text(
+                          model.result.technicalDetail!,
+                          style: style(foreground)
+                              ?.copyWith(fontFamily: 'monospace'),
                         ),
-                        if (model.result.technicalDetail != null &&
-                            model.result.technicalDetail!.isNotEmpty)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 2, bottom: 6),
-                            child: Text(
-                              model.result.technicalDetail!,
-                              style: style(foreground)
-                                  ?.copyWith(fontFamily: 'monospace'),
-                            ),
-                          ),
-                      ],
+                      ),
                   ],
-                  for (final provider in truncated)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Text(
-                        '${provider.provider.name}: '
-                        '${StringsFa.probeTruncated(provider.selectedModelCount, provider.availableModelCount)}',
-                        style: style(foreground),
-                      ),
-                    ),
-                  for (final provider in rateLimited)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Text(
-                        '${provider.provider.name}: '
-                        '${StringsFa.probeStoppedByRateLimit(provider.models.length)}',
-                        style: style(foreground),
-                      ),
-                    ),
-                  if (errors.any(
-                    (provider) =>
-                        _isDnsError(provider.discovery.technicalDetail),
-                  ))
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton.icon(
-                        onPressed: () => context.push('/diagnostics'),
-                        icon: const Icon(Icons.network_check, size: 18),
-                        label: const Text(StringsFa.networkDiagnostics),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+              ],
+              for (final provider in truncated)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text(
+                    '${provider.provider.name}: '
+                    '${StringsFa.probeTruncated(provider.selectedModelCount, provider.availableModelCount)}',
+                    style: style(foreground),
+                  ),
+                ),
+              for (final provider in rateLimited)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text(
+                    '${provider.provider.name}: '
+                    '${StringsFa.probeStoppedByRateLimit(provider.models.length)}',
+                    style: style(foreground),
+                  ),
+                ),
+              if (errors.any(
+                (provider) => _isDnsError(provider.discovery.technicalDetail),
+              ))
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: () => context.push('/diagnostics'),
+                    icon: const Icon(Icons.network_check, size: 18),
+                    label: const Text(StringsFa.networkDiagnostics),
+                  ),
+                ),
+            ],
           ),
         ),
       ),
     );
-  }
-
-  /// The height the error card may take on the screen.
-  ///
-  /// It is a share of the screen, so the card stays readable on a phone and
-  /// does not swallow the model list on a tablet. The card lives in the same
-  /// scroll view as the model list, so the bound is a limit for the reader
-  /// and never a reason for the screen to overflow.
-  static double _maxHeight(BuildContext context) {
-    final height = MediaQuery.sizeOf(context).height;
-    return (height * 0.3).clamp(120.0, 280.0);
   }
 
   /// The HTTP status of a failed probe, when there is one.
@@ -474,9 +457,10 @@ class _EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Center(
-      child: SingleChildScrollView(
-        // The empty state sits below the error card, which can leave it very
-        // little room: it scrolls instead of overflowing.
+      child: Padding(
+        // The empty state sits below the report, which can leave it very
+        // little room. It is content of the page's scroll view, so the page
+        // scrolls it into view instead of the empty state scrolling itself.
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,

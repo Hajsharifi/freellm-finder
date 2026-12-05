@@ -232,13 +232,16 @@ class SettingsScreen extends ConsumerWidget {
   }
 
   static Future<void> _import(BuildContext context, WidgetRef ref) async {
-    final controller = TextEditingController();
+    // The text is kept in a plain variable: a controller would have to be
+    // disposed when the dialog returns, while the dialog is still building
+    // its exit animation.
+    var pasted = '';
     final json = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text(StringsFa.importBackup),
         content: TextField(
-          controller: controller,
+          onChanged: (value) => pasted = value,
           maxLines: 8,
           decoration: const InputDecoration(hintText: StringsFa.importHint),
         ),
@@ -248,20 +251,23 @@ class SettingsScreen extends ConsumerWidget {
             child: const Text(StringsFa.cancel),
           ),
           FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
+            onPressed: () => Navigator.of(dialogContext).pop(pasted),
             child: const Text(StringsFa.continueLabel),
           ),
         ],
       ),
     );
-    controller.dispose();
     if (json == null || json.trim().isEmpty) return;
 
     try {
-      final count = await ref.read(backupServiceProvider).import(json);
+      final result = await ref.read(backupServiceProvider).import(json);
       if (context.mounted) {
+        final message = result.skippedProviderSlugs.isEmpty
+            ? StringsFa.backupImported(result.probes)
+            : '${StringsFa.backupImported(result.probes)}\n'
+                '${StringsFa.backupKeysSkipped(result.skippedProviderSlugs)}';
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(StringsFa.backupImported(count))),
+          SnackBar(content: Text(message)),
         );
       }
     } catch (_) {

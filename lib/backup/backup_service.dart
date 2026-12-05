@@ -9,6 +9,27 @@ import 'package:freellm_finder/data/custom_provider_repository.dart';
 import 'package:freellm_finder/data/db/app_database.dart';
 import 'package:freellm_finder/keys/key_store.dart';
 
+/// What an import did.
+///
+/// The keys that were refused are named, so the user is never told that
+/// everything went in while a key was dropped on the way.
+class BackupImportResult {
+  const BackupImportResult({
+    required this.probes,
+    required this.skippedProviderSlugs,
+  });
+
+  /// The number of probes that were restored.
+  final int probes;
+
+  /// The names of the entries that were not stored as a key.
+  ///
+  /// A name is in this list when it has the shape of a provider but the app
+  /// knows no provider with that name: the key would be invisible in the app
+  /// and could never be removed from there.
+  final List<String> skippedProviderSlugs;
+}
+
 /// Exports and imports the probe history, the custom providers and the keys.
 ///
 /// A backup never carries an API key; the keys are exported on their own,
@@ -18,16 +39,26 @@ class BackupService {
     required AppDatabase db,
     required KeyStore keys,
     Future<Set<String>> Function()? bundledProviderSlugs,
+    Future<void> Function()? ensureCatalogueReady,
   })  : _db = db,
         _keys = keys,
         _bundledProviderSlugs =
-            bundledProviderSlugs ?? _loadBundledProviderSlugs;
+            bundledProviderSlugs ?? _loadBundledProviderSlugs,
+        _ensureCatalogueReady = ensureCatalogueReady ?? _noCatalogueWait;
 
   final AppDatabase _db;
   final KeyStore _keys;
 
   /// The provider slugs of the catalogue that ships with the app.
   final Future<Set<String>> Function() _bundledProviderSlugs;
+
+  /// Makes sure the app knows every provider it is able to show.
+  ///
+  /// The catalogue is refreshed at start-up, and that refresh runs in the
+  /// background: a provider that only the live catalogue knows is in none of
+  /// the other sources while it is still running. The wait is bounded by the
+  /// caller, so a slow network cannot block the import forever.
+  final Future<void> Function() _ensureCatalogueReady;
 
   static const int formatVersion = 1;
 
@@ -94,8 +125,8 @@ class BackupService {
   }
 
   /// Imports a backup produced by [export], or a key dump produced by
-  /// [exportKeys]. Returns the number of probes added.
-  Future<int> import(String json) async {
+  /// [exportKeys]. Returns what was restored and what was refused.
+  Future<BackupImportResult> import(String json) async {
     final decoded = jsonDecode(json);
     if (decoded is! Map<String, dynamic>) {
       throw const FormatException('Invalid backup file');
@@ -138,14 +169,18 @@ class BackupService {
     // key can be accepted.
     await _importCustomProviders(decoded['customProviders']);
 
+    final skippedProviderSlugs = <String>[];
     final keys = decoded['keys'];
     if (keys is Map<String, dynamic>) {
-      await _importKeys(keys);
+      await _importKeys(keys, skippedProviderSlugs);
     } else if (_isKeyDump(decoded)) {
-      await _importKeys(decoded);
+      await _importKeys(decoded, skippedProviderSlugs);
     }
 
-    return imported;
+    return BackupImportResult(
+      probes: imported,
+      skippedProviderSlugs: skippedProviderSlugs,
+    );
   }
 
   /// Whether [data] has the shape of a bare `{providerSlug: key}` dump.
@@ -178,29 +213,45 @@ class BackupService {
   /// the providers the app lists; the bundled snapshot is the catalogue the
   /// app falls back to while the network refresh is still running.
   Future<Set<String>> _knownProviderSlugs() async {
+    // The catalogue decides what the app can show, so the refresh that runs
+    // at start-up is awaited first: a provider that only the live catalogue
+    // knows must not lose its key.
+    await _ensureCatalogueReady();
     final catalogue = await _db.select(_db.providers).get();
     final custom = await _db.select(_db.customProviders).get();
+    final bundled = await _bundledProviderSlugs();
     return <String>{
       for (final row in catalogue) row.slug,
       for (final row in custom) row.slug,
-      ...await _bundledProviderSlugs(),
+      ...bundled,
     };
   }
 
   /// Writes every non-empty key of [keys] to the secure storage.
   ///
   /// A key whose slug names no provider is skipped: the entry would be
-  /// invisible in the app and could never be removed from there.
-  Future<void> _importKeys(Map<String, dynamic> keys) async {
+  /// invisible in the app and could never be removed from there. The names of
+  /// the skipped entries are collected in [skippedProviderSlugs], so the user
+  /// can see which key did not make it.
+  Future<void> _importKeys(
+    Map<String, dynamic> keys,
+    List<String> skippedProviderSlugs,
+  ) async {
     final known = await _knownProviderSlugs();
     for (final entry in keys.entries) {
       final value = entry.value;
       if (value is! String || value.trim().isEmpty) continue;
       if (!isProviderSlug(entry.key)) continue;
-      if (!known.contains(entry.key)) continue;
+      if (!known.contains(entry.key)) {
+        skippedProviderSlugs.add(entry.key);
+        continue;
+      }
       await _keys.save(entry.key, value);
     }
   }
+
+  /// Does not wait for the catalogue.
+  static Future<void> _noCatalogueWait() async {}
 
   /// The provider slugs of the catalogue that ships with the app.
   ///

@@ -206,6 +206,8 @@ class StringsFa {
   static const cancel = 'انصراف';
   static const continueLabel = 'ادامه';
   static String backupImported(int count) => '$count تست وارد شد';
+  static String backupKeysSkipped(List<String> slugs) =>
+      'کلید این نام‌ها ذخیره نشد (پرووایدر ناشناخته): ${slugs.join('، ')}';
   static const about = 'درباره';
   static const version = 'نسخه';
   static const githubRepo = 'مخزن گیت‌هاب';
