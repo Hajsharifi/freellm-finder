@@ -28,7 +28,9 @@ import 'package:freellm_finder/network/doh_resolver.dart';
 import 'package:freellm_finder/network/doh_settings.dart';
 import 'package:freellm_finder/network/proxy_settings.dart';
 import 'package:freellm_finder/probe/custom_provider_probe_service.dart';
+import 'package:freellm_finder/probe/history_sanitizer.dart';
 import 'package:freellm_finder/probe/probe_service.dart';
+import 'package:freellm_finder/probe/redaction_settings.dart';
 import 'package:freellm_finder/update/update_checker.dart';
 import 'package:freellm_finder/probe/provider_probe_service.dart';
 
@@ -312,6 +314,7 @@ final probeServiceProvider = Provider<ProbeRunner>((ref) {
     dio: ref.watch(dioProvider),
     db: ref.watch(databaseProvider),
     keys: ref.watch(keyStoreProvider),
+    minRedactionLength: ref.watch(redactionSettingsProvider),
   );
 });
 
@@ -371,6 +374,7 @@ final customProviderProbeServiceProvider =
     keys: ref.watch(keyStoreProvider),
     discovery: ref.watch(modelDiscoveryServiceProvider),
     probe: ref.watch(modelProbeProvider),
+    minRedactionLength: ref.watch(redactionSettingsProvider),
   );
 });
 
@@ -429,6 +433,7 @@ final backupServiceProvider = Provider<BackupService>((ref) {
   return BackupService(
     db: ref.watch(databaseProvider),
     keys: ref.watch(keyStoreProvider),
+    minRedactionLength: ref.watch(redactionSettingsProvider),
     ensureCatalogueReady: () async {
       // The catalogue decides which providers the app can show, so a key of
       // a provider that only the live catalogue knows must not be dropped.
@@ -443,6 +448,19 @@ final backupServiceProvider = Provider<BackupService>((ref) {
       }
     },
   );
+});
+
+/// Scrubs credentials out of the probe history.
+///
+/// The app redacts a probe result before it stores it, but the versions
+/// before v0.6.2 kept the raw response body of a failed probe. The scrub
+/// runs once in the background at start-up.
+final historySanitizerProvider = FutureProvider<int>((ref) async {
+  return HistorySanitizer(
+    db: ref.watch(databaseProvider),
+    keys: ref.watch(keyStoreProvider),
+    minLength: ref.watch(redactionSettingsProvider),
+  ).sanitize();
 });
 
 /// Latest GitHub release compared with the installed version.

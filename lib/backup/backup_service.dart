@@ -41,14 +41,19 @@ class BackupService {
     required KeyStore keys,
     Future<Set<String>> Function()? bundledProviderSlugs,
     Future<void> Function()? ensureCatalogueReady,
+    int minRedactionLength = defaultRedactionMinLength,
   })  : _db = db,
         _keys = keys,
+        _minRedactionLength = minRedactionLength,
         _bundledProviderSlugs =
             bundledProviderSlugs ?? _loadBundledProviderSlugs,
         _ensureCatalogueReady = ensureCatalogueReady ?? _noCatalogueWait;
 
   final AppDatabase _db;
   final KeyStore _keys;
+
+  /// The shortest token that is treated as a credential.
+  final int _minRedactionLength;
 
   /// The provider slugs of the catalogue that ships with the app.
   final Future<Set<String>> Function() _bundledProviderSlugs;
@@ -381,22 +386,22 @@ class BackupService {
   /// The backup is a plain document that may be shared, so it carries no
   /// credential: a provider can put the submitted key into its answer, and
   /// the history keeps that answer.
-  static String _clean(String value, List<String> secrets) {
+  String _clean(String value, List<String> secrets) {
     var cleaned = value;
     for (final secret in secrets) {
       cleaned = redactSecret(cleaned, secret);
     }
-    return redactOpaqueCredentials(cleaned);
+    return redactOpaqueCredentials(cleaned, minLength: _minRedactionLength);
   }
 
   /// [_clean] for nullable values.
-  static String? _cleanNullable(String? value, List<String> secrets) {
+  String? _cleanNullable(String? value, List<String> secrets) {
     if (value == null) return null;
     return _clean(value, secrets);
   }
 
   /// [_clean] for a list of values.
-  static List<String> _cleanAll(List<String> values, List<String> secrets) {
+  List<String> _cleanAll(List<String> values, List<String> secrets) {
     return [for (final value in values) _clean(value, secrets)];
   }
 

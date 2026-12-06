@@ -36,10 +36,12 @@ class CustomProviderProbeService implements CustomProviderProbeRunner {
     required KeyStore keys,
     required ModelDiscoveryService discovery,
     required ModelProbe probe,
+    int minRedactionLength = defaultRedactionMinLength,
   })  : _db = db,
         _keys = keys,
         _discovery = discovery,
-        _probe = probe;
+        _probe = probe,
+        _minRedactionLength = minRedactionLength;
 
   /// The most models probed in one run.
   static const int maxModels = customProviderMaxModels;
@@ -48,6 +50,9 @@ class CustomProviderProbeService implements CustomProviderProbeRunner {
   final KeyStore _keys;
   final ModelDiscoveryService _discovery;
   final ModelProbe _probe;
+
+  /// The shortest token that is treated as a credential.
+  final int _minRedactionLength;
 
   /// Probes up to [maxModels] models of [provider].
   ///
@@ -146,12 +151,24 @@ class CustomProviderProbeService implements CustomProviderProbeRunner {
 
     final safeResult = ProbeResult(
       ok: result.ok,
-      message: redactSecret(result.message, apiKey),
+      message: redactCredentials(
+        result.message,
+        apiKey: apiKey,
+        minLength: _minRedactionLength,
+      ),
       latency: result.latency,
       stage: result.stage,
       httpStatus: result.httpStatus,
-      endpoint: redactSecretNullable(result.endpoint, apiKey),
-      technicalDetail: redactSecretNullable(result.technicalDetail, apiKey),
+      endpoint: redactCredentialsNullable(
+        result.endpoint,
+        apiKey: apiKey,
+        minLength: _minRedactionLength,
+      ),
+      technicalDetail: redactCredentialsNullable(
+        result.technicalDetail,
+        apiKey: apiKey,
+        minLength: _minRedactionLength,
+      ),
     );
 
     await _db.into(_db.probes).insert(

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/probe/probe_adapter.dart';
 import 'package:freellm_finder/probe/probe_auth.dart';
 import 'package:freellm_finder/probe/probe_request.dart';
@@ -36,6 +37,9 @@ class CohereV2Adapter implements ProbeAdapter {
         'max_tokens': _maxTokens,
       },
       timeout: _timeout,
+      // The model travels in the body, so a 404 cannot tell a wrong path from
+      // a wrong model.
+      notFoundMessage: StringsFa.probeEndpointOrModel,
     );
   }
 }

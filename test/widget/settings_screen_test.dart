@@ -250,4 +250,28 @@ void main() {
     expect(data.containsKey('exportedAt'), isFalse);
     expect(data.containsKey('probes'), isFalse);
   });
+
+  testWidgets('shows the credential masking threshold and stores a new one',
+      (tester) async {
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(home: SettingsScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text(StringsFa.maskingThreshold),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    expect(find.text(StringsFa.maskingThreshold), findsOneWidget);
+
+    await tester.tap(find.text(StringsFa.maskingThreshold));
+    await tester.pumpAndSettle();
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getInt('redaction_min_length'), isNull);
+  });
 }

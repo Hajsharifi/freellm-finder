@@ -28,13 +28,18 @@ class ProbeService implements ProbeRunner {
     required Dio dio,
     required AppDatabase db,
     required KeyStore keys,
+    int minRedactionLength = defaultRedactionMinLength,
   })  : _dio = dio,
         _db = db,
-        _keys = keys;
+        _keys = keys,
+        _minRedactionLength = minRedactionLength;
 
   final Dio _dio;
   final AppDatabase _db;
   final KeyStore _keys;
+
+  /// The shortest token that is treated as a credential.
+  final int _minRedactionLength;
 
   /// Picks the adapter for [apiFormat]/[providerSlug].
   ///
@@ -119,12 +124,24 @@ class ProbeService implements ProbeRunner {
 
     final safeResult = ProbeResult(
       ok: result.ok,
-      message: redactSecret(result.message, apiKey),
+      message: redactCredentials(
+        result.message,
+        apiKey: apiKey,
+        minLength: _minRedactionLength,
+      ),
       latency: result.latency,
       stage: result.stage,
       httpStatus: result.httpStatus,
-      endpoint: redactSecretNullable(result.endpoint, apiKey),
-      technicalDetail: redactSecretNullable(result.technicalDetail, apiKey),
+      endpoint: redactCredentialsNullable(
+        result.endpoint,
+        apiKey: apiKey,
+        minLength: _minRedactionLength,
+      ),
+      technicalDetail: redactCredentialsNullable(
+        result.technicalDetail,
+        apiKey: apiKey,
+        minLength: _minRedactionLength,
+      ),
     );
 
     await _db.into(_db.probes).insert(

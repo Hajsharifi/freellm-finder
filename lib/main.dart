@@ -16,6 +16,12 @@ void main() {
   // failure here only means the UI keeps showing whatever is cached.
   unawaited(container.read(catalogRefreshProvider.future));
 
+  // The versions before v0.6.2 kept the raw response body of a failed probe,
+  // and a provider can put the submitted key into its answer. The old rows are
+  // scrubbed once, in the background, so a credential cannot stay in the
+  // history and in the backup.
+  unawaited(container.read(historySanitizerProvider.future));
+
   runApp(
     UncontrolledProviderScope(
       container: container,

@@ -133,7 +133,8 @@ void main() {
 
     test('blocked providers stay blocked even with a Gemini format', () {
       expect(
-        ProbeService.adapterFor('Gemini generateContent', 'cloudflare-workers-ai'),
+        ProbeService.adapterFor(
+            'Gemini generateContent', 'cloudflare-workers-ai'),
         isNull,
       );
     });
@@ -268,6 +269,49 @@ void main() {
           reason: '${entry.key} stored technicalDetail',
         );
       }
+    });
+
+    test('never stores an opaque credential that the provider echoed',
+        () async {
+      // The provider can put a credential of its own into the answer — a
+      // token of a previous session, or a key of another account. The app
+      // does not know that token, but it must not keep it either.
+      const echoed = 'aB3dE5fG7hI9jK1lM3nO5pQ7rS9tU1vW3xY5z';
+      await keys.save('openrouter', 'sk-test-123');
+      final fake = FakeHttpClientAdapter(
+        (options, body) async => jsonResponse(
+            <String, dynamic>{'error': 'token $echoed rejected'}, 401),
+      );
+
+      final result = await serviceWith(fake).runProbe(model(), detail());
+
+      expect(result.technicalDetail ?? '', isNot(contains(echoed)));
+      expect(result.technicalDetail, contains('***'));
+
+      final rows = await db.select(db.probes).get();
+      expect(rows.single.technicalDetail ?? '', isNot(contains(echoed)));
+      expect(rows.single.technicalDetail, contains('***'));
+    });
+
+    test('a lower masking threshold masks a shorter echoed token', () async {
+      const echoed = 'aB3dE5fG7hI9jK1lM3nO5pQ7rS9';
+      await keys.save('openrouter', 'sk-test-123');
+      final fake = FakeHttpClientAdapter(
+        (options, body) async => jsonResponse(
+            <String, dynamic>{'error': 'token $echoed rejected'}, 401),
+      );
+
+      final service = ProbeService(
+        dio: dioWith(fake),
+        db: db,
+        keys: keys,
+        minRedactionLength: 24,
+      );
+
+      final result = await service.runProbe(model(), detail());
+
+      expect(result.technicalDetail ?? '', isNot(contains(echoed)));
+      expect(result.technicalDetail, contains('***'));
     });
 
     test('never leaks a Gemini key that travels in the URL', () async {

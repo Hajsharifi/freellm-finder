@@ -7,6 +7,7 @@ import 'package:freellm_finder/app_version.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/network/doh_settings.dart';
 import 'package:freellm_finder/network/proxy_settings.dart';
+import 'package:freellm_finder/probe/redaction_settings.dart';
 import 'package:freellm_finder/providers.dart';
 import 'package:freellm_finder/theme/theme_mode.dart';
 
@@ -22,6 +23,7 @@ class SettingsScreen extends ConsumerWidget {
     final proxy = ref.watch(proxyProvider);
     final dohEnabled = ref.watch(dohProvider);
     final customDoh = ref.watch(customDohProvider);
+    final maskingLength = ref.watch(redactionSettingsProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -125,6 +127,29 @@ class SettingsScreen extends ConsumerWidget {
                   leading: const Icon(Icons.paste),
                   title: const Text(StringsFa.importBackup),
                   onTap: () => _import(context, ref),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            StringsFa.privacy,
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.blur_on),
+                  title: const Text(StringsFa.maskingThreshold),
+                  subtitle: Text(
+                    '${StringsFa.maskingThresholdSubtitle}\n'
+                    '${StringsFa.maskingThresholdValue(maskingLength)}',
+                  ),
+                  onTap: () => _editMaskingThreshold(context, ref),
                 ),
               ],
             ),
@@ -338,6 +363,52 @@ class SettingsScreen extends ConsumerWidget {
     controller.dispose();
     if (value == null) return;
     await ref.read(customDohProvider.notifier).setUrl(value);
+  }
+
+  static Future<void> _editMaskingThreshold(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final current = ref.read(redactionSettingsProvider);
+    final controller = TextEditingController(text: '$current');
+    final value = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text(StringsFa.maskingThreshold),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              StringsFa.maskingThresholdSubtitle,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: controller,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: StringsFa.maskingThreshold,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text(StringsFa.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
+            child: const Text(StringsFa.save),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    final parsed = int.tryParse(value?.trim() ?? '');
+    if (parsed == null) return;
+    await ref.read(redactionSettingsProvider.notifier).setMinLength(parsed);
   }
 
   static Future<void> _openRepo(WidgetRef ref) async {

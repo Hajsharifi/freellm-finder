@@ -116,6 +116,8 @@ class StringsFa {
   static const probeInvalidKey = 'کلید نامعتبر است';
   static const probeNoAccess = 'دسترسی به این سرویس با این کلید ممکن نیست';
   static const probeModelNotFound = 'این مدل در سرویس پیدا نشد';
+  static const probeEndpointOrModel =
+      'آدرس پایه یا مدل درست نیست؛ مسیر endpoint و شناسهٔ مدل را بررسی کنید';
   static const probeRateLimited = 'محدودیت نرخ';
   static const probeTimeout = 'زمان پاسخ به پایان رسید';
   static const probeNetworkError = 'ارتباط با پرووایدر ممکن نشد';
@@ -196,6 +198,7 @@ class StringsFa {
   static String discoveryStatusError(int status) =>
       'خطا در کشف مدل‌ها (کد $status)';
   static const backup = 'پشتیبان‌گیری';
+  static const privacy = 'حریم خصوصی';
   static const exportHistory = 'خروجی تاریخچهٔ تست';
   static const exportKeys = 'خروجی کلیدها';
   static const exportKeysWarning =
@@ -217,6 +220,11 @@ class StringsFa {
   static String updateAvailable(String version) =>
       'نسخهٔ جدید $version موجود است';
   static const appearance = 'ظاهر';
+  static const maskingThreshold = 'آستانهٔ پنهان‌سازی کلید';
+  static const maskingThresholdSubtitle =
+      'حداقل طول یک عبارت که شبیه کلید API دانسته می‌شود و در پشتیبان و '
+      'تاریخچه پنهان می‌ماند';
+  static String maskingThresholdValue(int length) => '$length نویسه';
   static const themeSystem = 'هم‌رنگ سیستم';
   static const themeLight = 'روشن';
   static const themeDark = 'تاریک';

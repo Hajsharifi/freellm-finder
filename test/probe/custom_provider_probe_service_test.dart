@@ -275,6 +275,45 @@ void main() {
     expect(rows.single.technicalDetail, isNot(contains('sk-secret-123')));
   });
 
+  test('an opaque credential that the provider echoed is not recorded',
+      () async {
+    // The provider can put a credential of its own into the answer — a key of
+    // another account, or a token of an earlier session. The app does not
+    // know that token, but it must not keep it either.
+    const echoed = 'aB3dE5fG7hI9jK1lM3nO5pQ7rS9tU1vW3xY5z';
+    await keys.save('custom-ollama', 'sk-secret-123');
+    final discovery = _FakeDiscovery(<String, DiscoveryResult>{});
+    final probe = _FakeProbe(<String, ProbeResult>{
+      'llama3.2': const ProbeResult(
+        ok: false,
+        message: 'request failed',
+        latency: Duration(milliseconds: 10),
+        httpStatus: 401,
+        technicalDetail: 'token aB3dE5fG7hI9jK1lM3nO5pQ7rS9tU1vW3xY5z rejected',
+      ),
+    });
+    final service = CustomProviderProbeService(
+      db: db,
+      keys: keys,
+      discovery: discovery,
+      probe: probe,
+    );
+
+    final summary = await service.run(
+      provider: _provider(modelIds: const <String>['llama3.2']),
+    );
+
+    expect(
+      summary.outcomes.single.result.technicalDetail ?? '',
+      isNot(contains(echoed)),
+    );
+    expect(summary.outcomes.single.result.technicalDetail, contains('***'));
+
+    final rows = await db.select(db.probes).get();
+    expect(rows.single.technicalDetail ?? '', isNot(contains(echoed)));
+    expect(rows.single.technicalDetail, contains('***'));
+  });
+
   test('the probe result is recorded in the history', () async {
     await keys.save('custom-ollama', 'sk-test');
     final discovery = _FakeDiscovery(<String, DiscoveryResult>{});

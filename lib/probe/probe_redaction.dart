@@ -44,13 +44,52 @@ String? redactSecretNullable(String? value, String? apiKey) {
 /// an older version of the app, or a key the user has deleted in the
 /// meantime. A token that is long enough and that mixes letters and digits
 /// has the shape of an API key; a model ID, a path or a sentence does not.
-String redactOpaqueCredentials(String value) {
-  return value.replaceAllMapped(_opaqueToken, (match) {
+///
+/// [minLength] is the shortest token that is treated as a credential. The
+/// default of 32 keeps a model ID like `claude-3-7-sonnet-20250219` readable;
+/// a user whose keys are shorter can lower the threshold in the settings.
+String redactOpaqueCredentials(String value,
+    {int minLength = defaultRedactionMinLength}) {
+  final threshold = minLength < 1 ? 1 : minLength;
+  return value.replaceAllMapped(_opaqueToken(threshold), (match) {
     final token = match.group(0)!;
     final looksLikeACredential =
         _hasLetter.hasMatch(token) && _hasDigit.hasMatch(token);
     return looksLikeACredential ? '***' : token;
   });
+}
+
+/// The default shortest token that is treated as a credential.
+const int defaultRedactionMinLength = 32;
+
+/// The shortest and the longest threshold the user may choose.
+const int minRedactionMinLength = 24;
+const int maxRedactionMinLength = 64;
+
+/// Removes every credential from [value].
+///
+/// Two rules are applied: the exact [apiKey] is removed, and a token that has
+/// the shape of a credential is removed even when its key is not known. A
+/// provider can put a token of its own into the answer — a key of another
+/// account, or a token of an earlier session — so a probe result must not
+/// keep a token that only looks like a key.
+String redactCredentials(
+  String value, {
+  String? apiKey,
+  int minLength = defaultRedactionMinLength,
+}) {
+  final cleaned = redactSecret(value, apiKey);
+  return redactOpaqueCredentials(cleaned, minLength: minLength);
+}
+
+/// [redactCredentials] for nullable values.
+String? redactCredentialsNullable(
+  String? value, {
+  String? apiKey,
+  int minLength = defaultRedactionMinLength,
+}) {
+  if (value == null) return null;
+  return redactCredentials(value, apiKey: apiKey, minLength: minLength);
 }
 
 /// Replaces [variant] in [value].
@@ -126,9 +165,12 @@ String _jsonEscaped(String apiKey) {
 final RegExp _hexPair = RegExp(r'^[0-9A-Fa-f]{2}$');
 
 /// A token of letters, digits, dashes and underscores.
-final RegExp _opaqueToken = RegExp(
-  r'(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{32,}(?![A-Za-z0-9_-])',
-);
+///
+/// The token has to be at least [minLength] characters long to have the shape
+/// of a credential.
+RegExp _opaqueToken(int minLength) => RegExp(
+      r'(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{' '$minLength' r',}(?![A-Za-z0-9_-])',
+    );
 
 final RegExp _hasLetter = RegExp('[A-Za-z]');
 final RegExp _hasDigit = RegExp('[0-9]');

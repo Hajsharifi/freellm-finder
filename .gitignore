@@ -44,3 +44,6 @@ app.*.map.json
 
 # Superpowers execution workspace (ledger, briefs, review packages)
 /.superpowers/
+
+# Coverage report of `flutter test --coverage`
+/coverage/
