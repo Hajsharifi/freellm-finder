@@ -6,9 +6,22 @@
 
 آخرین نسخهٔ APK را از بخش [Releases](../../releases) دانلود کن.
 
+هر ریلیز چهار فایل دارد. اگر نمی‌دانی کدام را برداری، **universal** را بگیر؛
+اگر می‌خواهی کمتر دانلود کنی، فایل متناسب با پردازندهٔ گوشی‌ات را بردار.
+
+| فایل | پردازنده | حجم تقریبی |
+|---|---|---|
+| `FreeLLM-Finder-<نسخه>-universal.apk` | هر گوشی اندرویدی | بزرگ‌ترین |
+| `FreeLLM-Finder-<نسخه>-arm64-v8a.apk` | اکثر گوشی‌های امروزی (۲۰۱۸ به بعد) | ~⅓ یک‌سوم |
+| `FreeLLM-Finder-<نسخه>-armeabi-v7a.apk` | گوشی‌های قدیمی‌تر ۳۲ بیتی | کوچک |
+| `FreeLLM-Finder-<نسخه>-x86_64.apk` | شبیه‌ساز و بعضی تبلت‌ها | متوسط |
+
+معماری گوشی را از تنظیمات «دربارهٔ گوشی» ببین؛ اگر مطمئن نیستی، universal را
+دانلود کن — روی هر دستگاهی نصب می‌شود.
+
 ## نصب
 
-1. فایل `app-release.apk` را روی گوشی اندروید کپی کن.
+1. فایل APK انتخابی را روی گوشی اندروید کپی کن.
 2. اگر پیام «نصب از منابع ناشناس» آمد، اجازه بده.
 3. نصب کن و اپ را باز کن.
 
@@ -83,12 +96,15 @@
 ```bash
 flutter pub get
 flutter test
-flutter build apk --release
+flutter build apk --release                  # universal
+flutter build apk --release --split-per-abi  # یک APK برای هر ABI
 ```
 
-خروجی: `build/app/outputs/flutter-apk/app-release.apk`
+خروجی universal: `build/app/outputs/flutter-apk/app-release.apk`
+خروجی تفکیک‌شده: `build/app/outputs/flutter-apk/app-<abi>-release.apk`
 
-با push یک تگ `v*`، workflow گیت‌هاب به‌صورت خودکار تست‌ها را اجرا و APK را به Release می‌چسباند.
+با push یک تگ `v*`، workflow گیت‌هاب به‌صورت خودکار تست‌ها را اجرا می‌کند و
+هر چهار APK (universal و سه ABI) را به Release می‌چسباند.
 
 ## محدودیت‌ها
 
