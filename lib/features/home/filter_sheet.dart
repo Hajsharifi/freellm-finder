@@ -179,7 +179,7 @@ class FilterSheet extends ConsumerWidget {
   }
 
   static void _update(WidgetRef ref, ModelFilter filter) {
-    ref.read(filterProvider.notifier).state = filter;
+    ref.read(filterProvider.notifier).update(filter);
   }
 
   static void _toggleProvider(

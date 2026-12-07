@@ -330,6 +330,103 @@ class StringsFa {
   /// The label of the home destination in the bottom navigation.
   static const home = 'خانه';
 
+  // --- تجربهٔ کاتالوگ (C4-C13) ---
+
+  /// The label of the excellent score band.
+  static const scoreBandExcellent = 'عالی';
+
+  /// The label of the good score band.
+  static const scoreBandGood = 'خوب';
+
+  /// The label of the fair score band.
+  static const scoreBandFair = 'متوسط';
+
+  /// The label of the low score band.
+  static const scoreBandLow = 'ضعیف';
+
+  /// The label of a model with no score.
+  static const scoreBandUnknown = 'بدون امتیاز';
+
+  /// The label of the first-run guide card.
+  static const firstRunTitle = 'از کجا شروع کنم؟';
+
+  /// The first step of the first-run guide.
+  static const firstRunStep1 = '۱. کلید یک پرووایدر رایگان را ذخیره کن';
+
+  /// The second step of the first-run guide.
+  static const firstRunStep2 = '۲. «تست همهٔ کلیدها» را بزن';
+
+  /// The third step of the first-run guide.
+  static const firstRunStep3 = '۳. اولین مدلی که جواب داد را بردار';
+
+  /// The privacy note of the first-run guide.
+  static const privacyNote =
+      'کلیدها روی همین دستگاه می‌مانند و جایی فرستاده نمی‌شوند؛ '
+      'پشتیبان هیچ کلیدی ندارد.';
+
+  /// The label of the button that runs the network diagnostics.
+  static const diagnoseNetwork = 'تشخیص شبکه';
+
+  /// The label of the compare destination in the model detail app bar.
+  static const compare = 'مقایسه';
+
+  /// The label of the compare screen.
+  static const compareTitle = 'مقایسهٔ مدل‌ها';
+
+  /// The explanation of the compare screen.
+  static const compareHint = 'دو تا سه مدل را کنار هم بگذار';
+
+  /// The label of the button that adds a model to the comparison.
+  static const addToCompare = 'افزودن به مقایسه';
+
+  /// The label of the button that removes a model from the comparison.
+  static const removeFromCompare = 'حذف از مقایسه';
+
+  /// The label shown when the comparison holds one model.
+  static const compareNeedsTwo = 'برای مقایسه، حداقل دو مدل انتخاب کن';
+
+  /// The label of the compare screen when nothing is selected.
+  static const compareEmpty = 'هنوز مدلی برای مقایسه انتخاب نشده';
+
+  /// The badge of the first key of a run.
+  static const keyBadge1 = 'کلید ۱';
+
+  /// The badge of the second key of a run.
+  static const keyBadge2 = 'کلید ۲';
+
+  /// The label of the context-window line of a comparison.
+  static const compareContext = 'زنجیرهٔ زمینه';
+
+  /// The label of the score line of a comparison.
+  static const compareScore = 'امتیاز';
+
+  /// The label of the modalities line of a comparison.
+  static const compareModalities = 'مودالیتی';
+
+  /// The label of the credit-card line of a comparison.
+  static const compareCard = 'کارت اعتباری';
+
+  /// The value of a model that needs no card.
+  static const withoutCard = 'بدون کارت';
+
+  /// The value of a model that needs a card.
+  static const withCard = 'با کارت';
+
+  /// The label of the verification line of a comparison.
+  static const compareVerified = 'تأیید';
+
+  /// The value of a model that was verified.
+  static const verifiedYes = 'تأییدشده';
+
+  /// The value of a model that was never verified.
+  static const unverified = 'تأییدنشده';
+
+  /// The label of the rate-limit line of a comparison.
+  static const compareRate = 'سقف نرخ';
+
+  /// The label of the release-date line of a comparison.
+  static const compareReleased = 'انتشار';
+
   /// The label of the "more" destination in the bottom navigation.
   static const more = 'بیشتر';
 

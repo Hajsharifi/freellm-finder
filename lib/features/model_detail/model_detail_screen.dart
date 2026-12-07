@@ -696,6 +696,22 @@ class _ProbeResultView extends StatelessWidget {
             ),
           ),
         ],
+        // A network failure is the one a user cannot fix by reading a message:
+        // the diagnostics screen is what separates DNS, TCP and HTTPS, so the
+        // path from the failure to that screen is one tap.
+        if (!result.ok &&
+            (result.message == StringsFa.probeNetworkError ||
+                result.stage == ProbeStage.request)) ...[
+          const SizedBox(height: 4),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: () => context.push('/diagnostics'),
+              icon: const Icon(Icons.network_check, size: 18),
+              label: const Text(StringsFa.diagnoseNetwork),
+            ),
+          ),
+        ],
         if (hasDetails) ...[
           const SizedBox(height: 4),
           _TechnicalDetails(result: result),

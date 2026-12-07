@@ -80,6 +80,25 @@ class HomeDashboard extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 10),
+            // The privacy note is part of the dashboard, not of a settings
+            // page the user may never open: the promise is worth making before
+            // the first run, not after it.
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.lock_outline, size: 14),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    StringsFa.privacyNote,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
             _Freshness(
               isStale: isStale,
               updatedAt: snapshot?.sourceUpdatedAt,

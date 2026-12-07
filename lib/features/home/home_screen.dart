@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:freellm_finder/features/home/filter_sheet.dart';
 import 'package:freellm_finder/features/home/catalog_diff_section.dart';
+import 'package:freellm_finder/features/home/filter_chips_bar.dart';
+import 'package:freellm_finder/features/home/first_run_guide.dart';
+import 'package:freellm_finder/features/home/filter_sheet.dart';
 import 'package:freellm_finder/features/home/home_dashboard.dart';
 import 'package:freellm_finder/features/home/model_filter.dart';
 import 'package:freellm_finder/features/home/model_tile.dart';
+import 'package:freellm_finder/features/home/model_tile_skeleton.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/providers.dart';
 
@@ -62,9 +65,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _setQuery(String value) {
-    ref.read(filterProvider.notifier).update(
-          (filter) => filter.copyWith(query: value),
-        );
+    final current = ref.read(filterProvider);
+    ref.read(filterProvider.notifier).update(current.copyWith(query: value));
   }
 
   @override
@@ -101,7 +103,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ],
       ),
       body: snapshotAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        // A catalogue being read is a list of placeholders: the user sees how
+        // many rows the screen can hold, not a spinner that says nothing.
+        loading: () => const _SkeletonList(),
         error: (error, stackTrace) => _ErrorState(onRetry: _refresh),
         data: (_) => Column(
           children: [
@@ -140,6 +144,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ref.invalidate(newModelIdsProvider);
                 },
               ),
+            // The quick filters sit between the search field and the list, so
+            // an active filter is visible while the list it changed is read.
+            const FilterChipsBar(),
             Expanded(
               child: RefreshIndicator(
                 onRefresh: _refresh,
@@ -163,6 +170,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         child: CatalogDiffSection(),
                       ),
                     ),
+                    // The first-run guide sits above the catalogue: it is the
+                    // only thing on the screen before a key is saved, and it
+                    // disappears the moment one is.
+                    const SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
+                        child: FirstRunGuide(),
+                      ),
+                    ),
                     if (models.isEmpty)
                       SliverFillRemaining(
                         hasScrollBody: false,
@@ -184,6 +200,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _SkeletonList extends StatelessWidget {
+  const _SkeletonList();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
+      itemCount: ModelTileSkeleton.visibleCount,
+      itemBuilder: (context, index) => const ModelTileSkeleton(),
     );
   }
 }

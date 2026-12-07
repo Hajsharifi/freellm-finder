@@ -13,6 +13,7 @@ import 'package:freellm_finder/discovery/live_ranking.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/providers.dart';
 import 'package:freellm_finder/utils/config_export.dart';
+import 'package:freellm_finder/utils/fa_digits.dart';
 import 'package:freellm_finder/utils/formatters.dart';
 
 /// Whether [model] is the first model that answered in the run.
@@ -213,6 +214,15 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
       for (final provider in providers) provider.slug: provider.name,
     };
 
+    // The keys are numbered in the order the run tests them, so the model
+    // list can say which key answered. A user with three providers has three
+    // keys, and "OpenRouter" alone does not tell them which one worked.
+    final keyNumbers = <String, int>{};
+    for (final provider in providers) {
+      if (!provider.requiresKey) continue;
+      keyNumbers[provider.slug] = keyNumbers.length + 1;
+    }
+
     final filtered = stored.where((row) {
       if (!row.ok) return false;
       if (_query.trim().isEmpty) return true;
@@ -301,10 +311,13 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
                         final isPick = autoPick != null &&
                             autoPick.provider.slug == row.providerSlug &&
                             autoPick.modelId == row.modelId;
+                        final keyNumber = keyNumbers[row.providerSlug];
                         return _LiveModelTile(
                           row: row,
                           providerName: providerNames[row.providerSlug] ??
                               row.providerSlug,
+                          keyBadge:
+                              keyNumber == null ? null : faDigits('$keyNumber'),
                           isAutoPick: isPick,
                           onCopyConfig: () => _copyLiveConfig(
                             row: row,
@@ -623,12 +636,17 @@ class _LiveModelTile extends StatelessWidget {
   const _LiveModelTile({
     required this.row,
     required this.providerName,
+    this.keyBadge,
     this.isAutoPick = false,
     required this.onCopyConfig,
   });
 
   final LiveModelRow row;
   final String providerName;
+
+  /// The number of the key that answered, or `null` when the provider needs
+  /// no key at all.
+  final String? keyBadge;
 
   /// Whether this model is the first one that answered in the last run.
   final bool isAutoPick;
@@ -674,7 +692,8 @@ class _LiveModelTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '$providerName · ${formatLatency(Duration(milliseconds: row.latencyMs))}',
+                    '${keyBadge == null ? '' : '$keyBadge · '}$providerName · '
+                    '${formatLatency(Duration(milliseconds: row.latencyMs))}',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),

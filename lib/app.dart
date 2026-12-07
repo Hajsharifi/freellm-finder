@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:freellm_finder/features/compare/compare_screen.dart';
 import 'package:freellm_finder/features/custom_provider/custom_provider_form_screen.dart';
 import 'package:freellm_finder/features/diagnostics/network_diagnostics_screen.dart';
 import 'package:freellm_finder/features/history/history_screen.dart';
@@ -88,6 +89,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/usage',
         builder: (context, state) => const UsageScreen(),
+      ),
+      GoRoute(
+        path: '/compare',
+        builder: (context, state) => const CompareScreen(),
       ),
     ],
   );

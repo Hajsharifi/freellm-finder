@@ -8,6 +8,7 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import 'package:freellm_finder/data/catalog_diff.dart';
 import 'package:freellm_finder/data/usage_samples.dart';
+import 'package:freellm_finder/features/home/filter_store.dart';
 import 'package:freellm_finder/utils/usage_stats.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -104,8 +105,19 @@ final providerHealthProvider =
 });
 
 /// Current home-screen filter state.
-final filterProvider = StateProvider<ModelFilter>((ref) {
-  return const ModelFilter();
+///
+/// The filter is read from the store when the app starts and written back on
+/// every change, so a filter survives a restart. The search query is part of
+/// the state but is deliberately not stored: a text field that still holds last
+/// week's words feels like a bug.
+final filterProvider =
+    StateNotifierProvider<FilterNotifier, ModelFilter>((ref) {
+  return FilterNotifier(ref.watch(filterStoreProvider));
+});
+
+/// Remembers the home filter between app runs.
+final filterStoreProvider = Provider<FilterStore>((ref) {
+  return FilterStore(SharedPreferencesStore());
 });
 
 /// Row IDs the user starred as favorites.
@@ -233,6 +245,34 @@ final secureStorageProvider = Provider<SecureStorageAdapter>((ref) {
 final keyStoreProvider = Provider<KeyStore>((ref) {
   return KeyStore(storage: ref.watch(secureStorageProvider));
 });
+
+/// The state holder of the home filter.
+///
+/// The filter is loaded from the store when the app starts, and every change
+/// is written back. Writing happens behind the scenes: a filter that took two
+/// taps to set must not cost a save button.
+class FilterNotifier extends StateNotifier<ModelFilter> {
+  FilterNotifier(this._store) : super(const ModelFilter()) {
+    _load();
+  }
+
+  final FilterStore _store;
+
+  Future<void> _load() async {
+    final stored = await _store.load();
+    if (stored.isEmpty) return;
+    state = stored;
+  }
+
+  /// Replaces the filter with [filter] and remembers it.
+  void update(ModelFilter filter) {
+    state = filter;
+    _store.save(filter);
+  }
+
+  /// Opens the full filter sheet with the defaults.
+  void clear() => update(const ModelFilter());
+}
 
 /// Slugs of providers that currently have a saved API key.
 final savedKeysProvider = FutureProvider<Set<String>>((ref) {
