@@ -53,7 +53,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   url_launcher: ^6.3.1
-  flutter_secure_storage: ^10.3.4
+  flutter_secure_storage: ^11.2.0
   shamsi_date: ^1.1.1
   shared_preferences: ^2.5.3
 
