@@ -11,7 +11,13 @@ import 'package:freellm_finder/utils/formatters.dart';
 
 /// Discovers and ranks the models every saved key can actually use.
 class LiveModelsScreen extends ConsumerStatefulWidget {
-  const LiveModelsScreen({super.key});
+  const LiveModelsScreen({super.key, this.autoRun = false});
+
+  /// Starts the all-keys run as soon as the page opens.
+  ///
+  /// The home screen sends the user here with `?run=1`, so the run starts
+  /// without a second tap.
+  final bool autoRun;
 
   @override
   ConsumerState<LiveModelsScreen> createState() => _LiveModelsScreenState();
@@ -27,12 +33,34 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
   String _query = '';
 
   @override
+  void initState() {
+    super.initState();
+    _scheduleAutoRun();
+  }
+
+  @override
+  void didUpdateWidget(covariant LiveModelsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.autoRun && !oldWidget.autoRun) _scheduleAutoRun();
+  }
+
+  @override
   void dispose() {
     _search.dispose();
     super.dispose();
   }
 
+  /// Starts the run after the first frame, so the page is on screen before
+  /// its progress indicator appears.
+  void _scheduleAutoRun() {
+    if (!widget.autoRun || _running) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _run();
+    });
+  }
+
   Future<void> _run() async {
+    if (_running) return;
     final snapshot = ref.read(catalogProvider).valueOrNull;
     final effective = ref.read(effectiveProvidersProvider);
     if (snapshot == null && effective.isEmpty) return;
@@ -75,6 +103,9 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
         }
       }
       await db.replaceLiveModels(rows);
+      // The home dashboard counts the models that answered; the run just
+      // changed that number.
+      ref.invalidate(liveModelCountProvider);
 
       if (!mounted) return;
       setState(() {

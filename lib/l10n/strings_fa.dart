@@ -61,6 +61,7 @@ class StringsFa {
   static const noResults = 'مدلی پیدا نشد';
   static const noResultsHint = 'عبارت جست‌وجو یا فیلترها را تغییر دهید.';
   static const staleData = 'داده‌ها ممکن است قدیمی باشند';
+  static const catalogFresh = 'داده به‌روز';
   static const lastUpdated = 'آخرین به‌روزرسانی';
   static const clearSearch = 'پاک کردن جست‌وجو';
   static const close = 'بستن';
@@ -250,6 +251,38 @@ class StringsFa {
   static const copy = 'کپی';
   static const copied = 'کپی شد';
   static const copyCurl = 'کپی دستور curl';
+
+  // --- ناوبری و داشبورد ---
+
+  /// The label of the home destination in the bottom navigation.
+  static const home = 'خانه';
+
+  /// The label of the "more" destination in the bottom navigation.
+  static const more = 'بیشتر';
+
+  /// The short label of the live-models destination.
+  static const liveShort = 'زنده';
+
+  /// The short label of the API-keys destination.
+  static const keysShort = 'کلیدها';
+
+  /// The label of the dashboard tile that counts the saved keys.
+  static const savedKeysCount = 'کلید ذخیره‌شده';
+
+  /// The label of the dashboard tile that counts the models that answered.
+  static const liveModelsAnswered = 'مدل پاسخ‌داده';
+
+  /// The subtitle of the providers entry of the "more" screen.
+  static const providersSubtitle = 'پرووایدرهای کاتالوگ و پرووایدرهای دستی';
+
+  /// The subtitle of the history entry of the "more" screen.
+  static const historySubtitle = 'نتیجهٔ تست‌های قبلی';
+
+  /// The subtitle of the settings entry of the "more" screen.
+  static const settingsSubtitle = 'ظاهر، شبکه، پشتیبان‌گیری و حریم خصوصی';
+
+  /// The subtitle of the network-diagnostics entry of the "more" screen.
+  static const diagnosticsSubtitle = 'بررسی جداگانهٔ DNS، TCP و HTTPS';
 
   static const testProvider = 'تست پرووایدر';
   static const testingProvider = 'در حال تست';

@@ -231,7 +231,7 @@ void main() {
     expect(find.text('sk-custom-secret'), findsNothing);
   });
 
-  testWidgets('home app bar opens the keys screen', (tester) async {
+  testWidgets('the bottom navigation opens the keys screen', (tester) async {
     final store = FakeKeyStore();
     await tester.pumpWidget(
       ProviderScope(
@@ -245,7 +245,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.vpn_key_outlined));
+    await tester.tap(find.text(StringsFa.keysShort));
     await tester.pumpAndSettle();
 
     expect(find.text(StringsFa.apiKeys), findsOneWidget);

@@ -10,8 +10,10 @@ import 'package:freellm_finder/features/home/home_screen.dart';
 import 'package:freellm_finder/features/keys/keys_screen.dart';
 import 'package:freellm_finder/features/live/live_models_screen.dart';
 import 'package:freellm_finder/features/model_detail/model_detail_screen.dart';
+import 'package:freellm_finder/features/more/more_screen.dart';
 import 'package:freellm_finder/features/providers/providers_screen.dart';
 import 'package:freellm_finder/features/settings/settings_screen.dart';
+import 'package:freellm_finder/features/shell/app_shell.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/theme/theme_mode.dart';
 
@@ -21,9 +23,34 @@ final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: '/',
     routes: [
-      GoRoute(
-        path: '/',
-        builder: (context, state) => const HomeScreen(),
+      // The four top-level destinations share one shell, so the bottom
+      // navigation stays on screen while the user moves between them. Every
+      // other page is a full screen on its own.
+      ShellRoute(
+        builder: (context, state, child) => AppShell(
+          location: state.uri.path,
+          child: child,
+        ),
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, state) => const HomeScreen(),
+          ),
+          GoRoute(
+            path: '/live',
+            builder: (context, state) => LiveModelsScreen(
+              autoRun: state.uri.queryParameters['run'] == '1',
+            ),
+          ),
+          GoRoute(
+            path: '/keys',
+            builder: (context, state) => const KeysScreen(),
+          ),
+          GoRoute(
+            path: '/more',
+            builder: (context, state) => const MoreScreen(),
+          ),
+        ],
       ),
       GoRoute(
         path: '/model/:rowId',
@@ -46,20 +73,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
-        path: '/keys',
-        builder: (context, state) => const KeysScreen(),
-      ),
-      GoRoute(
         path: '/history',
         builder: (context, state) => const HistoryScreen(),
       ),
       GoRoute(
         path: '/settings',
         builder: (context, state) => const SettingsScreen(),
-      ),
-      GoRoute(
-        path: '/live',
-        builder: (context, state) => const LiveModelsScreen(),
       ),
       GoRoute(
         path: '/diagnostics',

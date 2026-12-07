@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
+import 'package:drift/drift.dart' show OrderingMode, OrderingTerm;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -232,6 +233,41 @@ final keyStoreProvider = Provider<KeyStore>((ref) {
 /// Slugs of providers that currently have a saved API key.
 final savedKeysProvider = FutureProvider<Set<String>>((ref) {
   return ref.watch(keyStoreProvider).savedProviderSlugs();
+});
+
+/// The number of API keys stored on the device.
+///
+/// The count is read when the home screen opens and dropped when it closes: a
+/// number that survives a key change would be a wrong number.
+final savedKeyCountProvider = FutureProvider.autoDispose<int>((ref) async {
+  final slugs = await ref.watch(keyStoreProvider).savedProviderSlugs();
+  return slugs.length;
+});
+
+/// The number of models that answered in the last all-keys run.
+///
+/// The count is read once, like every other number of the home dashboard: a
+/// Drift `watch` keeps a timer pending, and the dashboard only needs the
+/// number at the moment it is shown.
+final liveModelCountProvider = FutureProvider.autoDispose<int>((ref) async {
+  final db = ref.watch(databaseProvider);
+  final rows = await db.select(db.liveModels).get();
+  return rows.where((row) => row.ok).length;
+});
+
+/// The most recent probe of any model, or null when nothing was tested yet.
+final lastProbeProvider = FutureProvider.autoDispose<ProbeRow?>((ref) async {
+  final db = ref.watch(databaseProvider);
+  final rows = await (db.select(db.probes)
+        ..orderBy([
+          (t) => OrderingTerm(
+                expression: t.probedAt,
+                mode: OrderingMode.desc,
+              ),
+        ])
+        ..limit(1))
+      .get();
+  return rows.isEmpty ? null : rows.first;
 });
 
 /// Resolves hostnames through DNS-over-HTTPS when enabled.
