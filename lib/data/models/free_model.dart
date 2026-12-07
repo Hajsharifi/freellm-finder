@@ -109,8 +109,7 @@ class FreeModel {
       );
 
   @override
-  String toString() =>
-      'FreeModel(rowId: $rowId, providerSlug: $providerSlug, '
+  String toString() => 'FreeModel(rowId: $rowId, providerSlug: $providerSlug, '
       'providerName: $providerName, displayName: $displayName, '
       'detailPath: $detailPath, score: $score, contextTokens: $contextTokens, '
       'modalities: $modalities, rateLimitText: $rateLimitText, '

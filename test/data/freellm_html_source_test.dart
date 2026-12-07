@@ -22,8 +22,7 @@ void main() {
     test('parses the OpenRouter ERNIE row with exact fixture values', () {
       final model = models.firstWhere(
         (m) =>
-            m.detailPath ==
-            '/models/openrouter/baidu-ernie-5-5-flash-preview',
+            m.detailPath == '/models/openrouter/baidu-ernie-5-5-flash-preview',
       );
 
       expect(model.rowId, isNotEmpty);

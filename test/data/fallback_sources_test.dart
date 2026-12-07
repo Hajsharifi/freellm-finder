@@ -40,7 +40,8 @@ void main() {
       expect(first.contextTokens, isNull);
       expect(first.rateLimitText, isNull);
       expect(first.releasedAt, isNotNull);
-      expect(first.releasedAt!.toUtc(), equals(DateTime.utc(2025, 2, 4, 19, 32, 37)));
+      expect(first.releasedAt!.toUtc(),
+          equals(DateTime.utc(2025, 2, 4, 19, 32, 37)));
     });
 
     test('every model has a non-empty id and name', () {
@@ -61,14 +62,16 @@ void main() {
     late Set<String> freeIds;
 
     setUpAll(() {
-      fixtureJson = File('test/fixtures/openrouter_models.json').readAsStringSync();
+      fixtureJson =
+          File('test/fixtures/openrouter_models.json').readAsStringSync();
       final fixture = jsonDecode(fixtureJson) as Map<String, dynamic>;
       fixtureModels = fixture['data'] as List<dynamic>;
 
       freeIds = fixtureModels
           .cast<Map<String, dynamic>>()
           .where((model) {
-            final pricing = model['pricing'] as Map<String, dynamic>? ?? const {};
+            final pricing =
+                model['pricing'] as Map<String, dynamic>? ?? const {};
             final id = model['id'] as String;
             return pricing['prompt'] == '0' || id.endsWith(':free');
           })
@@ -100,10 +103,12 @@ void main() {
 
       expect(nemotron.providerSlug, equals('nvidia'));
       expect(nemotron.providerName, equals('nvidia'));
-      expect(nemotron.displayName, equals('NVIDIA: Nemotron 3.5 Super VL (free)'));
+      expect(
+          nemotron.displayName, equals('NVIDIA: Nemotron 3.5 Super VL (free)'));
       expect(nemotron.contextTokens, equals(1000000));
       expect(nemotron.modalities, isNotEmpty);
-      expect(nemotron.modalities, containsAll(<String>['text', 'image', 'video']));
+      expect(
+          nemotron.modalities, containsAll(<String>['text', 'image', 'video']));
       expect(nemotron.free, isTrue);
       expect(nemotron.detailPath, isEmpty);
       expect(nemotron.noCreditCard, isTrue);

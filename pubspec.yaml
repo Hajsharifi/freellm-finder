@@ -128,4 +128,9 @@ flutter:
 # last release APK was built with; keeping it is what keeps the toolchain
 # contract the workflows pin, and Dependabot can move it when we move Kotlin.
 dependency_overrides:
+  # `androidx.browser` 1.9.0, pulled in by the newer `url_launcher_android`,
+  # requires an Android Gradle Plugin this project does not use. 6.3.14 is the
+  # version the last release APK was built with; move these when the Android
+  # Gradle Plugin moves, not when a nightly does.
+  url_launcher_android: 6.3.14
   shared_preferences_android: 2.4.7

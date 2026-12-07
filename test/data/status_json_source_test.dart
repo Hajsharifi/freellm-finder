@@ -26,10 +26,12 @@ void main() {
       expect(groq.apiKeyUrl, equals('https://console.groq.com/keys'));
       expect(groq.freeModelsCount, equals(9));
       expect(groq.status, equals('Operational'));
-      expect(groq.verifiedProtocols, equals([
-        'OpenAI Chat Completions',
-        'OpenAI Responses',
-      ]));
+      expect(
+          groq.verifiedProtocols,
+          equals([
+            'OpenAI Chat Completions',
+            'OpenAI Responses',
+          ]));
     });
 
     test('all providers have required fields', () {
@@ -38,7 +40,8 @@ void main() {
       for (final provider in providers) {
         expect(provider.slug, isNotEmpty, reason: 'slug should not be empty');
         expect(provider.name, isNotEmpty, reason: 'name should not be empty');
-        expect(provider.status, isNotEmpty, reason: 'status should not be empty');
+        expect(provider.status, isNotEmpty,
+            reason: 'status should not be empty');
         expect(
           provider.freeModelsCount,
           greaterThanOrEqualTo(0),
@@ -61,7 +64,8 @@ void main() {
 
       expect(nvidia.name, equals('NVIDIA NIM'));
       expect(nvidia.baseUrl, equals('https://integrate.api.nvidia.com/v1'));
-      expect(nvidia.apiKeyUrl, equals('https://build.nvidia.com/settings/api-keys'));
+      expect(nvidia.apiKeyUrl,
+          equals('https://build.nvidia.com/settings/api-keys'));
       expect(nvidia.freeModelsCount, equals(82));
       expect(nvidia.status, equals('Operational'));
       expect(nvidia.verifiedProtocols, equals(['OpenAI Chat Completions']));

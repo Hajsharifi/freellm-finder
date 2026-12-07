@@ -32,10 +32,7 @@ class ModelsJsonSource {
     final jsonMap = jsonDecode(body) as Map<String, dynamic>;
     final modelsJson = jsonMap['models'] as List<dynamic>? ?? const [];
 
-    return modelsJson
-        .cast<Map<String, dynamic>>()
-        .map(_toFreeModel)
-        .toList();
+    return modelsJson.cast<Map<String, dynamic>>().map(_toFreeModel).toList();
   }
 
   static FreeModel _toFreeModel(Map<String, dynamic> json) {

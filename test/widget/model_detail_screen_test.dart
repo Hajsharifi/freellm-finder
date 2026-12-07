@@ -174,7 +174,8 @@ List<MethodCall> _captureClipboard(WidgetTester tester) {
 void main() {
   setUpAll(configureSqliteForTests);
 
-  testWidgets('shows catalog data and parsed API details', (tester) async {    await tester.pumpWidget(_app(_snapshot(), rowId: _openRouterRowId));
+  testWidgets('shows catalog data and parsed API details', (tester) async {
+    await tester.pumpWidget(_app(_snapshot(), rowId: _openRouterRowId));
     await tester.pumpAndSettle();
 
     expect(

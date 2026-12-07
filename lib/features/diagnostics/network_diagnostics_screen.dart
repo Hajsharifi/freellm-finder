@@ -11,7 +11,8 @@ const String _testHost = 'api.groq.com';
 const String _testUrl = 'https://api.groq.com/openai/v1/models';
 
 class _StepResult {
-  const _StepResult({required this.title, required this.ok, required this.detail});
+  const _StepResult(
+      {required this.title, required this.ok, required this.detail});
 
   final String title;
   final bool? ok;
@@ -103,7 +104,8 @@ class _NetworkDiagnosticsScreenState
 
   Future<void> _runStep(String title, Future<String> Function() action) async {
     setState(() {
-      _steps.add(_StepResult(title: title, ok: null, detail: StringsFa.diagRunning));
+      _steps.add(
+          _StepResult(title: title, ok: null, detail: StringsFa.diagRunning));
     });
     final index = _steps.length - 1;
     try {
@@ -233,7 +235,8 @@ class _StepTile extends StatelessWidget {
           )
         : Icon(
             step.ok! ? Icons.check_circle : Icons.cancel,
-            color: step.ok! ? theme.colorScheme.primary : theme.colorScheme.error,
+            color:
+                step.ok! ? theme.colorScheme.primary : theme.colorScheme.error,
           );
 
     return Card(
