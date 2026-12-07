@@ -102,6 +102,35 @@ void main() {
     expect(row.technicalDetail, contains('***'));
   });
 
+  test('scrubs a credential that a provider echoed into the row ID', () async {
+    // The row ID is a path the app shows in the history, and a provider that
+    // echoes a key into its response can put one there. A row whose ID still
+    // holds the key is a row that must be written, even though every other
+    // field of it is already clean.
+    const key = 'sk-live-1234567890abcdefghijklmnopqrstuvwxyz';
+    await storage.write('api_key_openrouter', key);
+    await addProbe(
+      rowId: '/models/openrouter/model-$key',
+      message: 'کلید نامعتبر است',
+      technicalDetail: 'HTTP 401',
+      probedAt: DateTime.utc(2026, 11, 20),
+    );
+
+    final sanitizer = HistorySanitizer(
+      db: db,
+      keys: KeyStore(storage: storage),
+    );
+
+    // The other fields were already clean, so only the ID row warrants a write.
+    expect(await sanitizer.sanitize(), 1);
+    final row = (await db.select(db.probes).get()).single;
+    expect(row.rowId, isNot(contains(key)));
+    expect(row.rowId, contains('model-***'));
+
+    // And the row is not written again on the next run.
+    expect(await sanitizer.sanitize(), 0);
+  });
+
   test('leaves a clean row untouched', () async {
     await addProbe(
       rowId: '/models/openrouter/model-c',

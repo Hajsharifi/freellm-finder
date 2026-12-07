@@ -121,3 +121,11 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# The environment that produced v0.7.0 resolved `shared_preferences_android`
+# to 2.4.23, whose Android build calls a Kotlin Gradle Plugin API this
+# project's Kotlin 1.8.22 does not have. The version below is the one the
+# last release APK was built with; keeping it is what keeps the toolchain
+# contract the workflows pin, and Dependabot can move it when we move Kotlin.
+dependency_overrides:
+  shared_preferences_android: 2.4.7
