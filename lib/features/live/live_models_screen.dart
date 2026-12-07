@@ -1,13 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:drift/drift.dart' show Value;
+
 import 'package:freellm_finder/data/db/app_database.dart';
 import 'package:freellm_finder/data/models/free_model.dart';
+import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/discovery/all_keys_probe_service.dart';
+import 'package:freellm_finder/discovery/live_ranking.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/providers.dart';
+import 'package:freellm_finder/utils/config_export.dart';
 import 'package:freellm_finder/utils/formatters.dart';
+
+/// Whether [model] is the first model that answered in the run.
+bool _isAutoPickRow(LiveModelResult? firstAnswered, LiveModelResult model) {
+  if (firstAnswered == null) return false;
+  return firstAnswered.provider.slug == model.provider.slug &&
+      firstAnswered.modelId == model.modelId;
+}
 
 /// Discovers and ranks the models every saved key can actually use.
 class LiveModelsScreen extends ConsumerStatefulWidget {
@@ -98,6 +111,10 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
               probedAt: DateTime.now(),
               codingRank: model.rank.score,
               rankSource: model.rank.source,
+              // The first answer of the run keeps its order, so the pick
+              // survives the restart and the next run can be compared with it.
+              pickOrder:
+                  Value(_isAutoPickRow(result.firstAnswered, model) ? 1 : null),
             ),
           );
         }
@@ -125,6 +142,68 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
     setState(() => _cancelRequested = true);
   }
 
+  /// The models of a run as the ranking sees them.
+  List<LiveCandidate> _candidates(AllKeysResult result) {
+    return [
+      for (final provider in result.providers)
+        for (final model in provider.models)
+          if (model.result.ok)
+            candidateFromOutcome(
+              providerSlug: provider.provider.slug,
+              providerName: provider.provider.name,
+              modelId: model.modelId,
+              result: model.result,
+              codingRank: model.rank.score,
+            ),
+    ];
+  }
+
+  /// One live model as the ranking sees it.
+  LiveCandidate _candidateOf(AllKeysResult result, LiveModelResult model) {
+    return candidateFromOutcome(
+      providerSlug: model.provider.slug,
+      providerName: model.provider.name,
+      modelId: model.modelId,
+      result: model.result,
+      codingRank: model.rank.score,
+    );
+  }
+
+  /// Copies the tool configuration of a live model.
+  ///
+  /// The provider that answered for the model is the one whose base URL works,
+  /// so the copied configuration points at that provider and carries the key
+  /// placeholder only.
+  Future<void> _copyLiveConfig({
+    required LiveModelRow row,
+    required String providerName,
+  }) async {
+    final provider = _providerOf(row.providerSlug);
+    if (provider == null) return;
+    final config = toolConfigForLiveModel(
+      providerName: providerName,
+      providerSlug: provider.slug,
+      modelId: row.modelId,
+      baseUrl: provider.baseUrl ?? '',
+      apiFormat: provider.apiFormat ?? '',
+      verifiedProtocols: provider.verifiedProtocols,
+    );
+    if (config.baseUrl.isEmpty) return;
+
+    await Clipboard.setData(ClipboardData(text: config.toJson()));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text(StringsFa.configCopied)),
+    );
+  }
+
+  ProviderInfo? _providerOf(String slug) {
+    for (final provider in ref.read(effectiveProvidersProvider)) {
+      if (provider.slug == slug) return provider;
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final stored =
@@ -142,6 +221,13 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
       return haystack.contains(_query.trim().toLowerCase());
     }).toList()
       ..sort((a, b) => b.codingRank.compareTo(a.codingRank));
+
+    // The run carries the catalogue, so its ranking sees every signal: the
+    // family rank, the catalogue score and the latency the model answered
+    // with. Without a run the page falls back to the stored rows.
+    final bestFromRun =
+        _result == null ? null : bestLiveModel(_candidates(_result!));
+    final autoPick = _result?.firstAnswered;
 
     return Scaffold(
       appBar: AppBar(title: const Text(StringsFa.liveModels)),
@@ -188,6 +274,18 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
                   ),
                 if (_result != null)
                   SliverToBoxAdapter(child: _ProviderErrors(result: _result!)),
+                if (bestFromRun != null || autoPick != null)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                      child: _BestLiveCard(
+                        best: bestFromRun,
+                        autoPick: autoPick == null
+                            ? null
+                            : _candidateOf(_result!, autoPick),
+                      ),
+                    ),
+                  ),
                 if (filtered.isEmpty)
                   const SliverFillRemaining(
                     hasScrollBody: false,
@@ -200,10 +298,19 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
                       itemCount: filtered.length,
                       itemBuilder: (context, index) {
                         final row = filtered[index];
+                        final isPick = autoPick != null &&
+                            autoPick.provider.slug == row.providerSlug &&
+                            autoPick.modelId == row.modelId;
                         return _LiveModelTile(
                           row: row,
                           providerName: providerNames[row.providerSlug] ??
                               row.providerSlug,
+                          isAutoPick: isPick,
+                          onCopyConfig: () => _copyLiveConfig(
+                            row: row,
+                            providerName: providerNames[row.providerSlug] ??
+                                row.providerSlug,
+                          ),
                         );
                       },
                     ),
@@ -415,11 +522,117 @@ class _ProviderErrors extends StatelessWidget {
       status == null ? '' : ' (HTTP $status)';
 }
 
+/// The card that names the model to start with.
+///
+/// Two different answers live here because they answer two different questions:
+/// [best] is the model that looks best on paper, [autoPick] is the model the
+/// user can start using right now. When they are the same model, one row says
+/// so.
+class _BestLiveCard extends StatelessWidget {
+  const _BestLiveCard({required this.best, required this.autoPick});
+
+  final LiveCandidate? best;
+  final LiveCandidate? autoPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final best = this.best;
+    if (best == null) {
+      return Card(
+        child: ListTile(
+          leading: Icon(
+            Icons.info_outline,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          title: const Text(StringsFa.noLiveModels),
+        ),
+      );
+    }
+
+    final pick = autoPick;
+    final isPick = pick != null && pick.rowId == best.rowId;
+
+    return Card(
+      color: theme.colorScheme.primaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              StringsFa.bestLiveModel,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: theme.colorScheme.onPrimaryContainer,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '${best.providerName} / ${best.modelId}',
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: theme.colorScheme.onPrimaryContainer,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '${StringsFa.bestLiveModelHint} · ${formatLatency(best.latency)}',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onPrimaryContainer,
+              ),
+            ),
+            if (pick != null && !isPick) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const Icon(Icons.bolt, size: 16),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      '${StringsFa.autoPick}: ${pick.providerName} / '
+                      '${pick.modelId} — ${StringsFa.autoPickHint}',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            if (isPick) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const Icon(Icons.bolt, size: 16),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      '${StringsFa.autoPick} — ${StringsFa.autoPickHint}',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _LiveModelTile extends StatelessWidget {
-  const _LiveModelTile({required this.row, required this.providerName});
+  const _LiveModelTile({
+    required this.row,
+    required this.providerName,
+    this.isAutoPick = false,
+    required this.onCopyConfig,
+  });
 
   final LiveModelRow row;
   final String providerName;
+
+  /// Whether this model is the first one that answered in the last run.
+  final bool isAutoPick;
+  final VoidCallback onCopyConfig;
 
   @override
   Widget build(BuildContext context) {
@@ -466,8 +679,43 @@ class _LiveModelTile extends StatelessWidget {
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
+                  if (isAutoPick) ...[
+                    const SizedBox(height: 4),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.secondaryContainer,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.bolt,
+                            size: 14,
+                            color: theme.colorScheme.onSecondaryContainer,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            StringsFa.autoPick,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.onSecondaryContainer,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ],
               ),
+            ),
+            IconButton(
+              tooltip: StringsFa.copyConfig,
+              onPressed: onCopyConfig,
+              icon: const Icon(Icons.copy, size: 18),
             ),
             Icon(
               row.ok ? Icons.check_circle : Icons.cancel,

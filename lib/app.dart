@@ -14,6 +14,7 @@ import 'package:freellm_finder/features/more/more_screen.dart';
 import 'package:freellm_finder/features/providers/providers_screen.dart';
 import 'package:freellm_finder/features/settings/settings_screen.dart';
 import 'package:freellm_finder/features/shell/app_shell.dart';
+import 'package:freellm_finder/features/usage/usage_screen.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/theme/theme_mode.dart';
 
@@ -83,6 +84,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/diagnostics',
         builder: (context, state) => const NetworkDiagnosticsScreen(),
+      ),
+      GoRoute(
+        path: '/usage',
+        builder: (context, state) => const UsageScreen(),
       ),
     ],
   );

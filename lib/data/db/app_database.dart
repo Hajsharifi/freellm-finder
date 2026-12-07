@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'package:freellm_finder/data/models/capability.dart';
 import 'package:freellm_finder/data/sources/model_detail_source.dart';
+import 'package:freellm_finder/probe/probe_usage.dart';
 
 part 'app_database.g.dart';
 
@@ -94,6 +95,14 @@ class LiveModels extends Table {
   IntColumn get codingRank => integer()();
   TextColumn get rankSource => text()();
 
+  /// Which position in the run this model was probed at, or `null`.
+  ///
+  /// The all-keys run probes one model at a time and stops on the first answer
+  /// when the user asked for an auto-pick. Storing the order makes the pick
+  /// survive the restart: the number the user saw on the live screen is the
+  /// number the next run is compared against.
+  IntColumn get pickOrder => integer().nullable()();
+
   @override
   Set<Column> get primaryKey => {providerSlug, modelId};
 }
@@ -155,6 +164,32 @@ class CapabilityResults extends Table {
   Set<Column> get primaryKey => {rowId, capability};
 }
 
+/// One recorded probe request: which provider answered, when, and the tokens it
+/// counted.
+///
+/// The row deliberately carries no key, no URL and no response body. Only the
+/// numbers the provider reported are kept, so a leaked database cannot leak a
+/// credential and the usage page can be built from the database alone.
+@DataClassName('UsageSampleRow')
+class UsageSamples extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// The provider slug that answered the request.
+  TextColumn get providerSlug => text()();
+
+  /// When the request was made.
+  DateTimeColumn get probedAt => dateTime()();
+
+  /// Tokens the provider charged for the request.
+  IntColumn get promptTokens => integer()();
+
+  /// Tokens the provider generated for the request.
+  IntColumn get completionTokens => integer()();
+
+  /// The provider-reported total.
+  IntColumn get totalTokens => integer()();
+}
+
 @DriftDatabase(
   tables: [
     Providers,
@@ -167,6 +202,7 @@ class CapabilityResults extends Table {
     ProviderOverrides,
     CustomProviders,
     CapabilityResults,
+    UsageSamples,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -176,7 +212,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(_openConnection());
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -203,6 +239,11 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 8) {
             await m.createTable(capabilityResults);
+          }
+          if (from < 9) {
+            await m.createTable(usageSamples);
+            await m.addColumn(
+                liveModels, liveModels.pickOrder as GeneratedColumn<Object>);
           }
         },
       );
@@ -267,6 +308,56 @@ class AppDatabase extends _$AppDatabase {
           fetchedAt: DateTime.now(),
         ),
       );
+
+  /// Records one probe request and the tokens it cost.
+  ///
+  /// A provider that reports no usable usage block writes no row at all: a row
+  /// of zeros would read as "the model used nothing", which is a different
+  /// claim from "the provider did not say".
+  Future<void> recordUsageSample({
+    required String providerSlug,
+    required DateTime probedAt,
+    ProbeUsage? usage,
+  }) async {
+    final slug = providerSlug.trim();
+    if (slug.isEmpty) return;
+    if (usage == null || !usage.hasTokens) return;
+
+    await into(usageSamples).insert(
+      UsageSamplesCompanion.insert(
+        providerSlug: slug,
+        probedAt: probedAt,
+        promptTokens: usage.promptTokens,
+        completionTokens: usage.completionTokens,
+        totalTokens: usage.totalTokens,
+      ),
+    );
+  }
+
+  /// The most recent usage rows, newest first.
+  ///
+  /// [limit] caps how many rows are read: the usage page needs a month, not the
+  /// whole table. [since] keeps the rows recorded on or after that moment.
+  Future<List<UsageSampleRow>> recentUsageSamples({
+    int limit = 500,
+    DateTime? since,
+  }) {
+    final query = select(usageSamples)
+      ..orderBy([
+        (table) => OrderingTerm(
+              expression: table.probedAt,
+              mode: OrderingMode.desc,
+            ),
+      ])
+      ..limit(limit);
+    if (since != null) {
+      query.where((table) => table.probedAt.isBiggerOrEqualValue(since));
+    }
+    return query.get();
+  }
+
+  /// Removes every usage row, as part of "delete all data".
+  Future<void> clearUsageSamples() => delete(usageSamples).go();
 
   /// The stored capability results of [rowId].
   Future<List<CapabilityResultRow>> capabilityResultsFor(String rowId) =>

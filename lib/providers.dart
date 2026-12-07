@@ -5,6 +5,10 @@ import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 import 'package:drift/drift.dart' show OrderingMode, OrderingTerm;
 import 'package:flutter/services.dart' show rootBundle;
+
+import 'package:freellm_finder/data/catalog_diff.dart';
+import 'package:freellm_finder/data/usage_samples.dart';
+import 'package:freellm_finder/utils/usage_stats.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
@@ -268,6 +272,26 @@ final lastProbeProvider = FutureProvider.autoDispose<ProbeRow?>((ref) async {
         ..limit(1))
       .get();
   return rows.isEmpty ? null : rows.first;
+});
+
+/// What changed in the catalog since the previous refresh.
+///
+/// The report is read once, like every other number of the home dashboard, so
+/// it is refreshed when the user pulls the catalog.
+final catalogDiffProvider =
+    FutureProvider.autoDispose<CatalogDiff>((ref) async {
+  return ref.watch(catalogRepositoryProvider).catalogDiff();
+});
+
+/// The usage rows the statistics are built from, newest first.
+///
+/// A month of rows is enough for the day and month views, and it keeps the
+/// read bounded when the table grows.
+final usageSamplesProvider =
+    FutureProvider.autoDispose<List<UsageSample>>((ref) async {
+  final db = ref.watch(databaseProvider);
+  final rows = await db.recentUsageSamples(limit: 1000);
+  return usageSamplesOfRows(rows);
 });
 
 /// Resolves hostnames through DNS-over-HTTPS when enabled.

@@ -252,7 +252,80 @@ class StringsFa {
   static const copied = 'کپی شد';
   static const copyCurl = 'کپی دستور curl';
 
-  // --- ناوبری و داشبورد ---
+  // --- خروجی و بینش (B4-B8) ---
+
+  /// The label of the button that copies a tool configuration.
+  static const copyConfig = 'کپی پیکربندی';
+
+  /// The label of the button that copies the configuration again.
+  static const configCopied = 'پیکربندی کپی شد';
+
+  /// The label of the card that reports what the catalogue changed.
+  static const catalogChanges = 'چه چیزی تغییر کرد';
+
+  /// The headline of the catalog-change card when nothing changed.
+  static const catalogNoChanges = 'کاتالوگ نسبت به آخرین بازخوانی تغییری نکرد';
+
+  /// The headline of the catalog-change card when the catalogue is unknown.
+  static const catalogNoPrevious =
+      'برای مقایسه، یک بار کاتالوگ را بازخوانی کنید';
+
+  /// The headline of the catalog-change card when the report could not be read.
+  static const catalogDiffUnavailable = 'گزارش تغییرات خوانده نشد';
+
+  /// The subtitle of the catalog-change card while the report is being read.
+  static const catalogDiffPending = 'در حال بررسی…';
+
+  /// The label of the models that joined the catalogue.
+  static const catalogAdded = 'مدل جدید';
+
+  /// The label of the models that left the catalogue.
+  static const catalogRemoved = 'مدل حذف‌شده';
+
+  /// The label of the entries whose offer changed.
+  static const catalogChanged = 'تغییر مشخصات';
+
+  /// The label of the usage page in the "more" screen.
+  static const usageStats = 'آمار مصرف';
+
+  /// The subtitle of the usage entry of the "more" screen.
+  static const usageSubtitle =
+      'درخواست‌ها و توکن‌های ساختن‌شده، به‌ازای هر کلید';
+
+  /// The label of the day view of the usage page.
+  static const usagePerDay = 'روزانه';
+
+  /// The label of the month view of the usage page.
+  static const usagePerMonth = 'ماهانه';
+
+  /// The label of the requests counter of the usage page.
+  static const usageRequests = 'درخواست';
+
+  /// The label of the tokens counter of the usage page.
+  static const usageTokens = 'توکن';
+
+  /// The label of the empty state of the usage page.
+  static const usageEmpty = 'هنوز مصرفی ثبت نشده است';
+
+  /// The explanation of the empty state of the usage page.
+  static const usageEmptyHint =
+      'با هر تست موفق، توکن‌هایی که پرووایدر گزارش می‌دهد اینجا ثبت می‌شود';
+
+  /// The label of the best live model card.
+  static const bestLiveModel = 'بهترین مدل زندهٔ شما';
+
+  /// The explanation of the best live model card.
+  static const bestLiveModelHint =
+      'بر پایهٔ رتبهٔ خانوادهٔ مدل، امتیاز کاتالوگ و تأخیر واقعی';
+
+  /// The label of the auto-pick badge.
+  static const autoPick = 'انتخاب خودکار';
+
+  /// The explanation of the auto-pick badge.
+  static const autoPickHint = 'اولین مدلی که در این اجرا پاسخ داد';
+
+  /// The label of the live-models card when none is live.
+  static const noLiveModels = 'مدل زنده‌ای ثبت نشده است';
 
   /// The label of the home destination in the bottom navigation.
   static const home = 'خانه';

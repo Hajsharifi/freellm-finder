@@ -169,6 +169,8 @@ class CustomProviderProbeService implements CustomProviderProbeRunner {
         apiKey: apiKey,
         minLength: _minRedactionLength,
       ),
+      // The counters are numbers, so there is nothing to redact.
+      usage: result.usage,
     );
 
     await _db.into(_db.probes).insert(
@@ -182,6 +184,14 @@ class CustomProviderProbeService implements CustomProviderProbeRunner {
             technicalDetail: Value(safeResult.technicalDetail),
           ),
         );
+
+    // A user-defined provider is a real provider too: its usage belongs in the
+    // same report, under its own slug.
+    await _db.recordUsageSample(
+      providerSlug: provider.slug,
+      probedAt: DateTime.now(),
+      usage: safeResult.usage,
+    );
 
     return safeResult;
   }

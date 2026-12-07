@@ -10,6 +10,7 @@ import 'package:freellm_finder/features/capability/capability_section.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/probe/probe_adapter.dart';
 import 'package:freellm_finder/providers.dart';
+import 'package:freellm_finder/utils/config_export.dart';
 import 'package:freellm_finder/utils/curl_command.dart';
 import 'package:freellm_finder/utils/formatters.dart';
 
@@ -37,11 +38,9 @@ class ModelDetailScreen extends ConsumerWidget {
         title: const Text(StringsFa.modelDetail),
         actions: [
           IconButton(
-            tooltip: isFavorite
-                ? StringsFa.removeFavorite
-                : StringsFa.addFavorite,
-            onPressed: () =>
-                ref.read(databaseProvider).toggleFavorite(rowId),
+            tooltip:
+                isFavorite ? StringsFa.removeFavorite : StringsFa.addFavorite,
+            onPressed: () => ref.read(databaseProvider).toggleFavorite(rowId),
             icon: Icon(isFavorite ? Icons.star : Icons.star_border),
           ),
         ],
@@ -414,6 +413,25 @@ class _Actions extends ConsumerStatefulWidget {
 class _ActionsState extends ConsumerState<_Actions> {
   bool _busy = false;
   ProbeResult? _result;
+  bool _configCopied = false;
+
+  /// Copies the model's tool configuration to the clipboard.
+  ///
+  /// The copied text carries the key placeholder only, so the clipboard never
+  /// holds the real key and the configuration stays safe to paste into a tool.
+  Future<void> _copyConfig() async {
+    final detail = widget.detailAsync?.valueOrNull;
+    if (detail == null) return;
+    final config = toolConfigForModel(widget.model, detail: detail);
+    if (config == null) return;
+
+    await Clipboard.setData(ClipboardData(text: config.toJson()));
+    if (!mounted) return;
+    setState(() => _configCopied = true);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text(StringsFa.configCopied)),
+    );
+  }
 
   Future<void> _runProbe() async {
     if (_busy) return;
@@ -534,10 +552,20 @@ class _ActionsState extends ConsumerState<_Actions> {
           child: const Text(StringsFa.getApiKey),
         ),
         const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: widget.detailAsync?.valueOrNull == null
+              ? null
+              : _configCopied
+                  ? null
+                  : _copyConfig,
+          icon: Icon(_configCopied ? Icons.check : Icons.copy, size: 18),
+          label: Text(
+              _configCopied ? StringsFa.configCopied : StringsFa.copyConfig),
+        ),
+        const SizedBox(height: 8),
         OutlinedButton(
-          onPressed: testBlockedReason == null && !_busy && hasKey
-              ? _runProbe
-              : null,
+          onPressed:
+              testBlockedReason == null && !_busy && hasKey ? _runProbe : null,
           child: _busy
               ? const Row(
                   mainAxisSize: MainAxisSize.min,

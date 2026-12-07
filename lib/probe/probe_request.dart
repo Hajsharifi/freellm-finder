@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/probe/probe_adapter.dart';
+import 'package:freellm_finder/probe/probe_usage.dart';
 
 /// Joins a provider base URL with a path, avoiding duplicate slashes.
 String joinProbeUrl(String baseUrl, String path) {
@@ -72,6 +73,7 @@ Future<ProbeResult> sendProbeRequest({
         stage: ProbeStage.response,
         httpStatus: status,
         endpoint: endpoint,
+        usage: ProbeUsage.fromResponse(response.data),
       );
     }
 

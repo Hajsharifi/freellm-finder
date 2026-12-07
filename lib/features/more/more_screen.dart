@@ -37,6 +37,12 @@ class MoreScreen extends StatelessWidget {
             onTap: () => context.push('/settings'),
           ),
           _MoreTile(
+            icon: Icons.query_stats_outlined,
+            title: StringsFa.usageStats,
+            subtitle: StringsFa.usageSubtitle,
+            onTap: () => context.push('/usage'),
+          ),
+          _MoreTile(
             icon: Icons.network_check,
             title: StringsFa.networkDiagnostics,
             subtitle: StringsFa.diagnosticsSubtitle,

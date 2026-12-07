@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:freellm_finder/features/home/filter_sheet.dart';
+import 'package:freellm_finder/features/home/catalog_diff_section.dart';
 import 'package:freellm_finder/features/home/home_dashboard.dart';
 import 'package:freellm_finder/features/home/model_filter.dart';
 import 'package:freellm_finder/features/home/model_tile.dart';
@@ -32,6 +33,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       // The repository already falls back to cached/asset data; keep the UI
       // usable even if the refresh fails unexpectedly.
     }
+    // The dashboard reads the numbers once, so a refresh has to tell it that
+    // they moved: the key count, the last test, the live count and the
+    // catalogue diff are all new after a refresh.
+    ref.invalidate(savedKeyCountProvider);
+    ref.invalidate(lastProbeProvider);
+    ref.invalidate(liveModelCountProvider);
+    ref.invalidate(catalogDiffProvider);
   }
 
   Future<void> _openRelease(String url) async {
@@ -145,6 +153,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       child: Padding(
                         padding: EdgeInsets.fromLTRB(12, 4, 12, 8),
                         child: HomeDashboard(),
+                      ),
+                    ),
+                    // The change report follows the dashboard: it answers the
+                    // next question the dashboard raises, "and what moved?".
+                    const SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
+                        child: CatalogDiffSection(),
                       ),
                     ),
                     if (models.isEmpty)

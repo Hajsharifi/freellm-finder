@@ -142,6 +142,8 @@ class ProbeService implements ProbeRunner {
         apiKey: apiKey,
         minLength: _minRedactionLength,
       ),
+      // The counters are numbers, so there is nothing to redact.
+      usage: result.usage,
     );
 
     await _db.into(_db.probes).insert(
@@ -155,6 +157,15 @@ class ProbeService implements ProbeRunner {
             technicalDetail: Value(safeResult.technicalDetail),
           ),
         );
+
+    // The usage numbers of this request become one row of the local usage
+    // report. A provider that reports nothing writes nothing: the numbers are
+    // read from the same response the probe was decided on.
+    await _db.recordUsageSample(
+      providerSlug: model.providerSlug,
+      probedAt: DateTime.now(),
+      usage: safeResult.usage,
+    );
 
     return safeResult;
   }
