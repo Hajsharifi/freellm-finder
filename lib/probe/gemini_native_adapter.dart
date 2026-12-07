@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/probe/probe_adapter.dart';
 import 'package:freellm_finder/probe/probe_auth.dart';
 import 'package:freellm_finder/probe/probe_request.dart';
@@ -47,6 +48,9 @@ class GeminiNativeAdapter implements ProbeAdapter {
         },
       },
       timeout: _timeout,
+      // The Gemini endpoint carries the model in the URL, so a 404 means the
+      // service does not know that model.
+      notFoundMessage: StringsFa.probeModelNotFound,
     );
   }
 }

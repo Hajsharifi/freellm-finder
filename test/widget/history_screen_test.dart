@@ -184,7 +184,7 @@ void main() {
     await _unmount(tester);
   });
 
-  testWidgets('home app bar opens the history screen', (tester) async {
+  testWidgets('the more menu opens the history screen', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -208,7 +208,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.history));
+    await tester.tap(find.text(StringsFa.more));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(StringsFa.history));
     await tester.pumpAndSettle();
 
     expect(find.text(StringsFa.history), findsOneWidget);

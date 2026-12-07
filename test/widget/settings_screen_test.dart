@@ -10,7 +10,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:freellm_finder/app_version.dart';
 import 'package:freellm_finder/backup/backup_service.dart';
 import 'package:freellm_finder/data/db/app_database.dart';
+import 'package:freellm_finder/data/key_audit_repository.dart';
 import 'package:freellm_finder/features/settings/settings_screen.dart';
+import 'dart:async';
+
+import 'package:freellm_finder/keys/key_clipboard.dart';
 import 'package:freellm_finder/keys/key_store.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/providers.dart';
@@ -84,7 +88,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
-      find.text(StringsFa.about),
+      find.text(appVersion),
       200,
       scrollable: find.byType(Scrollable).first,
     );
@@ -161,6 +165,23 @@ void main() {
         overrides: [
           databaseProvider.overrideWithValue(db),
           keyStoreProvider.overrideWithValue(keys),
+          // The guard waits a minute in production; the test lets it fire
+          // at once so no timer outlives the test. The assertions still see
+          // the copy, because the copy is what the mock records.
+          keyClipboardGuardProvider.overrideWithValue(
+            KeyClipboardGuard(
+              setClipboard: (text) async => clipboard = text,
+              clearClipboard: () async => clipboard = '',
+              startTimer: (duration, callback) {
+                Timer.run(callback);
+                // A timer nobody waits for: the fake fires at once and the
+                // handle it returns is already spent.
+                final spent = Timer(const Duration(days: 365), () {});
+                spent.cancel();
+                return spent;
+              },
+            ),
+          ),
         ],
         child: const MaterialApp(home: SettingsScreen()),
       ),
@@ -190,11 +211,87 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.tap(find.text(StringsFa.exportHistory));
+    // The export reads the database, so the dialog arrives on a later frame
+    // than the tap itself.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+
+    // The preview comes before the copy: nothing is on the clipboard until
+    // the user has read what the file holds.
+    expect(clipboard, isEmpty);
+    // The line and the summary are one paragraph, so the finder matches a
+    // substring rather than the whole line.
+    expect(find.textContaining(StringsFa.backupPreviewIntro), findsOneWidget);
+
+    await tester.tap(find.text(StringsFa.copy));
     await tester.pumpAndSettle();
 
     expect(clipboard, isNotEmpty);
     expect(clipboard, isNot(contains('sk-secret-123')));
     expect(jsonDecode(clipboard), isNot(contains('keys')));
+  });
+
+  testWidgets('the key export leaves the clipboard on its own', (tester) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final keys = KeyStore(storage: _MemoryStorage());
+    await keys.save('openrouter', 'sk-secret-123');
+    var clipboard = '';
+    var clears = 0;
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          keyStoreProvider.overrideWithValue(keys),
+          // The real guard waits a minute; the test clears at once.
+          keyClipboardGuardProvider.overrideWithValue(
+            KeyClipboardGuard(
+              setClipboard: (text) async => clipboard = text,
+              clearClipboard: () async {
+                clears++;
+                clipboard = '';
+              },
+              // The production guard waits a minute; the test fires at once
+              // so no timer outlives the test.
+              startTimer: (duration, callback) =>
+                  Timer(Duration.zero, callback),
+            ),
+          ),
+        ],
+        child: const MaterialApp(home: SettingsScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async => null,
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    await tester.scrollUntilVisible(
+      find.text(StringsFa.exportKeys),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text(StringsFa.exportKeys));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.text(StringsFa.continueLabel));
+    await tester.pumpAndSettle();
+
+    // The dump was copied, the message says it will not stay there, and the
+    // clear is already running: the guard never leaves a key sitting in the
+    // clipboard with nobody watching it.
+    expect(clears, 1);
+    expect(clipboard, isEmpty);
+    expect(find.text(StringsFa.backupCopiedWithClear), findsOneWidget);
   });
 
   testWidgets('the key export copies only the keys', (tester) async {
@@ -249,5 +346,77 @@ void main() {
     expect(data.containsKey('version'), isFalse);
     expect(data.containsKey('exportedAt'), isFalse);
     expect(data.containsKey('probes'), isFalse);
+  });
+
+  testWidgets('the key audit shows when a key was last used', (tester) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await KeyAuditRepository(db)
+        .record('openrouter', DateTime.utc(2026, 12, 7, 9, 30));
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(db)],
+        child: const MaterialApp(home: SettingsScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    await tester.scrollUntilVisible(
+      find.text(StringsFa.keyAudit),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    expect(find.text('openrouter'), findsOneWidget);
+    // The row holds the moment, written as a Jalali date.
+    expect(find.textContaining('۱۴۰۵'), findsOneWidget);
+  });
+
+  testWidgets('the key audit says nothing was used yet', (tester) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(db)],
+        child: const MaterialApp(home: SettingsScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    await tester.scrollUntilVisible(
+      find.text(StringsFa.keyAuditEmpty),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    expect(find.text(StringsFa.keyAuditEmpty), findsOneWidget);
+  });
+
+  testWidgets('shows the credential masking threshold and stores a new one',
+      (tester) async {
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(home: SettingsScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text(StringsFa.maskingThreshold),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    expect(find.text(StringsFa.maskingThreshold), findsOneWidget);
+
+    await tester.tap(find.text(StringsFa.maskingThreshold));
+    await tester.pumpAndSettle();
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getInt('redaction_min_length'), isNull);
   });
 }

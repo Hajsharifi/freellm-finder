@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:freellm_finder/data/catalog_repository.dart';
+import 'package:freellm_finder/keys/biometric_gate.dart';
+import 'package:freellm_finder/keys/secure_window.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/features/common/custom_provider_badge.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
@@ -19,17 +21,37 @@ class KeysScreen extends ConsumerWidget {
     final snapshotAsync = ref.watch(catalogProvider);
     final savedAsync = ref.watch(savedKeysProvider);
     final providers = ref.watch(effectiveProvidersProvider);
+    final locked = ref.watch(keysLockedProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text(StringsFa.apiKeys)),
-      body: _buildBody(
-        context,
-        ref,
-        snapshotAsync: snapshotAsync,
-        providers: providers,
-        savedKeys: savedAsync.valueOrNull ?? const <String>{},
+      // The whole screen is wrapped: the lock and the list both must not end
+      // up in a screenshot or in the recents thumbnail.
+      body: _SecureKeysWindow(
+        child: locked
+            ? _LockedBody(onUnlock: () => _unlock(ref))
+            : _buildBody(
+                context,
+                ref,
+                snapshotAsync: snapshotAsync,
+                providers: providers,
+                savedKeys: savedAsync.valueOrNull ?? const <String>{},
+              ),
       ),
     );
+  }
+
+  /// Asks for the biometric check and drops the lock when it passes.
+  Future<void> _unlock(WidgetRef ref) async {
+    final gate = ref.read(biometricGateProvider);
+    if (!await gate.availability()) {
+      // No biometric on this device: nothing to check, so the screen opens
+      // rather than locking the user out of the keys they already stored.
+      ref.read(keysLockedProvider.notifier).state = false;
+      return;
+    }
+    final passed = await gate.prompt();
+    ref.read(keysLockedProvider.notifier).state = !passed;
   }
 
   /// Builds the key list.
@@ -261,7 +283,7 @@ class _SecurityNote extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withOpacity(0.5),
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -355,6 +377,88 @@ class _ErrorState extends StatelessWidget {
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
               label: const Text(StringsFa.retry),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The body of the keys screen while the biometric lock holds it.
+///
+/// The lock is not a secret: it says what it wants and what it is protecting,
+/// so a user who borrowed the phone knows why the list is hidden.
+/// Keeps the keys screen out of screenshots and the recents thumbnail.
+///
+/// The window is secured while the screen is open and released when it
+/// closes: a flag left on would stop the user from screenshotting anything
+/// else in the app, which is not what they asked for.
+class _SecureKeysWindow extends StatefulWidget {
+  const _SecureKeysWindow({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_SecureKeysWindow> createState() => _SecureKeysWindowState();
+}
+
+class _SecureKeysWindowState extends State<_SecureKeysWindow> {
+  @override
+  void initState() {
+    super.initState();
+    const SecureWindow.platform().setSecure(true);
+  }
+
+  @override
+  void dispose() {
+    const SecureWindow.platform().setSecure(false);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+class _LockedBody extends StatelessWidget {
+  const _LockedBody({required this.onUnlock});
+
+  final Future<void> Function() onUnlock;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.lock_outline,
+              size: 56,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              StringsFa.biometricLock,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              StringsFa.biometricLockSubtitle,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: onUnlock,
+              icon: const Icon(Icons.fingerprint),
+              label: const Text(StringsFa.biometricUnlock),
             ),
           ],
         ),

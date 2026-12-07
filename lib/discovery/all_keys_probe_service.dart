@@ -34,12 +34,26 @@ class LiveModelResult {
     required this.modelId,
     required this.result,
     required this.rank,
+    this.probeOrder = 0,
   });
 
   final ProviderInfo provider;
+
+  /// The model id the provider answered with.
   final String modelId;
+
+  /// The outcome of the probe.
   final ProbeResult result;
+
+  /// The rank of the model family.
   final CodingRank rank;
+
+  /// The position of this model in the run, one-based.
+  ///
+  /// The all-keys run probes one model at a time, so the first answered model
+  /// is the one with the smallest order. Zero when the order is unknown (a
+  /// result assembled by hand).
+  final int probeOrder;
 }
 
 /// Discovery + probe outcome for one provider.
@@ -76,12 +90,23 @@ class ProviderDiscoveryResult {
 
 /// Aggregated result of testing every saved key.
 class AllKeysResult {
-  const AllKeysResult({required this.providers, required this.liveModels});
+  const AllKeysResult({
+    required this.providers,
+    required this.liveModels,
+    this.firstAnswered,
+  });
 
   final List<ProviderDiscoveryResult> providers;
 
   /// Live models across all providers, sorted by coding rank (best first).
   final List<LiveModelResult> liveModels;
+
+  /// The first model that answered in the run, or `null` when none did.
+  ///
+  /// The live list is sorted by rank afterwards, so the pick is captured
+  /// before the sort: the user's start-now choice is the first answer, not the
+  /// best score.
+  final LiveModelResult? firstAnswered;
 }
 
 /// Discovers and probes every model for every provider with a saved key.
@@ -122,6 +147,7 @@ class AllKeysProbeService {
 
     final providerResults = <ProviderDiscoveryResult>[];
     final live = <LiveModelResult>[];
+    var probedCount = 0;
 
     for (var p = 0; p < withKeys.length; p++) {
       if (isCancelled?.call() ?? false) break;
@@ -162,6 +188,7 @@ class AllKeysProbeService {
           modelId: discovered.id,
           auth: auth,
         );
+        probedCount++;
         final rank = rankModel(
           discovered.id,
           catalogScore: catalogScoreFor(discovered.id, catalog),
@@ -171,6 +198,9 @@ class AllKeysProbeService {
           modelId: discovered.id,
           result: result,
           rank: rank,
+          // The order of the run is what the auto-pick is built from: the
+          // first model that answered is the one the user can start with.
+          probeOrder: probedCount,
         );
         models.add(liveModel);
         if (result.ok) live.add(liveModel);
@@ -194,8 +224,15 @@ class AllKeysProbeService {
       );
     }
 
+    // The pick is the first answer of the run, captured while the list is still
+    // in probe order.
+    final firstAnswered = live.isEmpty ? null : live.first;
     live.sort((a, b) => b.rank.score.compareTo(a.rank.score));
-    return AllKeysResult(providers: providerResults, liveModels: live);
+    return AllKeysResult(
+      providers: providerResults,
+      liveModels: live,
+      firstAnswered: firstAnswered,
+    );
   }
 }
 

@@ -1,4 +1,5 @@
 import 'package:freellm_finder/probe/probe_auth.dart';
+import 'package:freellm_finder/probe/probe_usage.dart';
 
 /// The stage of the probe pipeline that produced a [ProbeResult].
 enum ProbeStage {
@@ -28,6 +29,7 @@ class ProbeResult {
     this.httpStatus,
     this.endpoint,
     this.technicalDetail,
+    this.usage,
   });
 
   /// Whether the provider answered successfully.
@@ -50,6 +52,12 @@ class ProbeResult {
 
   /// Redacted technical detail (response snippet or exception type).
   final String? technicalDetail;
+
+  /// The tokens the provider counted for this request, when it reported any.
+  ///
+  /// Only the counters are kept, never the response body: the usage page is
+  /// built from numbers alone.
+  final ProbeUsage? usage;
 }
 
 /// Sends a minimal request to a provider to verify that a stored key works.

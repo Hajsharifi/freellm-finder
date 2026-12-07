@@ -11,6 +11,7 @@ import 'package:freellm_finder/probe/gemini_native_adapter.dart';
 import 'package:freellm_finder/probe/openai_chat_adapter.dart';
 import 'package:freellm_finder/probe/probe_adapter.dart';
 import 'package:freellm_finder/probe/probe_auth.dart';
+import 'package:freellm_finder/data/key_audit_repository.dart';
 import 'package:freellm_finder/probe/probe_redaction.dart';
 import 'package:freellm_finder/probe/protocol_resolver.dart';
 
@@ -28,13 +29,23 @@ class ProbeService implements ProbeRunner {
     required Dio dio,
     required AppDatabase db,
     required KeyStore keys,
+    int minRedactionLength = defaultRedactionMinLength,
+    KeyAuditRepository? auditLog,
   })  : _dio = dio,
         _db = db,
-        _keys = keys;
+        _keys = keys,
+        _minRedactionLength = minRedactionLength,
+        _auditLog = auditLog ?? KeyAuditRepository(db);
 
   final Dio _dio;
   final AppDatabase _db;
   final KeyStore _keys;
+
+  /// The shortest token that is treated as a credential.
+  final int _minRedactionLength;
+
+  /// When each key was last used. Holds the slug and the moment, never the key.
+  final KeyAuditRepository _auditLog;
 
   /// Picks the adapter for [apiFormat]/[providerSlug].
   ///
@@ -119,12 +130,26 @@ class ProbeService implements ProbeRunner {
 
     final safeResult = ProbeResult(
       ok: result.ok,
-      message: redactSecret(result.message, apiKey),
+      message: redactCredentials(
+        result.message,
+        apiKey: apiKey,
+        minLength: _minRedactionLength,
+      ),
       latency: result.latency,
       stage: result.stage,
       httpStatus: result.httpStatus,
-      endpoint: redactSecretNullable(result.endpoint, apiKey),
-      technicalDetail: redactSecretNullable(result.technicalDetail, apiKey),
+      endpoint: redactCredentialsNullable(
+        result.endpoint,
+        apiKey: apiKey,
+        minLength: _minRedactionLength,
+      ),
+      technicalDetail: redactCredentialsNullable(
+        result.technicalDetail,
+        apiKey: apiKey,
+        minLength: _minRedactionLength,
+      ),
+      // The counters are numbers, so there is nothing to redact.
+      usage: result.usage,
     );
 
     await _db.into(_db.probes).insert(
@@ -138,6 +163,24 @@ class ProbeService implements ProbeRunner {
             technicalDetail: Value(safeResult.technicalDetail),
           ),
         );
+
+    // The usage numbers of this request become one row of the local usage
+    // report. A provider that reports nothing writes nothing: the numbers are
+    // read from the same response the probe was decided on.
+    await _db.recordUsageSample(
+      providerSlug: model.providerSlug,
+      probedAt: DateTime.now(),
+      usage: safeResult.usage,
+    );
+
+    // The key of this model was just used: the audit row records the moment,
+    // and never the key. The write is best-effort, because a probe that
+    // answered is worth more than a log line.
+    try {
+      await _auditLog.record(model.providerSlug, DateTime.now());
+    } catch (_) {
+      // The audit log is a convenience; a probe result is not.
+    }
 
     return safeResult;
   }

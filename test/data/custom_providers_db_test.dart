@@ -107,6 +107,7 @@ void main() {
           ),
         );
     await old.customStatement('DROP TABLE custom_providers');
+    await old.customStatement('ALTER TABLE live_models DROP COLUMN pick_order');
     await old.customStatement('PRAGMA user_version = 6');
     await old.close();
 
@@ -120,7 +121,7 @@ void main() {
     expect(models.single.displayName, 'Model A');
   });
 
-  test('the schema version is 7', () {
-    expect(db.schemaVersion, 7);
+  test('the schema version is 9', () {
+    expect(db.schemaVersion, 9);
   });
 }

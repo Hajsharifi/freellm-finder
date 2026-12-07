@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import 'package:freellm_finder/data/db/app_database.dart' show ProbeRow;
 import 'package:freellm_finder/data/models/free_model.dart';
+import 'package:freellm_finder/features/compare/compare_screen.dart';
+import 'package:freellm_finder/features/home/score_bands.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/providers.dart';
 import 'package:freellm_finder/utils/formatters.dart';
@@ -25,6 +27,8 @@ class ModelTile extends ConsumerWidget {
     final isFavorite =
         ref.watch(favoritesProvider).valueOrNull?.contains(model.rowId) ??
             false;
+    final isComparing =
+        ref.watch(compareSelectionProvider).rowIds.contains(model.rowId);
 
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 4),
@@ -69,6 +73,23 @@ class ModelTile extends ConsumerWidget {
                     const SizedBox(width: 8),
                     _ScoreBadge(score: score),
                   ],
+                  IconButton(
+                    tooltip: isComparing
+                        ? StringsFa.removeFromCompare
+                        : StringsFa.addToCompare,
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => ref
+                        .read(compareSelectionProvider.notifier)
+                        .toggle(model.rowId),
+                    icon: Icon(
+                      isComparing
+                          ? Icons.check_box
+                          : Icons.check_box_outline_blank,
+                      color: isComparing
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                   IconButton(
                     tooltip: isFavorite
                         ? StringsFa.removeFavorite
@@ -190,6 +211,11 @@ class _ProbeBadge extends StatelessWidget {
   }
 }
 
+/// The score of a model, with the band it falls in.
+///
+/// The number is written in Persian digits, like every other number on this
+/// screen, and the band name is the tooltip: the colour is read first, and the
+/// word says what the colour means for someone who cannot see it.
 class _ScoreBadge extends StatelessWidget {
   const _ScoreBadge({required this.score});
 
@@ -198,8 +224,9 @@ class _ScoreBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final band = scoreBandOf(score);
     return Tooltip(
-      message: '${StringsFa.score}: $score',
+      message: '${StringsFa.score}: ${scoreBandLabel(band)}',
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
@@ -207,9 +234,9 @@ class _ScoreBadge extends StatelessWidget {
           borderRadius: BorderRadius.circular(999),
         ),
         child: Text(
-          '$score',
+          formatScore(score),
           style: theme.textTheme.labelLarge?.copyWith(
-            color: theme.colorScheme.onPrimaryContainer,
+            color: scoreBandColor(context, band),
             fontWeight: FontWeight.w700,
           ),
         ),

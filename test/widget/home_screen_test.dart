@@ -10,6 +10,7 @@ import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/data/sources/model_detail_source.dart';
 import 'package:freellm_finder/features/home/home_screen.dart';
+import 'package:freellm_finder/keys/key_store.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/providers.dart';
 import 'package:freellm_finder/update/update_checker.dart';
@@ -38,6 +39,28 @@ const _detailHtml = '''
   </div>
 </section>
 ''';
+
+/// An in-memory secure storage so the dashboard never reaches the platform
+/// channel of the real plugin.
+class _MemoryStorage implements SecureStorageAdapter {
+  final Map<String, String> values = <String, String>{};
+
+  @override
+  Future<void> write(String key, String value) async {
+    values[key] = value;
+  }
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> delete(String key) async {
+    values.remove(key);
+  }
+
+  @override
+  Future<Map<String, String>> readAll() async => Map<String, String>.of(values);
+}
 
 FreeModel _model({
   required String rowId,
@@ -142,6 +165,9 @@ Widget _app(
   return ProviderScope(
     overrides: [
       databaseProvider.overrideWithValue(database),
+      keyStoreProvider.overrideWithValue(
+        KeyStore(storage: _MemoryStorage()),
+      ),
       modelDetailsAssetProvider.overrideWith(
         (ref) async => const <String, ModelDetail>{},
       ),
@@ -155,6 +181,25 @@ Widget _app(
     ],
     child: const FreeLlmFinderApp(),
   );
+}
+
+/// Pumps the app and waits until every provider has delivered its value.
+///
+/// The viewport is tall enough for the dashboard and the whole catalogue: the
+/// home list is a lazy sliver, so a short viewport would leave the last model
+/// unbuilt and the assertions would miss it.
+Future<void> _pumpApp(
+  WidgetTester tester,
+  Widget app, {
+  Size size = const Size(800, 1600),
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+
+  await tester.pumpWidget(app);
+  await tester.pumpAndSettle();
 }
 
 ProbeRow _probe({
@@ -176,8 +221,7 @@ void main() {
   setUpAll(configureSqliteForTests);
 
   testWidgets('renders every model from the snapshot', (tester) async {
-    await tester.pumpWidget(_app(_snapshot()));
-    await tester.pumpAndSettle();
+    await _pumpApp(tester, _app(_snapshot()));
 
     expect(find.text('Gemini 2.0 Flash'), findsOneWidget);
     expect(find.text('Paid Model'), findsOneWidget);
@@ -185,8 +229,7 @@ void main() {
   });
 
   testWidgets('search narrows the list to matching models', (tester) async {
-    await tester.pumpWidget(_app(_snapshot()));
-    await tester.pumpAndSettle();
+    await _pumpApp(tester, _app(_snapshot()));
 
     await tester.enterText(find.byType(TextField), 'gemini');
     await tester.pumpAndSettle();
@@ -198,8 +241,7 @@ void main() {
 
   testWidgets('no-credit-card filter hides card-requiring models',
       (tester) async {
-    await tester.pumpWidget(_app(_snapshot()));
-    await tester.pumpAndSettle();
+    await _pumpApp(tester, _app(_snapshot()));
 
     await tester.tap(find.byIcon(Icons.tune));
     await tester.pumpAndSettle();
@@ -216,8 +258,7 @@ void main() {
   });
 
   testWidgets('app renders right-to-left', (tester) async {
-    await tester.pumpWidget(_app(_snapshot()));
-    await tester.pumpAndSettle();
+    await _pumpApp(tester, _app(_snapshot()));
 
     final context = tester.element(find.byType(HomeScreen));
     expect(Directionality.of(context), TextDirection.rtl);
@@ -225,12 +266,18 @@ void main() {
 
   testWidgets('long model names do not overflow a narrow screen',
       (tester) async {
-    tester.view.physicalSize = const Size(360, 800);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    await _pumpApp(
+      tester,
+      _app(_snapshot()),
+      size: const Size(360, 800),
+    );
 
-    await tester.pumpWidget(_app(_snapshot()));
+    // The long model sits below the fold of a narrow phone: scroll to it so
+    // the tile is really laid out.
+    await tester.drag(
+      find.byType(CustomScrollView),
+      const Offset(0, -600),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text(_longName), findsOneWidget);
@@ -238,8 +285,7 @@ void main() {
   });
 
   testWidgets('tapping a model opens its detail route', (tester) async {
-    await tester.pumpWidget(_app(_snapshot()));
-    await tester.pumpAndSettle();
+    await _pumpApp(tester, _app(_snapshot()));
 
     await tester.tap(find.text('Gemini 2.0 Flash'));
     await tester.pumpAndSettle();
@@ -249,8 +295,7 @@ void main() {
     expect(find.text('gemini-2-flash'), findsOneWidget);
   });
 
-  testWidgets('shows the stale-data banner with reason and last update',
-      (tester) async {
+  testWidgets('the dashboard warns about a stale catalogue', (tester) async {
     final base = _snapshot();
     final stale = CatalogSnapshot(
       providers: base.providers,
@@ -260,12 +305,18 @@ void main() {
       staleReason: 'network unavailable',
     );
 
-    await tester.pumpWidget(_app(stale));
-    await tester.pumpAndSettle();
+    await _pumpApp(tester, _app(stale));
 
     expect(find.text(StringsFa.staleData), findsOneWidget);
     expect(find.text('network unavailable'), findsOneWidget);
     expect(find.textContaining(StringsFa.lastUpdated), findsOneWidget);
+  });
+
+  testWidgets('the dashboard reports a fresh catalogue', (tester) async {
+    await _pumpApp(tester, _app(_snapshot()));
+
+    expect(find.text(StringsFa.catalogFresh), findsOneWidget);
+    expect(find.text(StringsFa.staleData), findsNothing);
   });
 
   testWidgets('shows the latest successful probe date on the tile',
@@ -273,7 +324,8 @@ void main() {
     const rowId = '/models/gemini/gemini-2-flash';
     final probedAt = DateTime.now().subtract(const Duration(days: 1));
 
-    await tester.pumpWidget(
+    await _pumpApp(
+      tester,
       _app(
         _snapshot(),
         probes: {
@@ -281,7 +333,6 @@ void main() {
         },
       ),
     );
-    await tester.pumpAndSettle();
 
     expect(find.byIcon(Icons.check_circle), findsOneWidget);
     expect(find.text(formatProbeDate(probedAt)), findsOneWidget);
@@ -293,7 +344,8 @@ void main() {
     const rowId = '/models/gemini/gemini-2-flash';
     final probedAt = DateTime.now().subtract(const Duration(days: 10));
 
-    await tester.pumpWidget(
+    await _pumpApp(
+      tester,
       _app(
         _snapshot(),
         probes: {
@@ -301,7 +353,6 @@ void main() {
         },
       ),
     );
-    await tester.pumpAndSettle();
 
     expect(find.text(StringsFa.needsRetest), findsOneWidget);
     expect(find.text(formatProbeDate(probedAt)), findsNothing);
@@ -311,8 +362,7 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
 
-    await tester.pumpWidget(_app(_snapshot(), db: db));
-    await tester.pumpAndSettle();
+    await _pumpApp(tester, _app(_snapshot(), db: db));
 
     expect(find.byIcon(Icons.star), findsNothing);
     expect(find.byIcon(Icons.star_border), findsNWidgets(3));
@@ -324,14 +374,13 @@ void main() {
     expect(rows, hasLength(1));
   });
 
-  testWidgets('favorites-only filter hides non-starred models',
-      (tester) async {
+  testWidgets('favorites-only filter hides non-starred models', (tester) async {
     const geminiRowId = '/models/gemini/gemini-2-flash';
 
-    await tester.pumpWidget(
+    await _pumpApp(
+      tester,
       _app(_snapshot(), favorites: const {geminiRowId}),
     );
-    await tester.pumpAndSettle();
 
     await tester.tap(find.byIcon(Icons.tune));
     await tester.pumpAndSettle();
@@ -347,7 +396,8 @@ void main() {
 
   testWidgets('shows an update banner when a newer release exists',
       (tester) async {
-    await tester.pumpWidget(
+    await _pumpApp(
+      tester,
       _app(
         _snapshot(),
         update: const UpdateInfo(
@@ -357,7 +407,6 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
 
     expect(find.text(StringsFa.updateAvailable('1.2.0')), findsOneWidget);
     expect(find.text(StringsFa.download), findsOneWidget);
@@ -366,10 +415,10 @@ void main() {
   testWidgets('shows the new-model badge and banner', (tester) async {
     const rowId = '/models/gemini/gemini-2-flash';
 
-    await tester.pumpWidget(
+    await _pumpApp(
+      tester,
       _app(_snapshot(), newModelIds: const {rowId}),
     );
-    await tester.pumpAndSettle();
 
     expect(find.text(StringsFa.newBadge), findsOneWidget);
     expect(find.text(StringsFa.newModelsBanner(1)), findsOneWidget);
@@ -381,7 +430,8 @@ void main() {
     const rowId = '/models/gemini/gemini-2-flash';
     final probedAt = DateTime.now().subtract(const Duration(days: 1));
 
-    await tester.pumpWidget(
+    await _pumpApp(
+      tester,
       _app(
         _snapshot(),
         probes: {
@@ -389,7 +439,6 @@ void main() {
         },
       ),
     );
-    await tester.pumpAndSettle();
 
     expect(find.byIcon(Icons.cancel), findsOneWidget);
     expect(find.byIcon(Icons.check_circle), findsNothing);

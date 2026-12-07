@@ -5,6 +5,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
+import 'package:freellm_finder/data/catalog_diff.dart';
 import 'package:freellm_finder/data/catalog_snapshot_codec.dart';
 import 'package:freellm_finder/data/db/app_database.dart';
 import 'package:freellm_finder/data/models/free_model.dart';
@@ -55,6 +56,13 @@ class CatalogRepository {
   static const String _staleReasonKey = 'staleReason';
   static const String _seenModelIdsKey = 'seen_model_ids';
   static const String _newModelIdsKey = 'new_model_ids';
+  static const String _previousCatalogKey = 'previous_catalog';
+
+  /// How many entries the changed-catalog report shows before it folds.
+  ///
+  /// The home card carries the headline; the whole report lives on its own
+  /// screen, so the card only needs the first rows.
+  static const int catalogDiffPreviewLimit = 5;
 
   /// A healthy freellm table has hundreds of rows. A much smaller parse means
   /// the page markup changed, so the result is treated as a failure.
@@ -222,6 +230,9 @@ class CatalogRepository {
     required String? staleReason,
   }) async {
     await _db.transaction(() async {
+      // The catalog that is about to be replaced becomes the baseline of the
+      // next "what changed" report.
+      await _rememberCatalogForDiff();
       await _db.delete(_db.models).go();
       await _db.delete(_db.providers).go();
       await _db.batch((batch) {
@@ -253,6 +264,43 @@ class CatalogRepository {
 
   /// Clears the "new since last visit" markers without touching the seen set.
   Future<void> markNewModelsSeen() => _setMeta(_newModelIdsKey, '[]');
+
+  /// What changed since the snapshot stored before the last write.
+  ///
+  /// The memory is written by [_writeCatalog] every time the catalog is
+  /// replaced, so the report survives an app restart: the user can leave the
+  /// phone for a week and still be told what moved.
+  Future<CatalogDiff> catalogDiff() async {
+    final previousMemoryRaw = await _getMeta(_previousCatalogKey);
+    final after = await _readModels();
+    if (previousMemoryRaw == null || previousMemoryRaw.isEmpty) {
+      return const CatalogDiff(hasPrevious: false);
+    }
+    return diffAgainstMemory(
+      memory: decodeCatalogMemory(previousMemoryRaw),
+      after: after,
+    );
+  }
+
+  /// Remembers the current catalog as the baseline of the next diff.
+  ///
+  /// Only the fields the diff needs are stored, so the row stays small even
+  /// with hundreds of entries. Called before the catalog is overwritten.
+  Future<void> _rememberCatalogForDiff() async {
+    final models = await _readModels();
+    if (models.isEmpty) return;
+    await _setMeta(_previousCatalogKey, encodeCatalogMemory(models));
+  }
+
+  Future<List<FreeModel>> _readModels() async {
+    final rows = await _db.select(_db.models).get();
+    return rows.map(_modelFromRow).toList(growable: false);
+  }
+
+  /// Forgets the remembered catalog, as part of "delete all data".
+  Future<void> clearCatalogMemory() => (_db.delete(_db.meta)
+        ..where((table) => table.key.equals(_previousCatalogKey)))
+      .go();
 
   Future<String?> _getMeta(String key) async {
     final row = await (_db.select(_db.meta)

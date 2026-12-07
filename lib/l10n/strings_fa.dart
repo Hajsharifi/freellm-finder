@@ -2,6 +2,10 @@
 ///
 /// The app is Persian-first and right-to-left, so strings live in one small
 /// hand-written class instead of generated `intl` resources.
+library;
+
+import 'package:freellm_finder/data/models/capability.dart';
+
 class StringsFa {
   const StringsFa._();
 
@@ -57,6 +61,7 @@ class StringsFa {
   static const noResults = 'مدلی پیدا نشد';
   static const noResultsHint = 'عبارت جست‌وجو یا فیلترها را تغییر دهید.';
   static const staleData = 'داده‌ها ممکن است قدیمی باشند';
+  static const catalogFresh = 'داده به‌روز';
   static const lastUpdated = 'آخرین به‌روزرسانی';
   static const clearSearch = 'پاک کردن جست‌وجو';
   static const close = 'بستن';
@@ -116,6 +121,8 @@ class StringsFa {
   static const probeInvalidKey = 'کلید نامعتبر است';
   static const probeNoAccess = 'دسترسی به این سرویس با این کلید ممکن نیست';
   static const probeModelNotFound = 'این مدل در سرویس پیدا نشد';
+  static const probeEndpointOrModel =
+      'آدرس پایه یا مدل درست نیست؛ مسیر endpoint و شناسهٔ مدل را بررسی کنید';
   static const probeRateLimited = 'محدودیت نرخ';
   static const probeTimeout = 'زمان پاسخ به پایان رسید';
   static const probeNetworkError = 'ارتباط با پرووایدر ممکن نشد';
@@ -196,6 +203,7 @@ class StringsFa {
   static String discoveryStatusError(int status) =>
       'خطا در کشف مدل‌ها (کد $status)';
   static const backup = 'پشتیبان‌گیری';
+  static const privacy = 'حریم خصوصی';
   static const exportHistory = 'خروجی تاریخچهٔ تست';
   static const exportKeys = 'خروجی کلیدها';
   static const exportKeysWarning =
@@ -217,6 +225,11 @@ class StringsFa {
   static String updateAvailable(String version) =>
       'نسخهٔ جدید $version موجود است';
   static const appearance = 'ظاهر';
+  static const maskingThreshold = 'آستانهٔ پنهان‌سازی کلید';
+  static const maskingThresholdSubtitle =
+      'حداقل طول یک عبارت که شبیه کلید API دانسته می‌شود و در پشتیبان و '
+      'تاریخچه پنهان می‌ماند';
+  static String maskingThresholdValue(int length) => '$length نویسه';
   static const themeSystem = 'هم‌رنگ سیستم';
   static const themeLight = 'روشن';
   static const themeDark = 'تاریک';
@@ -238,6 +251,261 @@ class StringsFa {
   static const copy = 'کپی';
   static const copied = 'کپی شد';
   static const copyCurl = 'کپی دستور curl';
+
+  // --- خروجی و بینش (B4-B8) ---
+
+  /// The label of the button that copies a tool configuration.
+  static const copyConfig = 'کپی پیکربندی';
+
+  /// The label of the button that copies the configuration again.
+  static const configCopied = 'پیکربندی کپی شد';
+
+  /// The label of the card that reports what the catalogue changed.
+  static const catalogChanges = 'چه چیزی تغییر کرد';
+
+  /// The headline of the catalog-change card when nothing changed.
+  static const catalogNoChanges = 'کاتالوگ نسبت به آخرین بازخوانی تغییری نکرد';
+
+  /// The headline of the catalog-change card when the catalogue is unknown.
+  static const catalogNoPrevious =
+      'برای مقایسه، یک بار کاتالوگ را بازخوانی کنید';
+
+  /// The headline of the catalog-change card when the report could not be read.
+  static const catalogDiffUnavailable = 'گزارش تغییرات خوانده نشد';
+
+  /// The subtitle of the catalog-change card while the report is being read.
+  static const catalogDiffPending = 'در حال بررسی…';
+
+  /// The label of the models that joined the catalogue.
+  static const catalogAdded = 'مدل جدید';
+
+  /// The label of the models that left the catalogue.
+  static const catalogRemoved = 'مدل حذف‌شده';
+
+  /// The label of the entries whose offer changed.
+  static const catalogChanged = 'تغییر مشخصات';
+
+  /// The label of the usage page in the "more" screen.
+  static const usageStats = 'آمار مصرف';
+
+  // --- حریم خصوصی و امنیت (E1-E8) ---
+
+  /// The label of the delete-everything button.
+  static const deleteAllData = 'پاک‌کردن کامل داده‌ها';
+
+  /// The explanation of the delete-everything button.
+  static const deleteAllDataSubtitle =
+      'کلیدها، تاریخچه، مدل‌های زنده و کاتالوگ ذخیره‌شده';
+
+  /// The warning the confirmation shows before the delete.
+  static const deleteAllDataWarning =
+      'این کار همهٔ داده‌های ذخیره‌شدهٔ اپ را حذف می‌کند و برگرداندنی نیست.';
+
+  /// The checkbox the user ticks before the delete can run.
+  static const deleteAllDataConfirm = 'مطمئنم، همه را حذف کن';
+
+  /// The message after a successful delete, with the number of rows removed.
+  static String deleteAllDataDone(int rows) => '$rows ردیف حذف شد';
+
+  /// The label of the biometric lock of the keys screen.
+  static const biometricLock = 'قفل بیومتریک صفحهٔ کلیدها';
+
+  /// The explanation of the biometric lock.
+  static const biometricLockSubtitle =
+      'برای دیدن و ویرایش کلیدها، اثر انگشت یا چهره لازم است';
+
+  /// The label of the button that asks for the biometric check.
+  static const biometricUnlock = 'باز کردن قفل';
+
+  /// The label of the key-audit section in the settings.
+  static const keyAudit = 'آخرین استفاده از کلیدها';
+
+  /// The explanation of the key-audit section.
+  static const keyAuditSubtitle =
+      'تاریخ آخرین تست موفق با هر کلید؛ خودِ کلید ذخیره نمی‌شود';
+
+  /// The label of the audit row for an unknown provider.
+  static const keyAuditUnknownProvider = 'پرووایدر ناشناس';
+
+  /// The label shown when no key was ever used.
+  static const keyAuditEmpty = 'هنوز هیچ کلیدی استفاده نشده';
+
+  /// The intro line of the backup preview.
+  static const backupPreviewIntro = 'این فایل دارد:';
+
+  /// The message after a key dump is copied on its way out of the clipboard.
+  static const backupCopiedWithClear =
+      'کلیدها کپی شد و پس از یک دقیقه از کلیپ‌بورد پاک می‌شود';
+
+  /// The message when the device has no biometric enrolled.
+  static const biometricUnavailable =
+      'این دستگاه اثر‌انگشت یا چهرهٔ ثبت‌شده ندارد';
+
+  /// The subtitle of the usage entry of the "more" screen.
+  static const usageSubtitle =
+      'درخواست‌ها و توکن‌های ساختن‌شده، به‌ازای هر کلید';
+
+  /// The label of the day view of the usage page.
+  static const usagePerDay = 'روزانه';
+
+  /// The label of the month view of the usage page.
+  static const usagePerMonth = 'ماهانه';
+
+  /// The label of the requests counter of the usage page.
+  static const usageRequests = 'درخواست';
+
+  /// The label of the tokens counter of the usage page.
+  static const usageTokens = 'توکن';
+
+  /// The label of the empty state of the usage page.
+  static const usageEmpty = 'هنوز مصرفی ثبت نشده است';
+
+  /// The explanation of the empty state of the usage page.
+  static const usageEmptyHint =
+      'با هر تست موفق، توکن‌هایی که پرووایدر گزارش می‌دهد اینجا ثبت می‌شود';
+
+  /// The label of the best live model card.
+  static const bestLiveModel = 'بهترین مدل زندهٔ شما';
+
+  /// The explanation of the best live model card.
+  static const bestLiveModelHint =
+      'بر پایهٔ رتبهٔ خانوادهٔ مدل، امتیاز کاتالوگ و تأخیر واقعی';
+
+  /// The label of the auto-pick badge.
+  static const autoPick = 'انتخاب خودکار';
+
+  /// The explanation of the auto-pick badge.
+  static const autoPickHint = 'اولین مدلی که در این اجرا پاسخ داد';
+
+  /// The label of the live-models card when none is live.
+  static const noLiveModels = 'مدل زنده‌ای ثبت نشده است';
+
+  /// The label of the home destination in the bottom navigation.
+  static const home = 'خانه';
+
+  // --- تجربهٔ کاتالوگ (C4-C13) ---
+
+  /// The label of the excellent score band.
+  static const scoreBandExcellent = 'عالی';
+
+  /// The label of the good score band.
+  static const scoreBandGood = 'خوب';
+
+  /// The label of the fair score band.
+  static const scoreBandFair = 'متوسط';
+
+  /// The label of the low score band.
+  static const scoreBandLow = 'ضعیف';
+
+  /// The label of a model with no score.
+  static const scoreBandUnknown = 'بدون امتیاز';
+
+  /// The label of the first-run guide card.
+  static const firstRunTitle = 'از کجا شروع کنم؟';
+
+  /// The first step of the first-run guide.
+  static const firstRunStep1 = '۱. کلید یک پرووایدر رایگان را ذخیره کن';
+
+  /// The second step of the first-run guide.
+  static const firstRunStep2 = '۲. «تست همهٔ کلیدها» را بزن';
+
+  /// The third step of the first-run guide.
+  static const firstRunStep3 = '۳. اولین مدلی که جواب داد را بردار';
+
+  /// The privacy note of the first-run guide.
+  static const privacyNote =
+      'کلیدها روی همین دستگاه می‌مانند و جایی فرستاده نمی‌شوند؛ '
+      'پشتیبان هیچ کلیدی ندارد.';
+
+  /// The label of the button that runs the network diagnostics.
+  static const diagnoseNetwork = 'تشخیص شبکه';
+
+  /// The label of the compare destination in the model detail app bar.
+  static const compare = 'مقایسه';
+
+  /// The label of the compare screen.
+  static const compareTitle = 'مقایسهٔ مدل‌ها';
+
+  /// The explanation of the compare screen.
+  static const compareHint = 'دو تا سه مدل را کنار هم بگذار';
+
+  /// The label of the button that adds a model to the comparison.
+  static const addToCompare = 'افزودن به مقایسه';
+
+  /// The label of the button that removes a model from the comparison.
+  static const removeFromCompare = 'حذف از مقایسه';
+
+  /// The label shown when the comparison holds one model.
+  static const compareNeedsTwo = 'برای مقایسه، حداقل دو مدل انتخاب کن';
+
+  /// The label of the compare screen when nothing is selected.
+  static const compareEmpty = 'هنوز مدلی برای مقایسه انتخاب نشده';
+
+  /// The badge of the first key of a run.
+  static const keyBadge1 = 'کلید ۱';
+
+  /// The badge of the second key of a run.
+  static const keyBadge2 = 'کلید ۲';
+
+  /// The label of the context-window line of a comparison.
+  static const compareContext = 'زنجیرهٔ زمینه';
+
+  /// The label of the score line of a comparison.
+  static const compareScore = 'امتیاز';
+
+  /// The label of the modalities line of a comparison.
+  static const compareModalities = 'مودالیتی';
+
+  /// The label of the credit-card line of a comparison.
+  static const compareCard = 'کارت اعتباری';
+
+  /// The value of a model that needs no card.
+  static const withoutCard = 'بدون کارت';
+
+  /// The value of a model that needs a card.
+  static const withCard = 'با کارت';
+
+  /// The label of the verification line of a comparison.
+  static const compareVerified = 'تأیید';
+
+  /// The value of a model that was verified.
+  static const verifiedYes = 'تأییدشده';
+
+  /// The value of a model that was never verified.
+  static const unverified = 'تأییدنشده';
+
+  /// The label of the rate-limit line of a comparison.
+  static const compareRate = 'سقف نرخ';
+
+  /// The label of the release-date line of a comparison.
+  static const compareReleased = 'انتشار';
+
+  /// The label of the "more" destination in the bottom navigation.
+  static const more = 'بیشتر';
+
+  /// The short label of the live-models destination.
+  static const liveShort = 'زنده';
+
+  /// The short label of the API-keys destination.
+  static const keysShort = 'کلیدها';
+
+  /// The label of the dashboard tile that counts the saved keys.
+  static const savedKeysCount = 'کلید ذخیره‌شده';
+
+  /// The label of the dashboard tile that counts the models that answered.
+  static const liveModelsAnswered = 'مدل پاسخ‌داده';
+
+  /// The subtitle of the providers entry of the "more" screen.
+  static const providersSubtitle = 'پرووایدرهای کاتالوگ و پرووایدرهای دستی';
+
+  /// The subtitle of the history entry of the "more" screen.
+  static const historySubtitle = 'نتیجهٔ تست‌های قبلی';
+
+  /// The subtitle of the settings entry of the "more" screen.
+  static const settingsSubtitle = 'ظاهر، شبکه، پشتیبان‌گیری و حریم خصوصی';
+
+  /// The subtitle of the network-diagnostics entry of the "more" screen.
+  static const diagnosticsSubtitle = 'بررسی جداگانهٔ DNS، TCP و HTTPS';
 
   static const testProvider = 'تست پرووایدر';
   static const testingProvider = 'در حال تست';
@@ -294,4 +562,45 @@ class StringsFa {
   ];
 
   static String modalityLabel(String key) => modalityLabels[key] ?? key;
+
+  // --- ماتریس توانایی ---
+
+  static const capabilityMatrix = 'توانایی‌های مدل';
+  static const capabilityTest = 'تست توانایی‌ها';
+  static const capabilityTesting = 'در حال تست توانایی‌ها…';
+  static const capabilityText = 'پاسخ متنی';
+  static const capabilityJsonMode = 'حالت JSON';
+  static const capabilityStreaming = 'پاسخ جریانی';
+  static const capabilityTools = 'فراخوانی ابزار';
+  static const capabilitySystemPrompt = 'دستور سیستمی';
+  static const capabilityVision = 'تصویر';
+  static const capabilityUnknown = 'نامشخص';
+  static const capabilityEmptyAnswer = 'پاسخ خالی بود';
+  static const capabilityBadResponse = 'پاسخ نامعتبر از پرووایدر';
+  static const capabilityNetworkError = 'ارتباط با پرووایدر ممکن نشد';
+  static const capabilityNotJson = 'پاسخ، JSON معتبر نبود';
+  static const capabilityNoToolCall = 'مدل ابزار را صدا نزد';
+  static const capabilityIgnoredSystem = 'دستور سیستمی رعایت نشد';
+  static const capabilityNoVision = 'مدل به تصویر پاسخ نداد';
+  static const capabilityNoStream = 'پاسخ جریانی دریافت نشد';
+  static const capabilityNoJsonMode = 'حالت JSON پشتیبانی نمی‌شود';
+  static const capabilityNoTools = 'فراخوانی ابزار پشتیبانی نمی‌شود';
+  static const capabilityNoSystemPrompt = 'دستور سیستمی پشتیبانی نمی‌شود';
+  static const capabilityBadRequest = 'درخواست پشتیبانی نمی‌شود';
+  static const capabilityUnauthorized = 'کلید API نامعتبر است';
+  static const capabilityForbidden = 'دسترسی به این مدل ندارید';
+  static const capabilityServerError = 'خطای سرور پرووایدر';
+
+  /// The HTTP status of a failed capability test.
+  static String capabilityHttpStatus(int status) => 'خطای HTTP $status';
+
+  /// The Persian name of a capability.
+  static String capabilityLabel(Capability capability) => switch (capability) {
+        Capability.text => capabilityText,
+        Capability.jsonMode => capabilityJsonMode,
+        Capability.streaming => capabilityStreaming,
+        Capability.tools => capabilityTools,
+        Capability.systemPrompt => capabilitySystemPrompt,
+        Capability.vision => capabilityVision,
+      };
 }

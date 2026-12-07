@@ -6,9 +6,11 @@ import 'package:go_router/go_router.dart';
 import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/data/sources/model_detail_source.dart';
+import 'package:freellm_finder/features/capability/capability_section.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/probe/probe_adapter.dart';
 import 'package:freellm_finder/providers.dart';
+import 'package:freellm_finder/utils/config_export.dart';
 import 'package:freellm_finder/utils/curl_command.dart';
 import 'package:freellm_finder/utils/formatters.dart';
 
@@ -36,11 +38,9 @@ class ModelDetailScreen extends ConsumerWidget {
         title: const Text(StringsFa.modelDetail),
         actions: [
           IconButton(
-            tooltip: isFavorite
-                ? StringsFa.removeFavorite
-                : StringsFa.addFavorite,
-            onPressed: () =>
-                ref.read(databaseProvider).toggleFavorite(rowId),
+            tooltip:
+                isFavorite ? StringsFa.removeFavorite : StringsFa.addFavorite,
+            onPressed: () => ref.read(databaseProvider).toggleFavorite(rowId),
             icon: Icon(isFavorite ? Icons.star : Icons.star_border),
           ),
         ],
@@ -60,9 +60,17 @@ class ModelDetailScreen extends ConsumerWidget {
               subtitle: StringsFa.modelNotFoundHint,
             );
           }
+          final detailUrl = model.detailPath.isEmpty
+              ? null
+              : '$_freellmBaseUrl${model.detailPath}';
+          final detailAsync = detailUrl == null
+              ? null
+              : ref.watch(modelDetailProvider(detailUrl));
           return _DetailBody(
             model: model,
             provider: _findProvider(snapshot.providers, model.providerSlug),
+            detailAsync: detailAsync,
+            detailUrl: detailUrl,
           );
         },
       ),
@@ -88,18 +96,20 @@ class ModelDetailScreen extends ConsumerWidget {
 }
 
 class _DetailBody extends ConsumerWidget {
-  const _DetailBody({required this.model, required this.provider});
+  const _DetailBody({
+    required this.model,
+    required this.provider,
+    required this.detailAsync,
+    required this.detailUrl,
+  });
 
   final FreeModel model;
   final ProviderInfo? provider;
+  final AsyncValue<ModelDetail>? detailAsync;
+  final String? detailUrl;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final detailUrl =
-        model.detailPath.isEmpty ? null : '$_freellmBaseUrl${model.detailPath}';
-    final detailAsync =
-        detailUrl == null ? null : ref.watch(modelDetailProvider(detailUrl));
-
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
       child: Column(
@@ -110,6 +120,15 @@ class _DetailBody extends ConsumerWidget {
           _InfoCard(model: model),
           const SizedBox(height: 12),
           _ApiDetailsCard(detailAsync: detailAsync),
+          if (detailAsync?.valueOrNull != null) ...[
+            const SizedBox(height: 12),
+            CapabilitySection(
+              rowId: model.rowId,
+              model: model,
+              detail: detailAsync!.valueOrNull!,
+              provider: provider,
+            ),
+          ],
           const SizedBox(height: 16),
           _Actions(
             model: model,
@@ -394,6 +413,25 @@ class _Actions extends ConsumerStatefulWidget {
 class _ActionsState extends ConsumerState<_Actions> {
   bool _busy = false;
   ProbeResult? _result;
+  bool _configCopied = false;
+
+  /// Copies the model's tool configuration to the clipboard.
+  ///
+  /// The copied text carries the key placeholder only, so the clipboard never
+  /// holds the real key and the configuration stays safe to paste into a tool.
+  Future<void> _copyConfig() async {
+    final detail = widget.detailAsync?.valueOrNull;
+    if (detail == null) return;
+    final config = toolConfigForModel(widget.model, detail: detail);
+    if (config == null) return;
+
+    await Clipboard.setData(ClipboardData(text: config.toJson()));
+    if (!mounted) return;
+    setState(() => _configCopied = true);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text(StringsFa.configCopied)),
+    );
+  }
 
   Future<void> _runProbe() async {
     if (_busy) return;
@@ -514,10 +552,20 @@ class _ActionsState extends ConsumerState<_Actions> {
           child: const Text(StringsFa.getApiKey),
         ),
         const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: widget.detailAsync?.valueOrNull == null
+              ? null
+              : _configCopied
+                  ? null
+                  : _copyConfig,
+          icon: Icon(_configCopied ? Icons.check : Icons.copy, size: 18),
+          label: Text(
+              _configCopied ? StringsFa.configCopied : StringsFa.copyConfig),
+        ),
+        const SizedBox(height: 8),
         OutlinedButton(
-          onPressed: testBlockedReason == null && !_busy && hasKey
-              ? _runProbe
-              : null,
+          onPressed:
+              testBlockedReason == null && !_busy && hasKey ? _runProbe : null,
           child: _busy
               ? const Row(
                   mainAxisSize: MainAxisSize.min,
@@ -645,6 +693,22 @@ class _ProbeResultView extends StatelessWidget {
               onPressed: () => context.push('/keys'),
               icon: const Icon(Icons.vpn_key_outlined, size: 18),
               label: const Text(StringsFa.manageKeys),
+            ),
+          ),
+        ],
+        // A network failure is the one a user cannot fix by reading a message:
+        // the diagnostics screen is what separates DNS, TCP and HTTPS, so the
+        // path from the failure to that screen is one tap.
+        if (!result.ok &&
+            (result.message == StringsFa.probeNetworkError ||
+                result.stage == ProbeStage.request)) ...[
+          const SizedBox(height: 4),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: () => context.push('/diagnostics'),
+              icon: const Icon(Icons.network_check, size: 18),
+              label: const Text(StringsFa.diagnoseNetwork),
             ),
           ),
         ],

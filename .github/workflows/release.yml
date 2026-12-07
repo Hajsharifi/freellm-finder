@@ -33,10 +33,40 @@ jobs:
       - name: Run tests
         run: flutter test
 
-      - name: Build release APK
+      # The universal APK runs on every device. The per-ABI APKs hold the
+      # native libraries of a single architecture, so they are much smaller:
+      # a phone downloads a third of the data of the universal file.
+      - name: Build the universal APK
         run: flutter build apk --release
 
-      - name: Upload APK to the release
+      # The universal file is copied away before the split build, so it
+      # cannot be overwritten by the second build.
+      - name: Collect the universal APK
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME}"
+          out="build/release-apks"
+          mkdir -p "$out"
+          cp build/app/outputs/flutter-apk/app-release.apk \
+            "$out/FreeLLM-Finder-$version-universal.apk"
+
+      - name: Build the per-ABI APKs
+        run: flutter build apk --release --split-per-abi
+
+      - name: Collect the per-ABI APKs
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME}"
+          out="build/release-apks"
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk \
+            "$out/FreeLLM-Finder-$version-arm64-v8a.apk"
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk \
+            "$out/FreeLLM-Finder-$version-armeabi-v7a.apk"
+          cp build/app/outputs/flutter-apk/app-x86_64-release.apk \
+            "$out/FreeLLM-Finder-$version-x86_64.apk"
+          ls -la "$out"
+
+      - name: Upload the APKs to the release
         uses: softprops/action-gh-release@v2
         with:
-          files: build/app/outputs/flutter-apk/app-release.apk
+          files: build/release-apks/*.apk

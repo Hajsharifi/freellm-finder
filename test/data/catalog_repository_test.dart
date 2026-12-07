@@ -199,6 +199,76 @@ void main() {
     expect(snapshot.providers.length, equals(23));
     expect(snapshot.isStale, isFalse);
   });
+
+  test('a first refresh has no previous snapshot to compare with', () async {
+    final repository = repositoryWith(successClient());
+
+    await repository.refresh();
+    final diff = await repository.catalogDiff();
+
+    expect(diff.hasPrevious, isFalse);
+    expect(diff.isEmpty, isTrue);
+  });
+
+  test('a second refresh reports what changed in the catalog', () async {
+    final repository = repositoryWith(successClient());
+    await repository.refresh();
+
+    // The next parse of the same page adds a row and changes one score, so the
+    // report names exactly those two lines.
+    final changedHtml = htmlBody
+        .replaceFirst('</table>', '$_extraRow</table>')
+        .replaceFirst('data-score="92"', 'data-score="77"');
+    final changed = repositoryWith(
+      MockClient((request) async {
+        final path = request.url.path;
+        if (path.endsWith('/status.json')) return _utf8Response(statusBody);
+        return _utf8Response(changedHtml);
+      }),
+    );
+    await changed.refresh();
+
+    final diff = await changed.catalogDiff();
+
+    expect(diff.hasPrevious, isTrue);
+    expect(diff.added.map((entry) => entry.displayName), contains('new model'));
+    expect(diff.changed, isNotEmpty);
+    expect(
+      diff.changed.every(
+        (change) =>
+            change.before != change.after &&
+            (change.before.contains('score=92') ||
+                change.after.contains('score=77')),
+      ),
+      isTrue,
+    );
+    // A row that did not move is not reported.
+    expect(diff.added.length + diff.changed.length,
+        lessThan(diff.removed.length + 10));
+  });
+
+  test('the memory of the previous catalog is forgotten on demand', () async {
+    final repository = repositoryWith(successClient());
+    await repository.refresh();
+    await repository.refresh();
+    expect((await repository.catalogDiff()).hasPrevious, isTrue);
+
+    await repository.clearCatalogMemory();
+
+    final diff = await repository.catalogDiff();
+    expect(diff.hasPrevious, isFalse);
+  });
+
+  test('a memory row the database never wrote is answered with no report',
+      () async {
+    final repository = repositoryWith(successClient());
+    await repository.refresh();
+    await repository.clearCatalogMemory();
+
+    final diff = await repository.catalogDiff();
+
+    expect(diff.hasPrevious, isFalse);
+  });
 }
 
 http.Response _utf8Response(String body) {

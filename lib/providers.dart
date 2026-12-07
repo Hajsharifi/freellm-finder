@@ -3,7 +3,17 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
+import 'package:drift/drift.dart' show OrderingMode, OrderingTerm;
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter/services.dart' show rootBundle;
+
+import 'package:freellm_finder/data/catalog_diff.dart';
+import 'package:freellm_finder/data/data_wipe.dart';
+import 'package:freellm_finder/data/key_audit_repository.dart';
+import 'package:freellm_finder/keys/key_clipboard.dart';
+import 'package:freellm_finder/data/usage_samples.dart';
+import 'package:freellm_finder/features/home/filter_store.dart';
+import 'package:freellm_finder/utils/usage_stats.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
@@ -12,6 +22,7 @@ import 'package:freellm_finder/app_version.dart';
 import 'package:freellm_finder/backup/backup_service.dart';
 import 'package:freellm_finder/data/catalog_repository.dart';
 import 'package:freellm_finder/data/custom_provider_repository.dart';
+import 'package:freellm_finder/data/models/capability.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/data/provider_merge.dart';
 import 'package:freellm_finder/discovery/all_keys_probe_service.dart';
@@ -27,8 +38,12 @@ import 'package:freellm_finder/keys/key_store.dart';
 import 'package:freellm_finder/network/doh_resolver.dart';
 import 'package:freellm_finder/network/doh_settings.dart';
 import 'package:freellm_finder/network/proxy_settings.dart';
+import 'package:freellm_finder/probe/capability_probe.dart';
+import 'package:freellm_finder/probe/capability_service.dart';
 import 'package:freellm_finder/probe/custom_provider_probe_service.dart';
+import 'package:freellm_finder/probe/history_sanitizer.dart';
 import 'package:freellm_finder/probe/probe_service.dart';
+import 'package:freellm_finder/probe/redaction_settings.dart';
 import 'package:freellm_finder/update/update_checker.dart';
 import 'package:freellm_finder/probe/provider_probe_service.dart';
 
@@ -94,8 +109,62 @@ final providerHealthProvider =
 });
 
 /// Current home-screen filter state.
-final filterProvider = StateProvider<ModelFilter>((ref) {
-  return const ModelFilter();
+///
+/// The filter is read from the store when the app starts and written back on
+/// every change, so a filter survives a restart. The search query is part of
+/// the state but is deliberately not stored: a text field that still holds last
+/// week's words feels like a bug.
+final filterProvider =
+    StateNotifierProvider<FilterNotifier, ModelFilter>((ref) {
+  return FilterNotifier(ref.watch(filterStoreProvider));
+});
+
+/// The key audit log: when each key was last used, never the key itself.
+final keyAuditLogProvider = Provider<KeyAuditRepository>((ref) {
+  return KeyAuditRepository(ref.watch(databaseProvider));
+});
+
+/// The audit entries the settings screen lists.
+final keyAuditEntriesProvider =
+    FutureProvider.autoDispose<List<KeyAuditEntry>>((ref) async {
+  final log = await ref.watch(keyAuditLogProvider).read();
+  return log.asEntries;
+});
+
+/// Whether the keys screen is behind the biometric lock.
+///
+/// The lock starts closed on purpose: the keys the user came to check are the
+/// last thing that should be visible to whoever is holding the phone.
+final keysLockedProvider = StateProvider<bool>((ref) => true);
+
+/// Copies a key dump and takes it back out of the clipboard.
+///
+/// The clipboard is the one place a key leaves the app with the user's
+/// blessing and stays without it, so the app keeps a timer running on it.
+final keyClipboardGuardProvider = Provider<KeyClipboardGuard>((ref) {
+  final guard = KeyClipboardGuard(
+    setClipboard: (text) async => Clipboard.setData(ClipboardData(text: text)),
+    clearClipboard: () async {
+      await Clipboard.setData(const ClipboardData(text: ''));
+    },
+  );
+  // A pending clear belongs to what is in the clipboard now; when the app
+  // goes away the timer goes with it.
+  ref.onDispose(guard.clearNow);
+  return guard;
+});
+
+/// Deletes everything the app stores on the device.
+final dataWipeServiceProvider = Provider<DataWipeService>((ref) {
+  return DataWipeService(
+    db: ref.watch(databaseProvider),
+    keys: ref.watch(keyStoreProvider),
+  );
+});
+
+/// Remembers the home filter between app runs.
+final filterStoreProvider = Provider<FilterStore>((ref) {
+  return FilterStore(SharedPreferencesStore());
 });
 
 /// Row IDs the user starred as favorites.
@@ -224,9 +293,92 @@ final keyStoreProvider = Provider<KeyStore>((ref) {
   return KeyStore(storage: ref.watch(secureStorageProvider));
 });
 
+/// The state holder of the home filter.
+///
+/// The filter is loaded from the store when the app starts, and every change
+/// is written back. Writing happens behind the scenes: a filter that took two
+/// taps to set must not cost a save button.
+class FilterNotifier extends StateNotifier<ModelFilter> {
+  FilterNotifier(this._store) : super(const ModelFilter()) {
+    _load();
+  }
+
+  final FilterStore _store;
+
+  Future<void> _load() async {
+    final stored = await _store.load();
+    if (stored.isEmpty) return;
+    state = stored;
+  }
+
+  /// Replaces the filter with [filter] and remembers it.
+  void update(ModelFilter filter) {
+    state = filter;
+    _store.save(filter);
+  }
+
+  /// Opens the full filter sheet with the defaults.
+  void clear() => update(const ModelFilter());
+}
+
 /// Slugs of providers that currently have a saved API key.
 final savedKeysProvider = FutureProvider<Set<String>>((ref) {
   return ref.watch(keyStoreProvider).savedProviderSlugs();
+});
+
+/// The number of API keys stored on the device.
+///
+/// The count is read when the home screen opens and dropped when it closes: a
+/// number that survives a key change would be a wrong number.
+final savedKeyCountProvider = FutureProvider.autoDispose<int>((ref) async {
+  final slugs = await ref.watch(keyStoreProvider).savedProviderSlugs();
+  return slugs.length;
+});
+
+/// The number of models that answered in the last all-keys run.
+///
+/// The count is read once, like every other number of the home dashboard: a
+/// Drift `watch` keeps a timer pending, and the dashboard only needs the
+/// number at the moment it is shown.
+final liveModelCountProvider = FutureProvider.autoDispose<int>((ref) async {
+  final db = ref.watch(databaseProvider);
+  final rows = await db.select(db.liveModels).get();
+  return rows.where((row) => row.ok).length;
+});
+
+/// The most recent probe of any model, or null when nothing was tested yet.
+final lastProbeProvider = FutureProvider.autoDispose<ProbeRow?>((ref) async {
+  final db = ref.watch(databaseProvider);
+  final rows = await (db.select(db.probes)
+        ..orderBy([
+          (t) => OrderingTerm(
+                expression: t.probedAt,
+                mode: OrderingMode.desc,
+              ),
+        ])
+        ..limit(1))
+      .get();
+  return rows.isEmpty ? null : rows.first;
+});
+
+/// What changed in the catalog since the previous refresh.
+///
+/// The report is read once, like every other number of the home dashboard, so
+/// it is refreshed when the user pulls the catalog.
+final catalogDiffProvider =
+    FutureProvider.autoDispose<CatalogDiff>((ref) async {
+  return ref.watch(catalogRepositoryProvider).catalogDiff();
+});
+
+/// The usage rows the statistics are built from, newest first.
+///
+/// A month of rows is enough for the day and month views, and it keeps the
+/// read bounded when the table grows.
+final usageSamplesProvider =
+    FutureProvider.autoDispose<List<UsageSample>>((ref) async {
+  final db = ref.watch(databaseProvider);
+  final rows = await db.recentUsageSamples(limit: 1000);
+  return usageSamplesOfRows(rows);
 });
 
 /// Resolves hostnames through DNS-over-HTTPS when enabled.
@@ -312,6 +464,7 @@ final probeServiceProvider = Provider<ProbeRunner>((ref) {
     dio: ref.watch(dioProvider),
     db: ref.watch(databaseProvider),
     keys: ref.watch(keyStoreProvider),
+    minRedactionLength: ref.watch(redactionSettingsProvider),
   );
 });
 
@@ -363,6 +516,43 @@ final connectionCheckServiceProvider = Provider<ConnectionChecker>((ref) {
   return ConnectionCheckService(dio: ref.watch(dioProvider));
 });
 
+/// Tests the capabilities of a model with minimal requests.
+final capabilityProbeProvider = Provider<CapabilityProbe>((ref) {
+  return CapabilityProbe(dio: ref.watch(dioProvider));
+});
+
+/// Runs the capability matrix of a model and stores the results.
+final capabilityServiceProvider = Provider<CapabilityRunner>((ref) {
+  return CapabilityService(
+    probe: ref.watch(capabilityProbeProvider),
+    db: ref.watch(databaseProvider),
+    keys: ref.watch(keyStoreProvider),
+  );
+});
+
+/// The stored capability results of a model, keyed by capability.
+///
+/// The results are read once per model: they only change when the user runs
+/// the matrix again, and the section that runs it keeps the fresh values.
+final capabilityResultsProvider =
+    FutureProvider.family<Map<Capability, CapabilityResult>, String>(
+  (ref, rowId) async {
+    final db = ref.watch(databaseProvider);
+    final rows = await db.capabilityResultsFor(rowId);
+    final results = <Capability, CapabilityResult>{};
+    for (final row in rows) {
+      final capability = Capability.tryParse(row.capability);
+      if (capability == null) continue;
+      results[capability] = CapabilityResult(
+        capability: capability,
+        ok: row.ok,
+        detail: row.detail,
+      );
+    }
+    return results;
+  },
+);
+
 /// Probes the models of a user-defined provider.
 final customProviderProbeServiceProvider =
     Provider<CustomProviderProbeRunner>((ref) {
@@ -371,6 +561,7 @@ final customProviderProbeServiceProvider =
     keys: ref.watch(keyStoreProvider),
     discovery: ref.watch(modelDiscoveryServiceProvider),
     probe: ref.watch(modelProbeProvider),
+    minRedactionLength: ref.watch(redactionSettingsProvider),
   );
 });
 
@@ -429,6 +620,7 @@ final backupServiceProvider = Provider<BackupService>((ref) {
   return BackupService(
     db: ref.watch(databaseProvider),
     keys: ref.watch(keyStoreProvider),
+    minRedactionLength: ref.watch(redactionSettingsProvider),
     ensureCatalogueReady: () async {
       // The catalogue decides which providers the app can show, so a key of
       // a provider that only the live catalogue knows must not be dropped.
@@ -443,6 +635,19 @@ final backupServiceProvider = Provider<BackupService>((ref) {
       }
     },
   );
+});
+
+/// Scrubs credentials out of the probe history.
+///
+/// The app redacts a probe result before it stores it, but the versions
+/// before v0.6.2 kept the raw response body of a failed probe. The scrub
+/// runs once in the background at start-up.
+final historySanitizerProvider = FutureProvider<int>((ref) async {
+  return HistorySanitizer(
+    db: ref.watch(databaseProvider),
+    keys: ref.watch(keyStoreProvider),
+    minLength: ref.watch(redactionSettingsProvider),
+  ).sanitize();
 });
 
 /// Latest GitHub release compared with the installed version.

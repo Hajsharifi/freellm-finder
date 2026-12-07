@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/probe/probe_adapter.dart';
+import 'package:freellm_finder/probe/probe_usage.dart';
 
 /// Joins a provider base URL with a path, avoiding duplicate slashes.
 String joinProbeUrl(String baseUrl, String path) {
@@ -21,12 +22,18 @@ String joinProbeUrl(String baseUrl, String path) {
 /// copied into the returned message, so an API key cannot leak through a
 /// probe result. [ProbeResult.endpoint] is stripped of its query string
 /// because some providers (Gemini) carry the key there.
+///
+/// [notFoundMessage] is what a 404 means for this endpoint. A provider that
+/// carries the model in the URL reports a missing model; a provider that
+/// carries it in the body cannot tell a wrong path from a wrong model, so
+/// the message names both.
 Future<ProbeResult> sendProbeRequest({
   required Dio dio,
   required String url,
   required Map<String, dynamic> body,
   required Map<String, String> headers,
   required Duration timeout,
+  String notFoundMessage = StringsFa.probeModelNotFound,
 }) async {
   final stopwatch = Stopwatch()..start();
   final endpoint = _safeEndpoint(url);
@@ -66,12 +73,13 @@ Future<ProbeResult> sendProbeRequest({
         stage: ProbeStage.response,
         httpStatus: status,
         endpoint: endpoint,
+        usage: ProbeUsage.fromResponse(response.data),
       );
     }
 
     return ProbeResult(
       ok: false,
-      message: _messageForStatus(status),
+      message: _messageForStatus(status, notFoundMessage: notFoundMessage),
       latency: stopwatch.elapsed,
       stage: ProbeStage.response,
       httpStatus: status,
@@ -91,7 +99,7 @@ Future<ProbeResult> sendProbeRequest({
     final isResponseError = error.type == DioExceptionType.badResponse;
     return ProbeResult(
       ok: false,
-      message: _messageForDioException(error),
+      message: _messageForDioException(error, notFoundMessage: notFoundMessage),
       latency: stopwatch.elapsed,
       stage: isResponseError ? ProbeStage.response : ProbeStage.request,
       httpStatus: error.response?.statusCode,
@@ -158,7 +166,7 @@ String _safeEndpoint(String url) {
   return withoutFragment.split('?').first;
 }
 
-String _messageForStatus(int status) {
+String _messageForStatus(int status, {String? notFoundMessage}) {
   switch (status) {
     case 401:
       return StringsFa.probeInvalidKey;
@@ -168,7 +176,7 @@ String _messageForStatus(int status) {
       return StringsFa.probeNoAccess;
     case 404:
       // The service did not serve this model.
-      return StringsFa.probeModelNotFound;
+      return notFoundMessage ?? StringsFa.probeModelNotFound;
     case 429:
       return StringsFa.probeRateLimited;
     default:
@@ -186,7 +194,7 @@ String _formatDioError(DioException error) {
   return '${error.type.name}: ${error.message ?? ''}';
 }
 
-String _messageForDioException(DioException error) {
+String _messageForDioException(DioException error, {String? notFoundMessage}) {
   switch (error.type) {
     case DioExceptionType.connectionTimeout:
     case DioExceptionType.sendTimeout:
@@ -194,7 +202,10 @@ String _messageForDioException(DioException error) {
     case DioExceptionType.transformTimeout:
       return StringsFa.probeTimeout;
     case DioExceptionType.badResponse:
-      return _messageForStatus(error.response?.statusCode ?? 0);
+      return _messageForStatus(
+        error.response?.statusCode ?? 0,
+        notFoundMessage: notFoundMessage,
+      );
     case DioExceptionType.badCertificate:
     case DioExceptionType.cancel:
     case DioExceptionType.connectionError:

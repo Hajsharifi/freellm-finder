@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import 'package:freellm_finder/data/catalog_repository.dart';
+import 'package:freellm_finder/features/home/catalog_diff_section.dart';
+import 'package:freellm_finder/features/home/filter_chips_bar.dart';
+import 'package:freellm_finder/features/home/first_run_guide.dart';
 import 'package:freellm_finder/features/home/filter_sheet.dart';
+import 'package:freellm_finder/features/home/home_dashboard.dart';
 import 'package:freellm_finder/features/home/model_filter.dart';
 import 'package:freellm_finder/features/home/model_tile.dart';
+import 'package:freellm_finder/features/home/model_tile_skeleton.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/providers.dart';
-import 'package:freellm_finder/utils/formatters.dart';
 
 /// Home screen: searchable, filterable list of free models.
 class HomeScreen extends ConsumerStatefulWidget {
@@ -34,6 +36,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       // The repository already falls back to cached/asset data; keep the UI
       // usable even if the refresh fails unexpectedly.
     }
+    // The dashboard reads the numbers once, so a refresh has to tell it that
+    // they moved: the key count, the last test, the live count and the
+    // catalogue diff are all new after a refresh.
+    ref.invalidate(savedKeyCountProvider);
+    ref.invalidate(lastProbeProvider);
+    ref.invalidate(liveModelCountProvider);
+    ref.invalidate(catalogDiffProvider);
   }
 
   Future<void> _openRelease(String url) async {
@@ -56,9 +65,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _setQuery(String value) {
-    ref.read(filterProvider.notifier).update(
-          (filter) => filter.copyWith(query: value),
-        );
+    final current = ref.read(filterProvider);
+    ref.read(filterProvider.notifier).update(current.copyWith(query: value));
   }
 
   @override
@@ -75,38 +83,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final snapshotAsync = ref.watch(catalogProvider);
     final filter = ref.watch(filterProvider);
     final models = ref.watch(filteredModelsProvider);
-    final newIds = ref.watch(newModelIdsProvider).valueOrNull ?? const <String>{};
+    final newIds =
+        ref.watch(newModelIdsProvider).valueOrNull ?? const <String>{};
     final update = ref.watch(updateInfoProvider).valueOrNull;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text(StringsFa.appName),
         actions: [
-          IconButton(
-            tooltip: StringsFa.history,
-            onPressed: () => context.push('/history'),
-            icon: const Icon(Icons.history),
-          ),
-          IconButton(
-            tooltip: StringsFa.apiKeys,
-            onPressed: () => context.push('/keys'),
-            icon: const Icon(Icons.vpn_key_outlined),
-          ),
-          IconButton(
-            tooltip: StringsFa.providers,
-            onPressed: () => context.push('/providers'),
-            icon: const Icon(Icons.dns_outlined),
-          ),
-          IconButton(
-            tooltip: StringsFa.liveModels,
-            onPressed: () => context.push('/live'),
-            icon: const Icon(Icons.bolt),
-          ),
-          IconButton(
-            tooltip: StringsFa.settings,
-            onPressed: () => context.push('/settings'),
-            icon: const Icon(Icons.settings_outlined),
-          ),
           IconButton(
             tooltip: StringsFa.filter,
             onPressed: _openFilters,
@@ -119,9 +103,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ],
       ),
       body: snapshotAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        // A catalogue being read is a list of placeholders: the user sees how
+        // many rows the screen can hold, not a spinner that says nothing.
+        loading: () => const _SkeletonList(),
         error: (error, stackTrace) => _ErrorState(onRetry: _refresh),
-        data: (snapshot) => Column(
+        data: (_) => Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -158,24 +144,75 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ref.invalidate(newModelIdsProvider);
                 },
               ),
-            if (snapshot.isStale) _StaleBanner(snapshot: snapshot),
+            // The quick filters sit between the search field and the list, so
+            // an active filter is visible while the list it changed is read.
+            const FilterChipsBar(),
             Expanded(
               child: RefreshIndicator(
                 onRefresh: _refresh,
-                child: models.isEmpty
-                    ? _EmptyState(hasFilters: filter.isActive)
-                    : ListView.builder(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
-                        itemCount: models.length,
-                        itemBuilder: (context, index) =>
-                            ModelTile(model: models[index]),
+                // The dashboard is the head of the list, not a fixed block: it
+                // is the first thing on the screen, and it scrolls away as
+                // soon as the user starts reading models.
+                child: CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    const SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(12, 4, 12, 8),
+                        child: HomeDashboard(),
                       ),
+                    ),
+                    // The change report follows the dashboard: it answers the
+                    // next question the dashboard raises, "and what moved?".
+                    const SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
+                        child: CatalogDiffSection(),
+                      ),
+                    ),
+                    // The first-run guide sits above the catalogue: it is the
+                    // only thing on the screen before a key is saved, and it
+                    // disappears the moment one is.
+                    const SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
+                        child: FirstRunGuide(),
+                      ),
+                    ),
+                    if (models.isEmpty)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: _EmptyState(hasFilters: filter.isActive),
+                      )
+                    else
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+                        sliver: SliverList.builder(
+                          itemCount: models.length,
+                          itemBuilder: (context, index) =>
+                              ModelTile(model: models[index]),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _SkeletonList extends StatelessWidget {
+  const _SkeletonList();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
+      itemCount: ModelTileSkeleton.visibleCount,
+      itemBuilder: (context, index) => const ModelTileSkeleton(),
     );
   }
 }
@@ -266,69 +303,6 @@ class _NewModelsBanner extends StatelessWidget {
   }
 }
 
-class _StaleBanner extends StatelessWidget {
-  const _StaleBanner({required this.snapshot});
-
-  final CatalogSnapshot snapshot;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final reason = snapshot.staleReason;
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.tertiaryContainer,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            Icons.cloud_off,
-            size: 20,
-            color: theme.colorScheme.onTertiaryContainer,
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  StringsFa.staleData,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: theme.colorScheme.onTertiaryContainer,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                if (reason != null && reason.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    reason,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onTertiaryContainer,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 2),
-                Text(
-                  '${StringsFa.lastUpdated}: '
-                  '${formatDateTime(snapshot.sourceUpdatedAt)}',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onTertiaryContainer,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _EmptyState extends StatelessWidget {
   const _EmptyState({required this.hasFilters});
 
@@ -337,36 +311,34 @@ class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(32, 96, 32, 32),
-          child: Column(
-            children: [
-              Icon(
-                hasFilters ? Icons.search_off : Icons.inbox_outlined,
-                size: 56,
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(32, 24, 32, 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              hasFilters ? Icons.search_off : Icons.inbox_outlined,
+              size: 56,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              hasFilters ? StringsFa.noResults : StringsFa.noModels,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              hasFilters ? StringsFa.noResultsHint : StringsFa.noModelsHint,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
-              const SizedBox(height: 16),
-              Text(
-                hasFilters ? StringsFa.noResults : StringsFa.noModels,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                hasFilters ? StringsFa.noResultsHint : StringsFa.noModelsHint,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

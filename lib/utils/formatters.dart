@@ -3,6 +3,8 @@ library;
 
 import 'package:shamsi_date/shamsi_date.dart';
 
+import 'package:freellm_finder/utils/fa_digits.dart';
+
 /// Formats a context window size using compact notation, e.g. `1.0M`, `128K`.
 String formatContextTokens(int? tokens) {
   if (tokens == null || tokens <= 0) return '—';
@@ -54,24 +56,11 @@ String formatProbeDate(DateTime value) => formatDate(value.toLocal());
 String formatLatency(Duration latency) {
   final milliseconds = latency.inMilliseconds;
   if (milliseconds < 1000) {
-    return '${_toPersianDigits('$milliseconds')} میلی‌ثانیه';
+    return '${faDigits('$milliseconds')} میلی‌ثانیه';
   }
   final seconds = milliseconds / 1000;
   final text = seconds == seconds.roundToDouble()
       ? seconds.toStringAsFixed(0)
       : seconds.toStringAsFixed(1);
-  return '${_toPersianDigits(text)} ثانیه';
-}
-
-const _latinDigits = '0123456789';
-const _persianDigits = '۰۱۲۳۴۵۶۷۸۹';
-
-String _toPersianDigits(String value) {
-  final buffer = StringBuffer();
-  for (final rune in value.runes) {
-    final char = String.fromCharCode(rune);
-    final index = _latinDigits.indexOf(char);
-    buffer.write(index == -1 ? char : _persianDigits[index]);
-  }
-  return buffer.toString();
+  return '${faDigits(text)} ثانیه';
 }

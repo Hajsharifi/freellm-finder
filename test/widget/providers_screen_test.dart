@@ -411,7 +411,7 @@ void main() {
     expect(find.text(StringsFa.providerTestEmpty), findsOneWidget);
   });
 
-  testWidgets('home app bar opens the providers screen', (tester) async {
+  testWidgets('the more menu opens the providers screen', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -428,7 +428,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.dns_outlined));
+    await tester.tap(find.text(StringsFa.more));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(StringsFa.providers));
     await tester.pumpAndSettle();
 
     expect(find.text(StringsFa.providers), findsOneWidget);
@@ -470,7 +472,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.dns_outlined));
+    await tester.tap(find.text(StringsFa.more));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(StringsFa.providers));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byIcon(Icons.add));

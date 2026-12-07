@@ -438,7 +438,7 @@ class _IdentityCard extends StatelessWidget {
             ],
             const SizedBox(height: 12),
             DropdownButtonFormField<ApiFormat>(
-              value: format,
+              initialValue: format,
               isExpanded: true,
               decoration: const InputDecoration(
                 labelText: StringsFa.apiFormat,

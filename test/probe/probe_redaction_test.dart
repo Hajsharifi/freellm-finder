@@ -70,4 +70,42 @@ void main() {
   test('a nullable value stays null', () {
     expect(redactSecretNullable(null, 'sk-test'), isNull);
   });
+
+  test('keeps a 30-character model id at the default threshold', () {
+    // A model id is not a credential, so it must survive the masking.
+    const modelId = 'claude-3-7-sonnet-20250219';
+
+    expect(
+      redactOpaqueCredentials('model $modelId failed'),
+      'model $modelId failed',
+    );
+  });
+
+  test('masks a 30-character credential when the threshold is lowered to 24',
+      () {
+    const credential = 'aB3dE5fG7hI9jK1lM3nO5pQ7rS9';
+
+    final redacted =
+        redactOpaqueCredentials('token $credential rejected', minLength: 24);
+
+    expect(redacted, 'token *** rejected');
+  });
+
+  test('keeps a 30-character credential at the default threshold', () {
+    const credential = 'aB3dE5fG7hI9jK1lM3nO5pQ7rS9';
+
+    expect(
+      redactOpaqueCredentials('token $credential rejected'),
+      'token $credential rejected',
+    );
+  });
+
+  test('a token without a digit is not masked', () {
+    const word = 'abcdefghijklmnopqrstuvwxyzabcdefgh';
+
+    expect(
+      redactOpaqueCredentials('value $word here'),
+      'value $word here',
+    );
+  });
 }

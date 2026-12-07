@@ -154,8 +154,11 @@ void main() {
     expect(result.message, isNot(StringsFa.probeStatusError(403)));
   });
 
-  test('a 404 says the model was not found, not a generic provider error',
-      () async {
+  test(
+      'a 404 from an OpenAI-compatible endpoint reports the endpoint or the '
+      'model', () async {
+    // The model travels in the request body, so a 404 means the path of the
+    // base URL is wrong just as often as it means the model is unknown.
     final fake = FakeHttpClientAdapter(
       (options, body) async =>
           jsonResponse(<String, dynamic>{'error': 'no such model'}, 404),
@@ -169,8 +172,45 @@ void main() {
 
     expect(result.ok, isFalse);
     expect(result.httpStatus, 404);
-    expect(result.message, StringsFa.probeModelNotFound);
+    expect(result.message, StringsFa.probeEndpointOrModel);
     expect(result.message, isNot(StringsFa.probeStatusError(404)));
+  });
+
+  test('a 404 from the Gemini endpoint reports a missing model', () async {
+    // The Gemini endpoint carries the model in the URL, so a 404 means the
+    // service does not know that model.
+    final fake = FakeHttpClientAdapter(
+      (options, body) async =>
+          jsonResponse(<String, dynamic>{'error': 'not found'}, 404),
+    );
+
+    final result = await ModelProbe(dio: dioWith(fake)).probe(
+      provider: _provider(apiFormat: 'Gemini generateContent'),
+      modelId: 'gemini-2.0-flash',
+      auth: ProbeAuth.bearer('sk-test'),
+    );
+
+    expect(result.ok, isFalse);
+    expect(result.httpStatus, 404);
+    expect(result.message, StringsFa.probeModelNotFound);
+  });
+
+  test('a 404 from the Cohere endpoint reports the endpoint or the model',
+      () async {
+    final fake = FakeHttpClientAdapter(
+      (options, body) async =>
+          jsonResponse(<String, dynamic>{'message': 'not found'}, 404),
+    );
+
+    final result = await ModelProbe(dio: dioWith(fake)).probe(
+      provider: _provider(apiFormat: 'Cohere v2'),
+      modelId: 'command-r',
+      auth: ProbeAuth.bearer('sk-test'),
+    );
+
+    expect(result.ok, isFalse);
+    expect(result.httpStatus, 404);
+    expect(result.message, StringsFa.probeEndpointOrModel);
   });
 
   test('a Gemini key with a space is redacted in its query-encoded form',
