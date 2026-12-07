@@ -317,6 +317,13 @@ class StringsFa {
   /// The label of the button that asks for the biometric check.
   static const biometricUnlock = 'باز کردن قفل';
 
+  /// The intro line of the backup preview.
+  static const backupPreviewIntro = 'این فایل دارد:';
+
+  /// The message after a key dump is copied on its way out of the clipboard.
+  static const backupCopiedWithClear =
+      'کلیدها کپی شد و پس از یک دقیقه از کلیپ‌بورد پاک می‌شود';
+
   /// The message when the device has no biometric enrolled.
   static const biometricUnavailable =
       'این دستگاه اثر‌انگشت یا چهرهٔ ثبت‌شده ندارد';

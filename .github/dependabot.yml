@@ -1,0 +1,30 @@
+version: 2
+updates:
+  # Dart packages: one pull request a week, Monday morning, so a broken
+  # dependency is found before the release rather than during it.
+  - package-ecosystem: pub
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: "Etc/UTC"
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "chore(deps)"
+
+  # The GitHub Actions the workflows run on. A stale checkout action is the
+  # classic supply-chain complaint, so it is on the same weekly clock.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: "Etc/UTC"
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "chore(ci)"

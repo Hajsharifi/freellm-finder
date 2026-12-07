@@ -4,10 +4,12 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 import 'package:drift/drift.dart' show OrderingMode, OrderingTerm;
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter/services.dart' show rootBundle;
 
 import 'package:freellm_finder/data/catalog_diff.dart';
 import 'package:freellm_finder/data/data_wipe.dart';
+import 'package:freellm_finder/keys/key_clipboard.dart';
 import 'package:freellm_finder/data/usage_samples.dart';
 import 'package:freellm_finder/features/home/filter_store.dart';
 import 'package:freellm_finder/utils/usage_stats.dart';
@@ -121,6 +123,23 @@ final filterProvider =
 /// The lock starts closed on purpose: the keys the user came to check are the
 /// last thing that should be visible to whoever is holding the phone.
 final keysLockedProvider = StateProvider<bool>((ref) => true);
+
+/// Copies a key dump and takes it back out of the clipboard.
+///
+/// The clipboard is the one place a key leaves the app with the user's
+/// blessing and stays without it, so the app keeps a timer running on it.
+final keyClipboardGuardProvider = Provider<KeyClipboardGuard>((ref) {
+  final guard = KeyClipboardGuard(
+    setClipboard: (text) async => Clipboard.setData(ClipboardData(text: text)),
+    clearClipboard: () async {
+      await Clipboard.setData(const ClipboardData(text: ''));
+    },
+  );
+  // A pending clear belongs to what is in the clipboard now; when the app
+  // goes away the timer goes with it.
+  ref.onDispose(guard.clearNow);
+  return guard;
+});
 
 /// Deletes everything the app stores on the device.
 final dataWipeServiceProvider = Provider<DataWipeService>((ref) {

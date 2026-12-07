@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:freellm_finder/app_version.dart';
+import 'package:freellm_finder/backup/backup_preview.dart';
 import 'package:freellm_finder/data/data_wipe.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/network/doh_settings.dart';
@@ -196,21 +197,55 @@ class SettingsScreen extends ConsumerWidget {
   }
 
   static Future<void> _exportBackup(BuildContext context, WidgetRef ref) async {
+    // The screen rebuilds while the database is read (a preference resolves,
+    // a theme loads), so the context captured here is stale by the time the
+    // future completes. The navigator and the messenger are the objects that
+    // outlive a rebuild, and they are what the code below needs.
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+
+    String json;
     try {
-      final json = await ref.read(backupServiceProvider).export();
-      await Clipboard.setData(ClipboardData(text: json));
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(StringsFa.backupCopied)),
-        );
-      }
+      json = await ref.read(backupServiceProvider).export();
     } catch (_) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(StringsFa.backupError)),
-        );
-      }
+      messenger.showSnackBar(
+        const SnackBar(content: Text(StringsFa.backupError)),
+      );
+      return;
     }
+
+    // The preview is shown before the copy: the user reads how many probes
+    // the file holds and that it holds no key, before it is on the clipboard
+    // where it can no longer be read.
+    final preview = describeBackup(json);
+    if (!navigator.mounted) return;
+    final confirmed = await showDialog<bool>(
+      // The navigator's context outlives the screen's own: using the screen's
+      // context after the await would be a use across an async gap.
+      context: navigator.context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text(StringsFa.exportHistory),
+        content: Text(
+          '${StringsFa.backupPreviewIntro}\n${preview.summary}',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text(StringsFa.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text(StringsFa.copy),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    await Clipboard.setData(ClipboardData(text: json));
+    messenger.showSnackBar(
+      const SnackBar(content: Text(StringsFa.backupCopied)),
+    );
   }
 
   static Future<void> _confirmExportKeys(
@@ -246,10 +281,12 @@ class SettingsScreen extends ConsumerWidget {
   static Future<void> _exportKeys(BuildContext context, WidgetRef ref) async {
     try {
       final json = await ref.read(backupServiceProvider).exportKeys();
-      await Clipboard.setData(ClipboardData(text: json));
+      // The dump is the one thing in this app that is a key pasted into the
+      // clipboard, so it is also the one thing that gets taken back out again.
+      await ref.read(keyClipboardGuardProvider).copyAndClear(json);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(StringsFa.backupCopied)),
+          const SnackBar(content: Text(StringsFa.backupCopiedWithClear)),
         );
       }
     } catch (_) {
