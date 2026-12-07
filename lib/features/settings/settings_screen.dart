@@ -6,6 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:freellm_finder/app_version.dart';
 import 'package:freellm_finder/backup/backup_preview.dart';
 import 'package:freellm_finder/data/data_wipe.dart';
+import 'package:freellm_finder/data/key_audit_repository.dart';
+import 'package:freellm_finder/utils/fa_digits.dart';
+import 'package:freellm_finder/utils/formatters.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/network/doh_settings.dart';
 import 'package:freellm_finder/network/proxy_settings.dart';
@@ -23,6 +26,7 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
     final proxy = ref.watch(proxyProvider);
+    final audit = ref.watch(keyAuditEntriesProvider);
     final dohEnabled = ref.watch(dohProvider);
     final customDoh = ref.watch(customDohProvider);
     final maskingLength = ref.watch(redactionSettingsProvider);
@@ -160,6 +164,15 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: 24),
+          Text(
+            StringsFa.keyAudit,
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(child: _KeyAuditCard(entries: audit.valueOrNull)),
           const SizedBox(height: 24),
           Text(
             StringsFa.about,
@@ -547,5 +560,43 @@ class SettingsScreen extends ConsumerWidget {
   static void _set(WidgetRef ref, ThemeMode? mode) {
     if (mode == null) return;
     ref.read(themeModeProvider.notifier).setMode(mode);
+  }
+}
+
+/// When each stored key was last used.
+///
+/// The row holds the moment and nothing else: a user who is about to hand the
+/// phone to someone can see which keys are still live, and a reader of the
+/// database learns nothing about the keys themselves.
+class _KeyAuditCard extends StatelessWidget {
+  const _KeyAuditCard({required this.entries});
+
+  final List<KeyAuditEntry>? entries;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = entries ?? const <KeyAuditEntry>[];
+    if (rows.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Text(StringsFa.keyAuditEmpty),
+      );
+    }
+
+    return Column(
+      children: [
+        for (final entry in rows)
+          ListTile(
+            dense: true,
+            leading: const Icon(Icons.history, size: 18),
+            title: Text(entry.slug),
+            trailing: Text(faDigits(formatDate(entry.lastUsedAt))),
+          ),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Text(StringsFa.keyAuditSubtitle),
+        ),
+      ],
+    );
   }
 }

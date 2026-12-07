@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:freellm_finder/data/catalog_repository.dart';
 import 'package:freellm_finder/keys/biometric_gate.dart';
+import 'package:freellm_finder/keys/secure_window.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/features/common/custom_provider_badge.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
@@ -24,15 +25,19 @@ class KeysScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text(StringsFa.apiKeys)),
-      body: locked
-          ? _LockedBody(onUnlock: () => _unlock(ref))
-          : _buildBody(
-              context,
-              ref,
-              snapshotAsync: snapshotAsync,
-              providers: providers,
-              savedKeys: savedAsync.valueOrNull ?? const <String>{},
-            ),
+      // The whole screen is wrapped: the lock and the list both must not end
+      // up in a screenshot or in the recents thumbnail.
+      body: _SecureKeysWindow(
+        child: locked
+            ? _LockedBody(onUnlock: () => _unlock(ref))
+            : _buildBody(
+                context,
+                ref,
+                snapshotAsync: snapshotAsync,
+                providers: providers,
+                savedKeys: savedAsync.valueOrNull ?? const <String>{},
+              ),
+      ),
     );
   }
 
@@ -384,6 +389,37 @@ class _ErrorState extends StatelessWidget {
 ///
 /// The lock is not a secret: it says what it wants and what it is protecting,
 /// so a user who borrowed the phone knows why the list is hidden.
+/// Keeps the keys screen out of screenshots and the recents thumbnail.
+///
+/// The window is secured while the screen is open and released when it
+/// closes: a flag left on would stop the user from screenshotting anything
+/// else in the app, which is not what they asked for.
+class _SecureKeysWindow extends StatefulWidget {
+  const _SecureKeysWindow({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_SecureKeysWindow> createState() => _SecureKeysWindowState();
+}
+
+class _SecureKeysWindowState extends State<_SecureKeysWindow> {
+  @override
+  void initState() {
+    super.initState();
+    const SecureWindow.platform().setSecure(true);
+  }
+
+  @override
+  void dispose() {
+    const SecureWindow.platform().setSecure(false);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 class _LockedBody extends StatelessWidget {
   const _LockedBody({required this.onUnlock});
 

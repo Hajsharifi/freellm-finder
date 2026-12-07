@@ -317,6 +317,19 @@ class StringsFa {
   /// The label of the button that asks for the biometric check.
   static const biometricUnlock = 'باز کردن قفل';
 
+  /// The label of the key-audit section in the settings.
+  static const keyAudit = 'آخرین استفاده از کلیدها';
+
+  /// The explanation of the key-audit section.
+  static const keyAuditSubtitle =
+      'تاریخ آخرین تست موفق با هر کلید؛ خودِ کلید ذخیره نمی‌شود';
+
+  /// The label of the audit row for an unknown provider.
+  static const keyAuditUnknownProvider = 'پرووایدر ناشناس';
+
+  /// The label shown when no key was ever used.
+  static const keyAuditEmpty = 'هنوز هیچ کلیدی استفاده نشده';
+
   /// The intro line of the backup preview.
   static const backupPreviewIntro = 'این فایل دارد:';
 

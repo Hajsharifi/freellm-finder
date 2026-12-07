@@ -9,6 +9,7 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import 'package:freellm_finder/data/catalog_diff.dart';
 import 'package:freellm_finder/data/data_wipe.dart';
+import 'package:freellm_finder/data/key_audit_repository.dart';
 import 'package:freellm_finder/keys/key_clipboard.dart';
 import 'package:freellm_finder/data/usage_samples.dart';
 import 'package:freellm_finder/features/home/filter_store.dart';
@@ -116,6 +117,18 @@ final providerHealthProvider =
 final filterProvider =
     StateNotifierProvider<FilterNotifier, ModelFilter>((ref) {
   return FilterNotifier(ref.watch(filterStoreProvider));
+});
+
+/// The key audit log: when each key was last used, never the key itself.
+final keyAuditLogProvider = Provider<KeyAuditRepository>((ref) {
+  return KeyAuditRepository(ref.watch(databaseProvider));
+});
+
+/// The audit entries the settings screen lists.
+final keyAuditEntriesProvider =
+    FutureProvider.autoDispose<List<KeyAuditEntry>>((ref) async {
+  final log = await ref.watch(keyAuditLogProvider).read();
+  return log.asEntries;
 });
 
 /// Whether the keys screen is behind the biometric lock.

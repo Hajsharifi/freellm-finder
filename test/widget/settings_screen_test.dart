@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:freellm_finder/app_version.dart';
 import 'package:freellm_finder/backup/backup_service.dart';
 import 'package:freellm_finder/data/db/app_database.dart';
+import 'package:freellm_finder/data/key_audit_repository.dart';
 import 'package:freellm_finder/features/settings/settings_screen.dart';
 import 'dart:async';
 
@@ -345,6 +346,54 @@ void main() {
     expect(data.containsKey('version'), isFalse);
     expect(data.containsKey('exportedAt'), isFalse);
     expect(data.containsKey('probes'), isFalse);
+  });
+
+  testWidgets('the key audit shows when a key was last used', (tester) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await KeyAuditRepository(db)
+        .record('openrouter', DateTime.utc(2026, 12, 7, 9, 30));
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(db)],
+        child: const MaterialApp(home: SettingsScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    await tester.scrollUntilVisible(
+      find.text(StringsFa.keyAudit),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    expect(find.text('openrouter'), findsOneWidget);
+    // The row holds the moment, written as a Jalali date.
+    expect(find.textContaining('۱۴۰۵'), findsOneWidget);
+  });
+
+  testWidgets('the key audit says nothing was used yet', (tester) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(db)],
+        child: const MaterialApp(home: SettingsScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    await tester.scrollUntilVisible(
+      find.text(StringsFa.keyAuditEmpty),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    expect(find.text(StringsFa.keyAuditEmpty), findsOneWidget);
   });
 
   testWidgets('shows the credential masking threshold and stores a new one',
