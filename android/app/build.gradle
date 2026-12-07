@@ -1,4 +1,7 @@
 plugins {
+    // The plugin versions live in android/settings.gradle so the whole build
+    // reads them once. Flutter refuses an Android Gradle Plugin older than
+    // its own floor, so the floor is set there.
     id "com.android.application"
     id "kotlin-android"
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.

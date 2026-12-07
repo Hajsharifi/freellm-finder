@@ -18,7 +18,10 @@ pluginManagement {
 
 plugins {
     id "dev.flutter.flutter-plugin-loader" version "1.0.0"
-    id "com.android.application" version "8.1.0" apply false
+    // Flutter's floor for the Android Gradle Plugin moves with its releases
+    // and the toolchain in CI is pinned to the version the tests run on, so
+    // the floor is honoured here rather than being discovered at release time.
+    id "com.android.application" version "8.1.1" apply false
     id "org.jetbrains.kotlin.android" version "1.8.22" apply false
 }
 
