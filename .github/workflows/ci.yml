@@ -28,8 +28,12 @@ jobs:
           java-version: '17'
 
       - name: Set up Flutter
+        # The toolchain is pinned, not the newest stable: a released APK must
+        # be reproducible, and the Gradle/Kotlin plugins of a night's stable
+        # can demand an Android Gradle Plugin this project does not use.
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.35.7'
           channel: stable
           cache: true
 
@@ -57,8 +61,12 @@ jobs:
           java-version: '17'
 
       - name: Set up Flutter
+        # The toolchain is pinned, not the newest stable: a released APK must
+        # be reproducible, and the Gradle/Kotlin plugins of a night's stable
+        # can demand an Android Gradle Plugin this project does not use.
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.35.7'
           channel: stable
           cache: true
 
@@ -82,8 +90,12 @@ jobs:
           java-version: '17'
 
       - name: Set up Flutter
+        # The toolchain is pinned, not the newest stable: a released APK must
+        # be reproducible, and the Gradle/Kotlin plugins of a night's stable
+        # can demand an Android Gradle Plugin this project does not use.
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.35.7'
           channel: stable
           cache: true
 
@@ -113,8 +125,12 @@ jobs:
           java-version: '17'
 
       - name: Set up Flutter
+        # The toolchain is pinned, not the newest stable: a released APK must
+        # be reproducible, and the Gradle/Kotlin plugins of a night's stable
+        # can demand an Android Gradle Plugin this project does not use.
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.35.7'
           channel: stable
           cache: true
 
