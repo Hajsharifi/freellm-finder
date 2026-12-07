@@ -12,6 +12,7 @@ import 'package:freellm_finder/app_version.dart';
 import 'package:freellm_finder/backup/backup_service.dart';
 import 'package:freellm_finder/data/catalog_repository.dart';
 import 'package:freellm_finder/data/custom_provider_repository.dart';
+import 'package:freellm_finder/data/models/capability.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/data/provider_merge.dart';
 import 'package:freellm_finder/discovery/all_keys_probe_service.dart';
@@ -27,6 +28,8 @@ import 'package:freellm_finder/keys/key_store.dart';
 import 'package:freellm_finder/network/doh_resolver.dart';
 import 'package:freellm_finder/network/doh_settings.dart';
 import 'package:freellm_finder/network/proxy_settings.dart';
+import 'package:freellm_finder/probe/capability_probe.dart';
+import 'package:freellm_finder/probe/capability_service.dart';
 import 'package:freellm_finder/probe/custom_provider_probe_service.dart';
 import 'package:freellm_finder/probe/history_sanitizer.dart';
 import 'package:freellm_finder/probe/probe_service.dart';
@@ -365,6 +368,43 @@ final allKeysProbeServiceProvider = Provider<AllKeysProbeService>((ref) {
 final connectionCheckServiceProvider = Provider<ConnectionChecker>((ref) {
   return ConnectionCheckService(dio: ref.watch(dioProvider));
 });
+
+/// Tests the capabilities of a model with minimal requests.
+final capabilityProbeProvider = Provider<CapabilityProbe>((ref) {
+  return CapabilityProbe(dio: ref.watch(dioProvider));
+});
+
+/// Runs the capability matrix of a model and stores the results.
+final capabilityServiceProvider = Provider<CapabilityRunner>((ref) {
+  return CapabilityService(
+    probe: ref.watch(capabilityProbeProvider),
+    db: ref.watch(databaseProvider),
+    keys: ref.watch(keyStoreProvider),
+  );
+});
+
+/// The stored capability results of a model, keyed by capability.
+///
+/// The results are read once per model: they only change when the user runs
+/// the matrix again, and the section that runs it keeps the fresh values.
+final capabilityResultsProvider =
+    FutureProvider.family<Map<Capability, CapabilityResult>, String>(
+  (ref, rowId) async {
+    final db = ref.watch(databaseProvider);
+    final rows = await db.capabilityResultsFor(rowId);
+    final results = <Capability, CapabilityResult>{};
+    for (final row in rows) {
+      final capability = Capability.tryParse(row.capability);
+      if (capability == null) continue;
+      results[capability] = CapabilityResult(
+        capability: capability,
+        ok: row.ok,
+        detail: row.detail,
+      );
+    }
+    return results;
+  },
+);
 
 /// Probes the models of a user-defined provider.
 final customProviderProbeServiceProvider =

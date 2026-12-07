@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/data/sources/model_detail_source.dart';
+import 'package:freellm_finder/features/capability/capability_section.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/probe/probe_adapter.dart';
 import 'package:freellm_finder/providers.dart';
@@ -60,9 +61,17 @@ class ModelDetailScreen extends ConsumerWidget {
               subtitle: StringsFa.modelNotFoundHint,
             );
           }
+          final detailUrl = model.detailPath.isEmpty
+              ? null
+              : '$_freellmBaseUrl${model.detailPath}';
+          final detailAsync = detailUrl == null
+              ? null
+              : ref.watch(modelDetailProvider(detailUrl));
           return _DetailBody(
             model: model,
             provider: _findProvider(snapshot.providers, model.providerSlug),
+            detailAsync: detailAsync,
+            detailUrl: detailUrl,
           );
         },
       ),
@@ -88,18 +97,20 @@ class ModelDetailScreen extends ConsumerWidget {
 }
 
 class _DetailBody extends ConsumerWidget {
-  const _DetailBody({required this.model, required this.provider});
+  const _DetailBody({
+    required this.model,
+    required this.provider,
+    required this.detailAsync,
+    required this.detailUrl,
+  });
 
   final FreeModel model;
   final ProviderInfo? provider;
+  final AsyncValue<ModelDetail>? detailAsync;
+  final String? detailUrl;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final detailUrl =
-        model.detailPath.isEmpty ? null : '$_freellmBaseUrl${model.detailPath}';
-    final detailAsync =
-        detailUrl == null ? null : ref.watch(modelDetailProvider(detailUrl));
-
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
       child: Column(
@@ -110,6 +121,15 @@ class _DetailBody extends ConsumerWidget {
           _InfoCard(model: model),
           const SizedBox(height: 12),
           _ApiDetailsCard(detailAsync: detailAsync),
+          if (detailAsync?.valueOrNull != null) ...[
+            const SizedBox(height: 12),
+            CapabilitySection(
+              rowId: model.rowId,
+              model: model,
+              detail: detailAsync!.valueOrNull!,
+              provider: provider,
+            ),
+          ],
           const SizedBox(height: 16),
           _Actions(
             model: model,

@@ -120,7 +120,7 @@ void main() {
     expect(models.single.displayName, 'Model A');
   });
 
-  test('the schema version is 7', () {
-    expect(db.schemaVersion, 7);
+  test('the schema version is 8', () {
+    expect(db.schemaVersion, 8);
   });
 }

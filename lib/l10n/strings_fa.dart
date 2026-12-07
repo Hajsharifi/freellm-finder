@@ -2,6 +2,10 @@
 ///
 /// The app is Persian-first and right-to-left, so strings live in one small
 /// hand-written class instead of generated `intl` resources.
+library;
+
+import 'package:freellm_finder/data/models/capability.dart';
+
 class StringsFa {
   const StringsFa._();
 
@@ -302,4 +306,45 @@ class StringsFa {
   ];
 
   static String modalityLabel(String key) => modalityLabels[key] ?? key;
+
+  // --- ماتریس توانایی ---
+
+  static const capabilityMatrix = 'توانایی‌های مدل';
+  static const capabilityTest = 'تست توانایی‌ها';
+  static const capabilityTesting = 'در حال تست توانایی‌ها…';
+  static const capabilityText = 'پاسخ متنی';
+  static const capabilityJsonMode = 'حالت JSON';
+  static const capabilityStreaming = 'پاسخ جریانی';
+  static const capabilityTools = 'فراخوانی ابزار';
+  static const capabilitySystemPrompt = 'دستور سیستمی';
+  static const capabilityVision = 'تصویر';
+  static const capabilityUnknown = 'نامشخص';
+  static const capabilityEmptyAnswer = 'پاسخ خالی بود';
+  static const capabilityBadResponse = 'پاسخ نامعتبر از پرووایدر';
+  static const capabilityNetworkError = 'ارتباط با پرووایدر ممکن نشد';
+  static const capabilityNotJson = 'پاسخ، JSON معتبر نبود';
+  static const capabilityNoToolCall = 'مدل ابزار را صدا نزد';
+  static const capabilityIgnoredSystem = 'دستور سیستمی رعایت نشد';
+  static const capabilityNoVision = 'مدل به تصویر پاسخ نداد';
+  static const capabilityNoStream = 'پاسخ جریانی دریافت نشد';
+  static const capabilityNoJsonMode = 'حالت JSON پشتیبانی نمی‌شود';
+  static const capabilityNoTools = 'فراخوانی ابزار پشتیبانی نمی‌شود';
+  static const capabilityNoSystemPrompt = 'دستور سیستمی پشتیبانی نمی‌شود';
+  static const capabilityBadRequest = 'درخواست پشتیبانی نمی‌شود';
+  static const capabilityUnauthorized = 'کلید API نامعتبر است';
+  static const capabilityForbidden = 'دسترسی به این مدل ندارید';
+  static const capabilityServerError = 'خطای سرور پرووایدر';
+
+  /// The HTTP status of a failed capability test.
+  static String capabilityHttpStatus(int status) => 'خطای HTTP $status';
+
+  /// The Persian name of a capability.
+  static String capabilityLabel(Capability capability) => switch (capability) {
+        Capability.text => capabilityText,
+        Capability.jsonMode => capabilityJsonMode,
+        Capability.streaming => capabilityStreaming,
+        Capability.tools => capabilityTools,
+        Capability.systemPrompt => capabilitySystemPrompt,
+        Capability.vision => capabilityVision,
+      };
 }

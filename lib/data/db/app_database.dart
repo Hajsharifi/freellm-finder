@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'package:freellm_finder/data/models/capability.dart';
 import 'package:freellm_finder/data/sources/model_detail_source.dart';
 
 part 'app_database.g.dart';
@@ -136,6 +137,24 @@ class CustomProviders extends Table {
   Set<Column> get primaryKey => {slug};
 }
 
+/// The result of a capability test for one model.
+///
+/// The primary key is the pair, so a model has one row per capability and a
+/// new run replaces the old row instead of piling up.
+@DataClassName('CapabilityResultRow')
+class CapabilityResults extends Table {
+  TextColumn get rowId => text()();
+  TextColumn get capability => text()();
+  BoolColumn get ok => boolean()();
+  DateTimeColumn get probedAt => dateTime()();
+
+  /// A short Persian reason, set when the capability is missing.
+  TextColumn get detail => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {rowId, capability};
+}
+
 @DriftDatabase(
   tables: [
     Providers,
@@ -147,6 +166,7 @@ class CustomProviders extends Table {
     LiveModels,
     ProviderOverrides,
     CustomProviders,
+    CapabilityResults,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -156,7 +176,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(_openConnection());
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -180,6 +200,9 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 7) {
             await m.createTable(customProviders);
+          }
+          if (from < 8) {
+            await m.createTable(capabilityResults);
           }
         },
       );
@@ -244,6 +267,44 @@ class AppDatabase extends _$AppDatabase {
           fetchedAt: DateTime.now(),
         ),
       );
+
+  /// The stored capability results of [rowId].
+  Future<List<CapabilityResultRow>> capabilityResultsFor(String rowId) =>
+      (select(capabilityResults)..where((table) => table.rowId.equals(rowId)))
+          .get();
+
+  /// Replaces the stored capability results of [rowId] with [results].
+  ///
+  /// The rows of the model are deleted first, so a capability that is not in
+  /// the new run does not keep a stale result from an older one.
+  Future<void> replaceCapabilityResults(
+    String rowId,
+    List<CapabilityResult> results,
+  ) async {
+    if (results.isEmpty) return;
+    final probedAt = DateTime.now();
+    await transaction(() async {
+      await (delete(capabilityResults)
+            ..where((table) => table.rowId.equals(rowId)))
+          .go();
+      await batch((batch) {
+        batch.insertAll(
+          capabilityResults,
+          results
+              .map(
+                (result) => CapabilityResultsCompanion.insert(
+                  rowId: rowId,
+                  capability: result.capability.name,
+                  ok: result.ok,
+                  probedAt: probedAt,
+                  detail: Value(result.detail),
+                ),
+              )
+              .toList(),
+        );
+      });
+    });
+  }
 }
 
 QueryExecutor _openConnection() {

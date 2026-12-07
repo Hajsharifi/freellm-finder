@@ -3261,6 +3261,323 @@ class CustomProvidersCompanion extends UpdateCompanion<CustomProviderRow> {
   }
 }
 
+class $CapabilityResultsTable extends CapabilityResults
+    with TableInfo<$CapabilityResultsTable, CapabilityResultRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CapabilityResultsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _rowIdMeta = const VerificationMeta('rowId');
+  @override
+  late final GeneratedColumn<String> rowId = GeneratedColumn<String>(
+      'row_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _capabilityMeta =
+      const VerificationMeta('capability');
+  @override
+  late final GeneratedColumn<String> capability = GeneratedColumn<String>(
+      'capability', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _okMeta = const VerificationMeta('ok');
+  @override
+  late final GeneratedColumn<bool> ok = GeneratedColumn<bool>(
+      'ok', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: true,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("ok" IN (0, 1))'));
+  static const VerificationMeta _probedAtMeta =
+      const VerificationMeta('probedAt');
+  @override
+  late final GeneratedColumn<DateTime> probedAt = GeneratedColumn<DateTime>(
+      'probed_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _detailMeta = const VerificationMeta('detail');
+  @override
+  late final GeneratedColumn<String> detail = GeneratedColumn<String>(
+      'detail', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [rowId, capability, ok, probedAt, detail];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'capability_results';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<CapabilityResultRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('row_id')) {
+      context.handle(
+          _rowIdMeta, rowId.isAcceptableOrUnknown(data['row_id']!, _rowIdMeta));
+    } else if (isInserting) {
+      context.missing(_rowIdMeta);
+    }
+    if (data.containsKey('capability')) {
+      context.handle(
+          _capabilityMeta,
+          capability.isAcceptableOrUnknown(
+              data['capability']!, _capabilityMeta));
+    } else if (isInserting) {
+      context.missing(_capabilityMeta);
+    }
+    if (data.containsKey('ok')) {
+      context.handle(_okMeta, ok.isAcceptableOrUnknown(data['ok']!, _okMeta));
+    } else if (isInserting) {
+      context.missing(_okMeta);
+    }
+    if (data.containsKey('probed_at')) {
+      context.handle(_probedAtMeta,
+          probedAt.isAcceptableOrUnknown(data['probed_at']!, _probedAtMeta));
+    } else if (isInserting) {
+      context.missing(_probedAtMeta);
+    }
+    if (data.containsKey('detail')) {
+      context.handle(_detailMeta,
+          detail.isAcceptableOrUnknown(data['detail']!, _detailMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {rowId, capability};
+  @override
+  CapabilityResultRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CapabilityResultRow(
+      rowId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}row_id'])!,
+      capability: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}capability'])!,
+      ok: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}ok'])!,
+      probedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}probed_at'])!,
+      detail: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}detail']),
+    );
+  }
+
+  @override
+  $CapabilityResultsTable createAlias(String alias) {
+    return $CapabilityResultsTable(attachedDatabase, alias);
+  }
+}
+
+class CapabilityResultRow extends DataClass
+    implements Insertable<CapabilityResultRow> {
+  final String rowId;
+  final String capability;
+  final bool ok;
+  final DateTime probedAt;
+
+  /// A short Persian reason, set when the capability is missing.
+  final String? detail;
+  const CapabilityResultRow(
+      {required this.rowId,
+      required this.capability,
+      required this.ok,
+      required this.probedAt,
+      this.detail});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['row_id'] = Variable<String>(rowId);
+    map['capability'] = Variable<String>(capability);
+    map['ok'] = Variable<bool>(ok);
+    map['probed_at'] = Variable<DateTime>(probedAt);
+    if (!nullToAbsent || detail != null) {
+      map['detail'] = Variable<String>(detail);
+    }
+    return map;
+  }
+
+  CapabilityResultsCompanion toCompanion(bool nullToAbsent) {
+    return CapabilityResultsCompanion(
+      rowId: Value(rowId),
+      capability: Value(capability),
+      ok: Value(ok),
+      probedAt: Value(probedAt),
+      detail:
+          detail == null && nullToAbsent ? const Value.absent() : Value(detail),
+    );
+  }
+
+  factory CapabilityResultRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CapabilityResultRow(
+      rowId: serializer.fromJson<String>(json['rowId']),
+      capability: serializer.fromJson<String>(json['capability']),
+      ok: serializer.fromJson<bool>(json['ok']),
+      probedAt: serializer.fromJson<DateTime>(json['probedAt']),
+      detail: serializer.fromJson<String?>(json['detail']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'rowId': serializer.toJson<String>(rowId),
+      'capability': serializer.toJson<String>(capability),
+      'ok': serializer.toJson<bool>(ok),
+      'probedAt': serializer.toJson<DateTime>(probedAt),
+      'detail': serializer.toJson<String?>(detail),
+    };
+  }
+
+  CapabilityResultRow copyWith(
+          {String? rowId,
+          String? capability,
+          bool? ok,
+          DateTime? probedAt,
+          Value<String?> detail = const Value.absent()}) =>
+      CapabilityResultRow(
+        rowId: rowId ?? this.rowId,
+        capability: capability ?? this.capability,
+        ok: ok ?? this.ok,
+        probedAt: probedAt ?? this.probedAt,
+        detail: detail.present ? detail.value : this.detail,
+      );
+  CapabilityResultRow copyWithCompanion(CapabilityResultsCompanion data) {
+    return CapabilityResultRow(
+      rowId: data.rowId.present ? data.rowId.value : this.rowId,
+      capability:
+          data.capability.present ? data.capability.value : this.capability,
+      ok: data.ok.present ? data.ok.value : this.ok,
+      probedAt: data.probedAt.present ? data.probedAt.value : this.probedAt,
+      detail: data.detail.present ? data.detail.value : this.detail,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CapabilityResultRow(')
+          ..write('rowId: $rowId, ')
+          ..write('capability: $capability, ')
+          ..write('ok: $ok, ')
+          ..write('probedAt: $probedAt, ')
+          ..write('detail: $detail')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(rowId, capability, ok, probedAt, detail);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CapabilityResultRow &&
+          other.rowId == this.rowId &&
+          other.capability == this.capability &&
+          other.ok == this.ok &&
+          other.probedAt == this.probedAt &&
+          other.detail == this.detail);
+}
+
+class CapabilityResultsCompanion extends UpdateCompanion<CapabilityResultRow> {
+  final Value<String> rowId;
+  final Value<String> capability;
+  final Value<bool> ok;
+  final Value<DateTime> probedAt;
+  final Value<String?> detail;
+  final Value<int> rowid;
+  const CapabilityResultsCompanion({
+    this.rowId = const Value.absent(),
+    this.capability = const Value.absent(),
+    this.ok = const Value.absent(),
+    this.probedAt = const Value.absent(),
+    this.detail = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CapabilityResultsCompanion.insert({
+    required String rowId,
+    required String capability,
+    required bool ok,
+    required DateTime probedAt,
+    this.detail = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : rowId = Value(rowId),
+        capability = Value(capability),
+        ok = Value(ok),
+        probedAt = Value(probedAt);
+  static Insertable<CapabilityResultRow> custom({
+    Expression<String>? rowId,
+    Expression<String>? capability,
+    Expression<bool>? ok,
+    Expression<DateTime>? probedAt,
+    Expression<String>? detail,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (rowId != null) 'row_id': rowId,
+      if (capability != null) 'capability': capability,
+      if (ok != null) 'ok': ok,
+      if (probedAt != null) 'probed_at': probedAt,
+      if (detail != null) 'detail': detail,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CapabilityResultsCompanion copyWith(
+      {Value<String>? rowId,
+      Value<String>? capability,
+      Value<bool>? ok,
+      Value<DateTime>? probedAt,
+      Value<String?>? detail,
+      Value<int>? rowid}) {
+    return CapabilityResultsCompanion(
+      rowId: rowId ?? this.rowId,
+      capability: capability ?? this.capability,
+      ok: ok ?? this.ok,
+      probedAt: probedAt ?? this.probedAt,
+      detail: detail ?? this.detail,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (rowId.present) {
+      map['row_id'] = Variable<String>(rowId.value);
+    }
+    if (capability.present) {
+      map['capability'] = Variable<String>(capability.value);
+    }
+    if (ok.present) {
+      map['ok'] = Variable<bool>(ok.value);
+    }
+    if (probedAt.present) {
+      map['probed_at'] = Variable<DateTime>(probedAt.value);
+    }
+    if (detail.present) {
+      map['detail'] = Variable<String>(detail.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CapabilityResultsCompanion(')
+          ..write('rowId: $rowId, ')
+          ..write('capability: $capability, ')
+          ..write('ok: $ok, ')
+          ..write('probedAt: $probedAt, ')
+          ..write('detail: $detail, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3275,6 +3592,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $ProviderOverridesTable(this);
   late final $CustomProvidersTable customProviders =
       $CustomProvidersTable(this);
+  late final $CapabilityResultsTable capabilityResults =
+      $CapabilityResultsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3288,7 +3607,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         favorites,
         liveModels,
         providerOverrides,
-        customProviders
+        customProviders,
+        capabilityResults
       ];
 }
 
@@ -4966,6 +5286,183 @@ typedef $$CustomProvidersTableProcessedTableManager = ProcessedTableManager<
     ),
     CustomProviderRow,
     PrefetchHooks Function()>;
+typedef $$CapabilityResultsTableCreateCompanionBuilder
+    = CapabilityResultsCompanion Function({
+  required String rowId,
+  required String capability,
+  required bool ok,
+  required DateTime probedAt,
+  Value<String?> detail,
+  Value<int> rowid,
+});
+typedef $$CapabilityResultsTableUpdateCompanionBuilder
+    = CapabilityResultsCompanion Function({
+  Value<String> rowId,
+  Value<String> capability,
+  Value<bool> ok,
+  Value<DateTime> probedAt,
+  Value<String?> detail,
+  Value<int> rowid,
+});
+
+class $$CapabilityResultsTableFilterComposer
+    extends Composer<_$AppDatabase, $CapabilityResultsTable> {
+  $$CapabilityResultsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get rowId => $composableBuilder(
+      column: $table.rowId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get capability => $composableBuilder(
+      column: $table.capability, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get ok => $composableBuilder(
+      column: $table.ok, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get probedAt => $composableBuilder(
+      column: $table.probedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get detail => $composableBuilder(
+      column: $table.detail, builder: (column) => ColumnFilters(column));
+}
+
+class $$CapabilityResultsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CapabilityResultsTable> {
+  $$CapabilityResultsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get rowId => $composableBuilder(
+      column: $table.rowId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get capability => $composableBuilder(
+      column: $table.capability, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get ok => $composableBuilder(
+      column: $table.ok, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get probedAt => $composableBuilder(
+      column: $table.probedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get detail => $composableBuilder(
+      column: $table.detail, builder: (column) => ColumnOrderings(column));
+}
+
+class $$CapabilityResultsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CapabilityResultsTable> {
+  $$CapabilityResultsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get rowId =>
+      $composableBuilder(column: $table.rowId, builder: (column) => column);
+
+  GeneratedColumn<String> get capability => $composableBuilder(
+      column: $table.capability, builder: (column) => column);
+
+  GeneratedColumn<bool> get ok =>
+      $composableBuilder(column: $table.ok, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get probedAt =>
+      $composableBuilder(column: $table.probedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get detail =>
+      $composableBuilder(column: $table.detail, builder: (column) => column);
+}
+
+class $$CapabilityResultsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $CapabilityResultsTable,
+    CapabilityResultRow,
+    $$CapabilityResultsTableFilterComposer,
+    $$CapabilityResultsTableOrderingComposer,
+    $$CapabilityResultsTableAnnotationComposer,
+    $$CapabilityResultsTableCreateCompanionBuilder,
+    $$CapabilityResultsTableUpdateCompanionBuilder,
+    (
+      CapabilityResultRow,
+      BaseReferences<_$AppDatabase, $CapabilityResultsTable,
+          CapabilityResultRow>
+    ),
+    CapabilityResultRow,
+    PrefetchHooks Function()> {
+  $$CapabilityResultsTableTableManager(
+      _$AppDatabase db, $CapabilityResultsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CapabilityResultsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CapabilityResultsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CapabilityResultsTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> rowId = const Value.absent(),
+            Value<String> capability = const Value.absent(),
+            Value<bool> ok = const Value.absent(),
+            Value<DateTime> probedAt = const Value.absent(),
+            Value<String?> detail = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              CapabilityResultsCompanion(
+            rowId: rowId,
+            capability: capability,
+            ok: ok,
+            probedAt: probedAt,
+            detail: detail,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String rowId,
+            required String capability,
+            required bool ok,
+            required DateTime probedAt,
+            Value<String?> detail = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              CapabilityResultsCompanion.insert(
+            rowId: rowId,
+            capability: capability,
+            ok: ok,
+            probedAt: probedAt,
+            detail: detail,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$CapabilityResultsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $CapabilityResultsTable,
+    CapabilityResultRow,
+    $$CapabilityResultsTableFilterComposer,
+    $$CapabilityResultsTableOrderingComposer,
+    $$CapabilityResultsTableAnnotationComposer,
+    $$CapabilityResultsTableCreateCompanionBuilder,
+    $$CapabilityResultsTableUpdateCompanionBuilder,
+    (
+      CapabilityResultRow,
+      BaseReferences<_$AppDatabase, $CapabilityResultsTable,
+          CapabilityResultRow>
+    ),
+    CapabilityResultRow,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4987,4 +5484,6 @@ class $AppDatabaseManager {
       $$ProviderOverridesTableTableManager(_db, _db.providerOverrides);
   $$CustomProvidersTableTableManager get customProviders =>
       $$CustomProvidersTableTableManager(_db, _db.customProviders);
+  $$CapabilityResultsTableTableManager get capabilityResults =>
+      $$CapabilityResultsTableTableManager(_db, _db.capabilityResults);
 }
