@@ -216,7 +216,7 @@ class _CompareTable extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: DataTable(
           headingRowColor: WidgetStatePropertyAll(
-              theme.colorScheme.surfaceContainerHighest.withOpacity(0.4)),
+              theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4)),
           columns: [
             const DataColumn(label: Text('')),
             for (final model in models)

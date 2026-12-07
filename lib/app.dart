@@ -149,7 +149,7 @@ ThemeData buildAppTheme([Brightness brightness = Brightness.light]) {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: scheme.surfaceContainerHighest.withOpacity(0.45),
+      fillColor: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
@@ -164,7 +164,7 @@ ThemeData buildAppTheme([Brightness brightness = Brightness.light]) {
         borderSide: BorderSide(color: scheme.primary, width: 1.5),
       ),
     ),
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       elevation: 0,
       color: scheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

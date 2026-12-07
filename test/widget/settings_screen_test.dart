@@ -84,7 +84,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
-      find.text(StringsFa.about),
+      find.text(appVersion),
       200,
       scrollable: find.byType(Scrollable).first,
     );

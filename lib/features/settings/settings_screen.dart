@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:freellm_finder/app_version.dart';
+import 'package:freellm_finder/data/data_wipe.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/network/doh_settings.dart';
 import 'package:freellm_finder/network/proxy_settings.dart';
@@ -39,27 +40,25 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           Card(
-            child: Column(
-              children: [
-                RadioListTile<ThemeMode>(
-                  title: const Text(StringsFa.themeSystem),
-                  value: ThemeMode.system,
-                  groupValue: themeMode,
-                  onChanged: (value) => _set(ref, value),
-                ),
-                RadioListTile<ThemeMode>(
-                  title: const Text(StringsFa.themeLight),
-                  value: ThemeMode.light,
-                  groupValue: themeMode,
-                  onChanged: (value) => _set(ref, value),
-                ),
-                RadioListTile<ThemeMode>(
-                  title: const Text(StringsFa.themeDark),
-                  value: ThemeMode.dark,
-                  groupValue: themeMode,
-                  onChanged: (value) => _set(ref, value),
-                ),
-              ],
+            child: RadioGroup<ThemeMode>(
+              groupValue: themeMode,
+              onChanged: (value) => _set(ref, value),
+              child: const Column(
+                children: [
+                  RadioListTile<ThemeMode>(
+                    title: Text(StringsFa.themeSystem),
+                    value: ThemeMode.system,
+                  ),
+                  RadioListTile<ThemeMode>(
+                    title: Text(StringsFa.themeLight),
+                    value: ThemeMode.light,
+                  ),
+                  RadioListTile<ThemeMode>(
+                    title: Text(StringsFa.themeDark),
+                    value: ThemeMode.dark,
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 24),
@@ -150,6 +149,12 @@ class SettingsScreen extends ConsumerWidget {
                     '${StringsFa.maskingThresholdValue(maskingLength)}',
                   ),
                   onTap: () => _editMaskingThreshold(context, ref),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.delete_forever_outlined),
+                  title: const Text(StringsFa.deleteAllData),
+                  subtitle: const Text(StringsFa.deleteAllDataSubtitle),
+                  onTap: () => _confirmDeleteAll(context, ref),
                 ),
               ],
             ),
@@ -409,6 +414,87 @@ class SettingsScreen extends ConsumerWidget {
     final parsed = int.tryParse(value?.trim() ?? '');
     if (parsed == null) return;
     await ref.read(redactionSettingsProvider.notifier).setMinLength(parsed);
+  }
+
+  /// Asks what a wipe would remove, then does it only on a ticked confirmation.
+  ///
+  /// The preview is the honest part: the user reads the numbers of what is
+  /// about to be deleted before they press the button that deletes it.
+  static Future<void> _confirmDeleteAll(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (dialogContext, setDialogState) {
+            var confirmed = false;
+            return FutureBuilder<DataWipeReport>(
+              future: ref.read(dataWipeServiceProvider).preview(),
+              builder: (builderContext, snapshot) {
+                final report = snapshot.data;
+                return AlertDialog(
+                  title: const Text(StringsFa.deleteAllData),
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(StringsFa.deleteAllDataWarning),
+                      const SizedBox(height: 8),
+                      if (report == null)
+                        const LinearProgressIndicator()
+                      else
+                        Text(describeWipe(report)),
+                      const SizedBox(height: 12),
+                      CheckboxListTile(
+                        value: confirmed,
+                        onChanged: (value) =>
+                            setDialogState(() => confirmed = value ?? false),
+                        title: const Text(StringsFa.deleteAllDataConfirm),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ],
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(),
+                      child: const Text(StringsFa.cancel),
+                    ),
+                    FilledButton(
+                      onPressed: !confirmed
+                          ? null
+                          : () async {
+                              Navigator.of(dialogContext).pop();
+                              await _deleteAll(context, ref);
+                            },
+                      child: const Text(StringsFa.deleteAllData),
+                    ),
+                  ],
+                );
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  static Future<void> _deleteAll(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final report = await ref.read(dataWipeServiceProvider).run();
+    // The dashboard and every list read their numbers once: after a wipe
+    // those numbers are all zero, so they are invalidated.
+    ref.invalidate(savedKeyCountProvider);
+    ref.invalidate(lastProbeProvider);
+    ref.invalidate(liveModelCountProvider);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(StringsFa.deleteAllDataDone(report.total))),
+      );
+    }
   }
 
   static Future<void> _openRepo(WidgetRef ref) async {

@@ -7,6 +7,7 @@ import 'package:drift/drift.dart' show OrderingMode, OrderingTerm;
 import 'package:flutter/services.dart' show rootBundle;
 
 import 'package:freellm_finder/data/catalog_diff.dart';
+import 'package:freellm_finder/data/data_wipe.dart';
 import 'package:freellm_finder/data/usage_samples.dart';
 import 'package:freellm_finder/features/home/filter_store.dart';
 import 'package:freellm_finder/utils/usage_stats.dart';
@@ -113,6 +114,20 @@ final providerHealthProvider =
 final filterProvider =
     StateNotifierProvider<FilterNotifier, ModelFilter>((ref) {
   return FilterNotifier(ref.watch(filterStoreProvider));
+});
+
+/// Whether the keys screen is behind the biometric lock.
+///
+/// The lock starts closed on purpose: the keys the user came to check are the
+/// last thing that should be visible to whoever is holding the phone.
+final keysLockedProvider = StateProvider<bool>((ref) => true);
+
+/// Deletes everything the app stores on the device.
+final dataWipeServiceProvider = Provider<DataWipeService>((ref) {
+  return DataWipeService(
+    db: ref.watch(databaseProvider),
+    keys: ref.watch(keyStoreProvider),
+  );
 });
 
 /// Remembers the home filter between app runs.

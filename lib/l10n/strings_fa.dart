@@ -288,6 +288,39 @@ class StringsFa {
   /// The label of the usage page in the "more" screen.
   static const usageStats = 'آمار مصرف';
 
+  // --- حریم خصوصی و امنیت (E1-E8) ---
+
+  /// The label of the delete-everything button.
+  static const deleteAllData = 'پاک‌کردن کامل داده‌ها';
+
+  /// The explanation of the delete-everything button.
+  static const deleteAllDataSubtitle =
+      'کلیدها، تاریخچه، مدل‌های زنده و کاتالوگ ذخیره‌شده';
+
+  /// The warning the confirmation shows before the delete.
+  static const deleteAllDataWarning =
+      'این کار همهٔ داده‌های ذخیره‌شدهٔ اپ را حذف می‌کند و برگرداندنی نیست.';
+
+  /// The checkbox the user ticks before the delete can run.
+  static const deleteAllDataConfirm = 'مطمئنم، همه را حذف کن';
+
+  /// The message after a successful delete, with the number of rows removed.
+  static String deleteAllDataDone(int rows) => '$rows ردیف حذف شد';
+
+  /// The label of the biometric lock of the keys screen.
+  static const biometricLock = 'قفل بیومتریک صفحهٔ کلیدها';
+
+  /// The explanation of the biometric lock.
+  static const biometricLockSubtitle =
+      'برای دیدن و ویرایش کلیدها، اثر انگشت یا چهره لازم است';
+
+  /// The label of the button that asks for the biometric check.
+  static const biometricUnlock = 'باز کردن قفل';
+
+  /// The message when the device has no biometric enrolled.
+  static const biometricUnavailable =
+      'این دستگاه اثر‌انگشت یا چهرهٔ ثبت‌شده ندارد';
+
   /// The subtitle of the usage entry of the "more" screen.
   static const usageSubtitle =
       'درخواست‌ها و توکن‌های ساختن‌شده، به‌ازای هر کلید';

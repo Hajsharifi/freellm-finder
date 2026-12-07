@@ -7,6 +7,7 @@ import 'package:freellm_finder/app.dart';
 import 'package:freellm_finder/data/catalog_repository.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/features/keys/keys_screen.dart';
+import 'package:freellm_finder/keys/biometric_gate.dart';
 import 'package:freellm_finder/keys/key_store.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/providers.dart';
@@ -88,6 +89,9 @@ Widget _keysApp(
       ),
       keyStoreProvider.overrideWithValue(store),
       externalUrlLauncherProvider.overrideWithValue((_) async => true),
+      // The lock is closed on purpose in the app; these tests read the list,
+      // so they start with it open. The lock itself is tested separately.
+      keysLockedProvider.overrideWith((ref) => false),
     ],
     child: MaterialApp(
       theme: buildAppTheme(),
@@ -239,6 +243,7 @@ void main() {
           catalogProvider.overrideWith((ref) => Stream.value(_snapshot())),
           keyStoreProvider.overrideWithValue(store),
           externalUrlLauncherProvider.overrideWithValue((_) async => true),
+          keysLockedProvider.overrideWith((ref) => false),
         ],
         child: const FreeLlmFinderApp(),
       ),
@@ -250,5 +255,96 @@ void main() {
 
     expect(find.text(StringsFa.apiKeys), findsOneWidget);
     expect(find.text('Gemini'), findsOneWidget);
+  });
+
+  testWidgets('the keys screen starts behind the biometric lock',
+      (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          catalogProvider.overrideWith((ref) => Stream.value(_snapshot())),
+          keyStoreProvider.overrideWithValue(FakeKeyStore()),
+          externalUrlLauncherProvider.overrideWithValue((_) async => true),
+          // The device has a biometric, so the lock is on and the list is
+          // hidden until the check passes.
+          biometricGateProvider.overrideWithValue(
+            BiometricGate(
+              availability: () async => true,
+              prompt: () async => false,
+            ),
+          ),
+        ],
+        child: const FreeLlmFinderApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(StringsFa.keysShort));
+    await tester.pumpAndSettle();
+
+    expect(find.text(StringsFa.biometricLock), findsOneWidget);
+    expect(find.text('Gemini'), findsNothing);
+  });
+
+  testWidgets('a passing biometric check opens the list', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          catalogProvider.overrideWith((ref) => Stream.value(_snapshot())),
+          keyStoreProvider.overrideWithValue(FakeKeyStore()),
+          externalUrlLauncherProvider.overrideWithValue((_) async => true),
+          biometricGateProvider.overrideWithValue(
+            BiometricGate(
+              availability: () async => true,
+              prompt: () async => true,
+            ),
+          ),
+        ],
+        child: const FreeLlmFinderApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(StringsFa.keysShort));
+    await tester.pumpAndSettle();
+
+    expect(find.text(StringsFa.biometricLock), findsOneWidget);
+    await tester.tap(find.text(StringsFa.biometricUnlock));
+    await tester.pumpAndSettle();
+
+    expect(find.text(StringsFa.biometricLock), findsNothing);
+    expect(find.text('Gemini'), findsOneWidget);
+  });
+
+  testWidgets('a device without a biometric never locks the keys',
+      (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          catalogProvider.overrideWith((ref) => Stream.value(_snapshot())),
+          keyStoreProvider.overrideWithValue(FakeKeyStore()),
+          externalUrlLauncherProvider.overrideWithValue((_) async => true),
+          biometricGateProvider.overrideWithValue(
+            BiometricGate(
+              availability: () async => false,
+              prompt: () async => false,
+            ),
+          ),
+        ],
+        child: const FreeLlmFinderApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(StringsFa.keysShort));
+    await tester.pumpAndSettle();
+
+    // One tap answers the check, and a device with no biometric says yes to
+    // it: nothing to check means nothing to lock.
+    await tester.tap(find.text(StringsFa.biometricUnlock));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Gemini'), findsOneWidget);
+    expect(find.text(StringsFa.biometricLock), findsNothing);
   });
 }
