@@ -1,20 +1,20 @@
 {
-  "catalog_updated_at": "2026-12-01",
-  "generated_at": "2026-12-01",
+  "catalog_updated_at": "2026-12-24",
+  "generated_at": "2026-12-24",
   "dashboard_url": "https://freellm.net/free-llm-api-status",
   "summary": {
     "total_providers": 23,
     "operational": 23,
     "degraded": 0,
     "offline": 0,
-    "total_free_models": 294
+    "total_free_models": 301
   },
   "providers": [
     {
       "provider": "NVIDIA NIM",
       "slug": "nvidia-nim",
       "status": "Operational",
-      "free_models_count": 82,
+      "free_models_count": 83,
       "max_context": 1048576,
       "verified_protocols": [
         "OpenAI Chat Completions"
@@ -27,7 +27,7 @@
       "provider": "ModelScope",
       "slug": "modelscope",
       "status": "Operational",
-      "free_models_count": 33,
+      "free_models_count": 35,
       "max_context": 1000000,
       "verified_protocols": [
         "OpenAI Chat Completions",
@@ -38,10 +38,24 @@
       "api_key_url": "https://modelscope.cn/my/myaccesstoken"
     },
     {
+      "provider": "OpenRouter",
+      "slug": "openrouter",
+      "status": "Operational",
+      "free_models_count": 26,
+      "max_context": 1048576,
+      "verified_protocols": [
+        "OpenAI Chat Completions",
+        "OpenAI Responses"
+      ],
+      "tagline": "Single API key for 300+ models from every major lab.",
+      "base_url": "https://openrouter.ai/api/v1",
+      "api_key_url": "https://openrouter.ai/workspaces/default/keys"
+    },
+    {
       "provider": "Cloudflare Workers AI",
       "slug": "cloudflare-workers-ai",
       "status": "Operational",
-      "free_models_count": 24,
+      "free_models_count": 25,
       "max_context": 256000,
       "verified_protocols": [
         "Cloudflare Workers AI native run",
@@ -55,8 +69,8 @@
       "provider": "OpenCode Zen",
       "slug": "opencode",
       "status": "Operational",
-      "free_models_count": 22,
-      "max_context": 1048576,
+      "free_models_count": 20,
+      "max_context": 4194304,
       "verified_protocols": [
         "OpenAI Chat Completions"
       ],
@@ -65,24 +79,10 @@
       "api_key_url": "https://opencode.ai/auth"
     },
     {
-      "provider": "OpenRouter",
-      "slug": "openrouter",
-      "status": "Operational",
-      "free_models_count": 20,
-      "max_context": 1048576,
-      "verified_protocols": [
-        "OpenAI Chat Completions",
-        "OpenAI Responses"
-      ],
-      "tagline": "Single API key for 300+ models from every major lab.",
-      "base_url": "https://openrouter.ai/api/v1",
-      "api_key_url": "https://openrouter.ai/workspaces/default/keys"
-    },
-    {
       "provider": "Kilo Code",
       "slug": "kilo-code",
       "status": "Operational",
-      "free_models_count": 18,
+      "free_models_count": 16,
       "max_context": 1000000,
       "verified_protocols": [
         "OpenAI SDK-compatible (Chat Completions)"
@@ -95,13 +95,13 @@
       "provider": "Google Gemini",
       "slug": "google-gemini",
       "status": "Operational",
-      "free_models_count": 14,
+      "free_models_count": 15,
       "max_context": 1048576,
       "verified_protocols": [
         "Google Gemini native generateContent",
         "OpenAI Chat Completions"
       ],
-      "tagline": "Google's generous free tier \u2014 1M context, multimodal, 500 RPD.",
+      "tagline": "Google AI Studio free tier \u2014 1M context, native multimodal, no credit card.",
       "base_url": "https://generativelanguage.googleapis.com/v1beta",
       "api_key_url": "https://aistudio.google.com/app/apikey"
     },
@@ -114,7 +114,7 @@
       "verified_protocols": [
         "OpenAI Chat Completions"
       ],
-      "tagline": "Free GPT-4o-mini access \u2014 rare OpenAI model on a free tier.",
+      "tagline": "Free OpenAI-compatible API hosting GPT-OSS, DeepSeek, Codestral & Mistral.",
       "base_url": "https://api.llm7.io/v1",
       "api_key_url": "https://token.llm7.io"
     },
@@ -199,19 +199,6 @@
       "api_key_url": "https://www.aionlabs.ai/app/api-keys/"
     },
     {
-      "provider": "Gonka Broker",
-      "slug": "gonka-broker",
-      "status": "Operational",
-      "free_models_count": 4,
-      "max_context": 400000,
-      "verified_protocols": [
-        "OpenAI Compatible"
-      ],
-      "tagline": "",
-      "base_url": "https://proxy.gonkabroker.com/v1",
-      "api_key_url": "https://app.gonkabroker.com/signup"
-    },
-    {
       "provider": "Z AI (Zhipu AI)",
       "slug": "z-ai-zhipu-ai",
       "status": "Operational",
@@ -223,6 +210,19 @@
       "tagline": "Zhipu GLM-4.7-Flash \u2014 200K context, no credit card, 1 concurrent request.",
       "base_url": "https://open.bigmodel.cn/api/paas/v4",
       "api_key_url": "https://open.bigmodel.cn/usercenter/apikeys"
+    },
+    {
+      "provider": "Gonka Broker",
+      "slug": "gonka-broker",
+      "status": "Operational",
+      "free_models_count": 4,
+      "max_context": 400000,
+      "verified_protocols": [
+        "OpenAI Compatible"
+      ],
+      "tagline": "",
+      "base_url": "https://proxy.gonkabroker.com/v1",
+      "api_key_url": "https://app.gonkabroker.com/signup"
     },
     {
       "provider": "Perch AI",
@@ -247,7 +247,7 @@
         "OpenAI SDK-compatible (Chat Completions)"
       ],
       "tagline": "Community-powered AI \u2014 DeepSeek-R1 and Llama 3.1 70B, no card.",
-      "base_url": "https://api.chutes.ai/v1",
+      "base_url": "https://llm.chutes.ai/v1",
       "api_key_url": "https://chutes.ai/"
     },
     {
@@ -285,7 +285,7 @@
       "verified_protocols": [
         "OpenAI Chat Completions"
       ],
-      "tagline": "China-based free LLM API \u2014 DeepSeek, Qwen, BGE at 1,000 RPM.",
+      "tagline": "Low-latency China & APAC free LLM API \u2014 Qwen, DeepSeek & BGE at up to 1,000 RPM.",
       "base_url": "https://api.siliconflow.cn/v1",
       "api_key_url": "https://cloud.siliconflow.cn/account/ak"
     },
