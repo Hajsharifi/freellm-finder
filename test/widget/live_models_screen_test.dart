@@ -19,6 +19,9 @@ import 'package:freellm_finder/providers.dart';
 import '../support/sqlite_test_config.dart';
 
 class _FakeAllKeys implements AllKeysProbeService {
+  @override
+  int get providerConcurrency => 6;
+
   _FakeAllKeys(this.result);
 
   final AllKeysResult result;
@@ -31,6 +34,7 @@ class _FakeAllKeys implements AllKeysProbeService {
     required List<ProviderInfo> providers,
     required List<FreeModel> catalog,
     void Function(AllKeysProgress progress)? onProgress,
+    void Function(AllKeysResult partial)? onPartialResult,
     bool Function()? isCancelled,
   }) async {
     lastProviders = providers;

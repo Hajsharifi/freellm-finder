@@ -47,6 +47,9 @@ Future<ProbeResult> sendProbeRequest({
             contentType: Headers.jsonContentType,
             responseType: ResponseType.json,
             validateStatus: (_) => true,
+            connectTimeout: timeout > const Duration(seconds: 6)
+                ? const Duration(seconds: 6)
+                : timeout,
             sendTimeout: timeout,
             receiveTimeout: timeout,
           ),

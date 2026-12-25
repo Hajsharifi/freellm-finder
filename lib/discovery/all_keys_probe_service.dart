@@ -6,6 +6,7 @@ import 'package:freellm_finder/discovery/model_discovery_service.dart';
 import 'package:freellm_finder/discovery/model_probe.dart';
 import 'package:freellm_finder/keys/key_store.dart';
 import 'package:freellm_finder/probe/probe_adapter.dart';
+import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/probe/probe_auth.dart';
 
 /// Progress of an all-keys run.
@@ -50,9 +51,9 @@ class LiveModelResult {
 
   /// The position of this model in the run, one-based.
   ///
-  /// The all-keys run probes one model at a time, so the first answered model
-  /// is the one with the smallest order. Zero when the order is unknown (a
-  /// result assembled by hand).
+  /// Providers run in parallel, so this is the completion order: the first
+  /// answered model is the one with the smallest order. Zero when the order
+  /// is unknown (a result assembled by hand).
   final int probeOrder;
 }
 
@@ -110,23 +111,43 @@ class AllKeysResult {
 }
 
 /// Discovers and probes every model for every provider with a saved key.
+///
+/// Providers run in parallel (bounded by [providerConcurrency]) because with
+/// dozens of saved keys a serial run keeps the user waiting for every slow or
+/// unreachable provider in turn. Models inside one provider stay serial, so a
+/// provider never sees a burst from this app and a `429` still stops its
+/// batch. Models are probed best-ranked first, so the first answer is a good
+/// one and the custom-provider cap keeps the strongest models.
 class AllKeysProbeService {
   AllKeysProbeService({
     required ModelDiscoveryService discovery,
     required ModelProbe probe,
     required KeyStore keys,
-  })  : _discovery = discovery,
-        _probe = probe,
-        _keys = keys;
+    this.providerConcurrency = 6,
+  }) : _discovery = discovery,
+       _probe = probe,
+       _keys = keys;
 
   final ModelDiscoveryService _discovery;
   final ModelProbe _probe;
   final KeyStore _keys;
 
+  /// How many providers are discovered/probed at the same time.
+  final int providerConcurrency;
+
+  /// Consecutive unreachable answers after which a provider batch stops.
+  ///
+  /// A provider that times out or refuses the connection three models in a
+  /// row is unreachable from this network; probing its remaining models only
+  /// repeats the same wait. The batch is marked [ProviderDiscoveryResult
+  /// .stoppedEarly], exactly like a rate limit.
+  static const int unreachableStreakLimit = 3;
+
   Future<AllKeysResult> run({
     required List<ProviderInfo> providers,
     required List<FreeModel> catalog,
     void Function(AllKeysProgress progress)? onProgress,
+    void Function(AllKeysResult partial)? onPartialResult,
     bool Function()? isCancelled,
   }) async {
     final keysBySlug = <String, String>{};
@@ -145,12 +166,28 @@ class AllKeysProbeService {
         )
         .toList();
 
-    final providerResults = <ProviderDiscoveryResult>[];
+    // Results keep the input provider order no matter which provider
+    // finishes first, so the report is stable between runs.
+    final providerResults = List<ProviderDiscoveryResult?>.filled(
+      withKeys.length,
+      null,
+    );
     final live = <LiveModelResult>[];
     var probedCount = 0;
+    var nextProvider = 0;
 
-    for (var p = 0; p < withKeys.length; p++) {
-      if (isCancelled?.call() ?? false) break;
+    AllKeysResult snapshot() {
+      final done = providerResults.whereType<ProviderDiscoveryResult>();
+      final sortedLive = List<LiveModelResult>.of(live)
+        ..sort((a, b) => b.rank.score.compareTo(a.rank.score));
+      return AllKeysResult(
+        providers: done.toList(),
+        liveModels: sortedLive,
+        firstAnswered: live.isEmpty ? null : live.first,
+      );
+    }
+
+    Future<void> runProvider(int p) async {
       final provider = withKeys[p];
       final auth = ProbeAuth.forProvider(provider, keysBySlug[provider.slug]);
 
@@ -160,18 +197,36 @@ class AllKeysProbeService {
       final discovery = await _discovery.discover(provider, auth);
       final offered = uniqueDiscoveredModels(discovery.models);
 
+      // Best-ranked first: the first answer is the auto-pick, and the
+      // custom-provider cap then keeps the strongest models instead of
+      // whichever ten the provider happened to list first.
+      final ranked =
+          offered
+              .map(
+                (model) => (
+                  model: model,
+                  rank: rankModel(
+                    model.id,
+                    catalogScore: catalogScoreFor(model.id, catalog),
+                  ),
+                ),
+              )
+              .toList()
+            ..sort((a, b) => b.rank.score.compareTo(a.rank.score));
+
       // A custom provider may expose hundreds of models, so its batch is
       // capped just like the single-provider custom test.
       final selected = provider.isCustom
-          ? offered.take(customProviderMaxModels).toList()
-          : offered;
+          ? ranked.take(customProviderMaxModels).toList()
+          : ranked;
 
       final models = <LiveModelResult>[];
       var stoppedEarly = false;
+      var unreachableStreak = 0;
 
       for (var m = 0; m < selected.length; m++) {
         if (isCancelled?.call() ?? false) break;
-        final discovered = selected[m];
+        final discovered = selected[m].model;
         onProgress?.call(
           AllKeysProgress(
             providerIndex: p,
@@ -189,16 +244,12 @@ class AllKeysProbeService {
           auth: auth,
         );
         probedCount++;
-        final rank = rankModel(
-          discovered.id,
-          catalogScore: catalogScoreFor(discovered.id, catalog),
-        );
         final liveModel = LiveModelResult(
           provider: provider,
           modelId: discovered.id,
           result: result,
-          rank: rank,
-          // The order of the run is what the auto-pick is built from: the
+          rank: selected[m].rank,
+          // The order of completion is what the auto-pick is built from: the
           // first model that answered is the one the user can start with.
           probeOrder: probedCount,
         );
@@ -209,30 +260,53 @@ class AllKeysProbeService {
           stoppedEarly = true;
           break;
         }
+
+        if (_isUnreachable(result)) {
+          unreachableStreak++;
+          if (unreachableStreak >= unreachableStreakLimit) {
+            stoppedEarly = true;
+            break;
+          }
+        } else {
+          unreachableStreak = 0;
+        }
       }
 
-      providerResults.add(
-        ProviderDiscoveryResult(
-          provider: provider,
-          discovery: discovery,
-          models: models,
-          stoppedEarly: stoppedEarly,
-          availableModelCount: offered.length,
-          selectedModelCount: selected.length,
-          truncated: offered.length > selected.length,
-        ),
+      providerResults[p] = ProviderDiscoveryResult(
+        provider: provider,
+        discovery: discovery,
+        models: models,
+        stoppedEarly: stoppedEarly,
+        availableModelCount: offered.length,
+        selectedModelCount: selected.length,
+        truncated: offered.length > selected.length,
       );
+      onPartialResult?.call(snapshot());
     }
 
-    // The pick is the first answer of the run, captured while the list is still
-    // in probe order.
-    final firstAnswered = live.isEmpty ? null : live.first;
-    live.sort((a, b) => b.rank.score.compareTo(a.rank.score));
-    return AllKeysResult(
-      providers: providerResults,
-      liveModels: live,
-      firstAnswered: firstAnswered,
-    );
+    Future<void> worker() async {
+      while (nextProvider < withKeys.length) {
+        if (isCancelled?.call() ?? false) return;
+        final p = nextProvider++;
+        await runProvider(p);
+      }
+    }
+
+    final workers = providerConcurrency < 1 ? 1 : providerConcurrency;
+    await Future.wait([
+      for (var i = 0; i < workers && i < withKeys.length; i++) worker(),
+    ]);
+
+    return snapshot();
+  }
+
+  /// Whether [result] means the provider could not be reached at all, as
+  /// opposed to answering with an error about the key or the model.
+  static bool _isUnreachable(ProbeResult result) {
+    return !result.ok &&
+        result.httpStatus == null &&
+        (result.message == StringsFa.probeTimeout ||
+            result.message == StringsFa.probeNetworkError);
   }
 }
 
