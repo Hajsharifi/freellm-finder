@@ -209,7 +209,20 @@ class StringsFa {
   static const exportKeysWarning =
       'کلیدهای API شما به‌صورت متن ساده کپی می‌شوند. آن‌ها را در جای امن '
       'نگه دارید؛ این خروجی پشتیبان نیست و فقط کلید دارد.';
-  static const importBackup = 'ورود از فایل';
+  static const importBackup = 'ورود با چسباندن متن';
+  static const exportEncryptedBackup = 'پشتیبان رمزنگاری‌شده (با همهٔ کلیدها)';
+  static const exportEncryptedBackupSubtitle =
+      'فایل پشتیبان کامل با رمز عبور خودت؛ بدون رمز، کلیدها خوانده نمی‌شوند';
+  static const importFromFile = 'بازیابی از فایل پشتیبان';
+  static const backupPassphrase = 'رمز عبور پشتیبان';
+  static const backupPassphraseConfirm = 'تکرار رمز عبور';
+  static const backupPassphraseHint =
+      'حداقل ۸ نویسه. این رمز جایی ذخیره نمی‌شود؛ اگر فراموشش کنی، پشتیبان '
+      'قابل بازیابی نیست.';
+  static const backupPassphraseMismatch = 'دو رمز یکسان نیستند';
+  static const backupPassphraseTooShort = 'رمز عبور حداقل ۸ نویسه باشد';
+  static const backupSavedToFile = 'فایل پشتیبان ذخیره شد';
+  static const backupWrongPassphrase = 'رمز عبور اشتباه است یا فایل آسیب دیده';
   static const backupError = 'عملیات پشتیبان‌گیری ناموفق بود';
   static const backupCopied = 'در کلیپ‌بورد کپی شد';
   static const importHint = 'JSON پشتیبان یا خروجی کلیدها را اینجا بچسبان';

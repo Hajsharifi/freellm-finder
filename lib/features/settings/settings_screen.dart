@@ -4,7 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:freellm_finder/app_version.dart';
+import 'package:freellm_finder/backup/backup_file.dart';
 import 'package:freellm_finder/backup/backup_preview.dart';
+import 'package:freellm_finder/backup/backup_service.dart';
+import 'package:freellm_finder/backup/encrypted_backup.dart';
 import 'package:freellm_finder/data/data_wipe.dart';
 import 'package:freellm_finder/data/key_audit_repository.dart';
 import 'package:freellm_finder/utils/fa_digits.dart';
@@ -126,6 +129,17 @@ class SettingsScreen extends ConsumerWidget {
                   title: const Text(StringsFa.exportKeys),
                   subtitle: const Text(StringsFa.exportKeysWarning),
                   onTap: () => _confirmExportKeys(context, ref),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.lock_outline),
+                  title: const Text(StringsFa.exportEncryptedBackup),
+                  subtitle: const Text(StringsFa.exportEncryptedBackupSubtitle),
+                  onTap: () => _exportEncrypted(context, ref),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.folder_open_outlined),
+                  title: const Text(StringsFa.importFromFile),
+                  onTap: () => _importFromFile(context, ref),
                 ),
                 ListTile(
                   leading: const Icon(Icons.paste),
@@ -308,6 +322,146 @@ class SettingsScreen extends ConsumerWidget {
           const SnackBar(content: Text(StringsFa.backupError)),
         );
       }
+    }
+  }
+
+  /// Asks for the backup passphrase; with [confirm] it must be typed twice.
+  static Future<String?> _askPassphrase(
+    BuildContext context, {
+    required bool confirm,
+  }) async {
+    var first = '';
+    var second = '';
+    var error = '';
+    final result = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setState) => AlertDialog(
+          title: const Text(StringsFa.backupPassphrase),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(StringsFa.backupPassphraseHint),
+              const SizedBox(height: 12),
+              TextField(
+                obscureText: true,
+                onChanged: (value) => first = value,
+                decoration: const InputDecoration(
+                    labelText: StringsFa.backupPassphrase),
+              ),
+              if (confirm)
+                TextField(
+                  obscureText: true,
+                  onChanged: (value) => second = value,
+                  decoration: const InputDecoration(
+                    labelText: StringsFa.backupPassphraseConfirm,
+                  ),
+                ),
+              if (error.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  error,
+                  style: TextStyle(
+                    color: Theme.of(dialogContext).colorScheme.error,
+                  ),
+                ),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text(StringsFa.cancel),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (first.length < EncryptedBackup.minPassphraseLength) {
+                  setState(() => error = StringsFa.backupPassphraseTooShort);
+                  return;
+                }
+                if (confirm && first != second) {
+                  setState(() => error = StringsFa.backupPassphraseMismatch);
+                  return;
+                }
+                Navigator.of(dialogContext).pop(first);
+              },
+              child: const Text(StringsFa.continueLabel),
+            ),
+          ],
+        ),
+      ),
+    );
+    return result;
+  }
+
+  /// Exports the full backup, keys included, encrypted to a file the user
+  /// picks. The passphrase never leaves this dialog.
+  static Future<void> _exportEncrypted(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final passphrase = await _askPassphrase(context, confirm: true);
+    if (passphrase == null || !context.mounted) return;
+    try {
+      final envelope =
+          await ref.read(backupServiceProvider).exportEncrypted(passphrase);
+      final now = DateTime.now();
+      final stamp = '${now.year}'
+          '${now.month.toString().padLeft(2, '0')}'
+          '${now.day.toString().padLeft(2, '0')}';
+      final saved = await BackupFile.saveTextFile(
+        'freellm-backup-$stamp.json',
+        envelope,
+      );
+      if (saved && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text(StringsFa.backupSavedToFile)),
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text(StringsFa.backupError)),
+        );
+      }
+    }
+  }
+
+  /// Restores a backup file, asking for the passphrase when it is encrypted.
+  static Future<void> _importFromFile(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final service = ref.read(backupServiceProvider);
+    final content = await BackupFile.openTextFile();
+    if (content == null || content.trim().isEmpty) return;
+    try {
+      BackupImportResult? result;
+      if (EncryptedBackup.isEncryptedBackup(content)) {
+        if (!navigator.mounted) return;
+        final passphrase =
+            await _askPassphrase(navigator.context, confirm: false);
+        if (passphrase == null) return;
+        result = await service.importEncrypted(content, passphrase);
+      } else {
+        result = await service.import(content);
+      }
+      final message = result.skippedProviderSlugs.isEmpty
+          ? StringsFa.backupImported(result.probes)
+          : '${StringsFa.backupImported(result.probes)}\n'
+              '${StringsFa.backupKeysSkipped(result.skippedProviderSlugs)}';
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+    } on FormatException {
+      messenger.showSnackBar(
+        const SnackBar(content: Text(StringsFa.backupWrongPassphrase)),
+      );
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text(StringsFa.backupError)),
+      );
     }
   }
 
