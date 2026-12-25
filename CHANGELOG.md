@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.1 (2026-12-25)
+
+- Stable release signing: release builds are now signed with a fixed release
+  key (`android/key.properties`, not committed) instead of a fresh debug key
+  per build. Builds without `key.properties` (CI, other machines) still fall
+  back to the debug key.
+- Because the signature changed, 0.8.1 cannot be installed over 0.8.0 or
+  earlier: export the encrypted backup, uninstall the old version once,
+  install 0.8.1, restore the backup. From 0.8.1 on, updates install directly
+  over the previous version.
+
 ## 0.8.0 (2026-12-25)
 
 - Fixed catalog data sources (dead `freellm.net/status.json`, moved
