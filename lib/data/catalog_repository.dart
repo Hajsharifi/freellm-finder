@@ -33,18 +33,21 @@ class CatalogSnapshot {
 
 /// Refreshes the catalog from the network and caches it in [AppDatabase].
 ///
-/// When the live sources are unavailable the repository degrades gracefully:
-/// it first tries the thin `models.json` fallback, then the bundled
-/// `assets/catalog_snapshot.json` snapshot. In both cases the emitted snapshot
-/// is marked stale and carries a human-readable [CatalogSnapshot.staleReason].
+/// The first source is the project's own catalog API on Altare, which serves
+/// the same snapshot shape as the bundled asset and supports ETag/304, so a
+/// refresh with no catalog change costs one tiny request. When the API is
+/// unavailable the repository degrades gracefully through the live upstream
+/// sources, the thin `models.json` fallback, and finally the bundled
+/// `assets/catalog_snapshot.json` snapshot. Fallback snapshots are marked
+/// stale and carry a human-readable [CatalogSnapshot.staleReason].
 class CatalogRepository {
   CatalogRepository({
     required AppDatabase db,
     required http.Client httpClient,
     Future<String> Function()? snapshotLoader,
-  })  : _db = db,
-        _httpClient = httpClient,
-        _snapshotLoader = snapshotLoader ?? _loadBundledSnapshot;
+  }) : _db = db,
+       _httpClient = httpClient,
+       _snapshotLoader = snapshotLoader ?? _loadBundledSnapshot;
 
   // freellm.net no longer serves /status.json (404 since at least
   // 2026-12-24); the same document is published in the awesome-freellm-apis
@@ -55,12 +58,18 @@ class CatalogRepository {
   static const String modelsJsonUrl =
       'https://raw.githubusercontent.com/open-free-llm-api/free-llm-models/main/data/models.json';
 
+  /// The project's catalog API (Altare). Serves the bundled snapshot shape
+  /// at /catalog with ETag support; freshness is its `sourceUpdatedAt`.
+  static const String catalogApiUrl =
+      'https://freellm-api.go.altare.global/catalog';
+
   static const String _sourceUpdatedAtKey = 'sourceUpdatedAt';
   static const String _isStaleKey = 'isStale';
   static const String _staleReasonKey = 'staleReason';
   static const String _seenModelIdsKey = 'seen_model_ids';
   static const String _newModelIdsKey = 'new_model_ids';
   static const String _previousCatalogKey = 'previous_catalog';
+  static const String _catalogApiEtagKey = 'catalog_api_etag';
 
   /// How many entries the changed-catalog report shows before it folds.
   ///
@@ -94,8 +103,9 @@ class CatalogRepository {
             metaMap[_sourceUpdatedAtKey] ?? '',
           ),
           isStale: metaMap[_isStaleKey] == 'true',
-          staleReason:
-              staleReason == null || staleReason.isEmpty ? null : staleReason,
+          staleReason: staleReason == null || staleReason.isEmpty
+              ? null
+              : staleReason,
         );
       },
     );
@@ -103,6 +113,11 @@ class CatalogRepository {
 
   /// Fetches the live catalog, falling back to cached/asset data on failure.
   Future<CatalogSnapshot> refresh() async {
+    final fromApi = await _tryCatalogApi();
+    if (fromApi != null) {
+      return fromApi;
+    }
+
     final statusBody = await _tryFetch(statusUrl);
     final htmlBody = await _tryFetch(modelsHtmlUrl);
 
@@ -119,8 +134,9 @@ class CatalogRepository {
     // Freshness is the date the source claims for its catalog, never the
     // moment of fetching: a refresh today of a week-old catalog must still
     // read as a week old.
-    final statusUpdatedAt =
-        statusBody == null ? null : StatusJsonSource.parseUpdatedAt(statusBody);
+    final statusUpdatedAt = statusBody == null
+        ? null
+        : StatusJsonSource.parseUpdatedAt(statusBody);
 
     if (statusBody != null && htmlModels != null) {
       final providers = StatusJsonSource.parse(statusBody);
@@ -194,6 +210,72 @@ class CatalogRepository {
       isStale: true,
       staleReason: staleReason,
     );
+  }
+
+  /// Tries the catalog API first. Returns null on any failure so the caller
+  /// falls through to the upstream sources and bundled asset.
+  Future<CatalogSnapshot?> _tryCatalogApi() async {
+    try {
+      final etag = await _getMeta(_catalogApiEtagKey);
+      final response = await _httpClient
+          .get(
+            Uri.parse(catalogApiUrl),
+            headers: <String, String>{
+              if (etag != null && etag.isNotEmpty) 'If-None-Match': etag,
+            },
+          )
+          .timeout(const Duration(seconds: 20));
+
+      if (response.statusCode == 304) {
+        // Unchanged since the last API refresh: the database already holds
+        // exactly this catalog, so keep it and report its stored freshness.
+        final providers = await _readProviders();
+        final models = await _readModels();
+        if (providers.isEmpty || models.isEmpty) {
+          return null;
+        }
+        await _setMeta(_isStaleKey, 'false');
+        await _setMeta(_staleReasonKey, '');
+        return CatalogSnapshot(
+          providers: providers,
+          models: models,
+          sourceUpdatedAt: await _readStoredSourceUpdatedAt(),
+          isStale: false,
+          staleReason: null,
+        );
+      }
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        return null;
+      }
+
+      final data = CatalogSnapshotCodec.decode(response.body);
+      // Same healthy-size guard as the HTML parser: a tiny payload means
+      // something is wrong upstream, so do not replace a good catalog.
+      if (data.providers.isEmpty || data.models.length < minHealthyModelCount) {
+        return null;
+      }
+      final updatedAt = data.sourceUpdatedAt ?? DateTime.now().toUtc();
+      await _writeCatalog(
+        data.providers,
+        data.models,
+        updatedAt,
+        isStale: false,
+        staleReason: null,
+      );
+      final newEtag = response.headers['etag'];
+      if (newEtag != null && newEtag.isNotEmpty) {
+        await _setMeta(_catalogApiEtagKey, newEtag);
+      }
+      return CatalogSnapshot(
+        providers: data.providers,
+        models: data.models,
+        sourceUpdatedAt: data.sourceUpdatedAt,
+        isStale: false,
+        staleReason: null,
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<String?> _tryFetch(String url) async {
@@ -272,8 +354,9 @@ class CatalogRepository {
         final seenIds = seenRaw == null
             ? <String>{}
             : (jsonDecode(seenRaw) as List<dynamic>).cast<String>().toSet();
-        final newIds =
-            seenIds.isEmpty ? <String>{} : currentIds.difference(seenIds);
+        final newIds = seenIds.isEmpty
+            ? <String>{}
+            : currentIds.difference(seenIds);
         await _setMeta(_newModelIdsKey, jsonEncode(newIds.toList()));
         await _setMeta(_seenModelIdsKey, jsonEncode(currentIds.toList()));
       }
@@ -316,21 +399,21 @@ class CatalogRepository {
   }
 
   /// Forgets the remembered catalog, as part of "delete all data".
-  Future<void> clearCatalogMemory() => (_db.delete(_db.meta)
-        ..where((table) => table.key.equals(_previousCatalogKey)))
-      .go();
+  Future<void> clearCatalogMemory() => (_db.delete(
+    _db.meta,
+  )..where((table) => table.key.equals(_previousCatalogKey))).go();
 
   Future<String?> _getMeta(String key) async {
-    final row = await (_db.select(_db.meta)
-          ..where((table) => table.key.equals(key)))
-        .getSingleOrNull();
+    final row = await (_db.select(
+      _db.meta,
+    )..where((table) => table.key.equals(key))).getSingleOrNull();
     return row?.value;
   }
 
   Future<void> _setMeta(String key, String value) {
-    return _db.into(_db.meta).insertOnConflictUpdate(
-          MetaCompanion.insert(key: key, value: value),
-        );
+    return _db
+        .into(_db.meta)
+        .insertOnConflictUpdate(MetaCompanion.insert(key: key, value: value));
   }
 
   Future<DateTime?> _readStoredSourceUpdatedAt() async {
@@ -355,8 +438,8 @@ class CatalogRepository {
       apiKeyUrl: row.apiKeyUrl,
       status: row.status,
       freeModelsCount: row.freeModelsCount,
-      verifiedProtocols:
-          (jsonDecode(row.verifiedProtocols) as List<dynamic>).cast<String>(),
+      verifiedProtocols: (jsonDecode(row.verifiedProtocols) as List<dynamic>)
+          .cast<String>(),
     );
   }
 
@@ -369,8 +452,9 @@ class CatalogRepository {
       detailPath: row.detailPath,
       score: row.score,
       contextTokens: row.contextTokens,
-      modalities:
-          (jsonDecode(row.modalities) as List<dynamic>).cast<String>().toSet(),
+      modalities: (jsonDecode(row.modalities) as List<dynamic>)
+          .cast<String>()
+          .toSet(),
       rateLimitText: row.rateLimitText,
       noCreditCard: row.noCreditCard,
       verified: row.verified,
