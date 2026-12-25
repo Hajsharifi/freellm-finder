@@ -26,6 +26,9 @@ import '../support/sqlite_test_config.dart';
 
 /// An [AllKeysProbeService] that records the runs it was asked for.
 class _FakeAllKeys implements AllKeysProbeService {
+  @override
+  int get providerConcurrency => 6;
+
   int runCount = 0;
   List<ProviderInfo> lastProviders = const [];
 
@@ -34,6 +37,7 @@ class _FakeAllKeys implements AllKeysProbeService {
     required List<ProviderInfo> providers,
     required List<FreeModel> catalog,
     void Function(AllKeysProgress progress)? onProgress,
+    void Function(AllKeysResult partial)? onPartialResult,
     bool Function()? isCancelled,
   }) async {
     runCount++;

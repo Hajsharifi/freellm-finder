@@ -39,9 +39,9 @@ class DiscoveryResult {
 class ModelDiscoveryService {
   ModelDiscoveryService({
     required Dio dio,
-    Duration timeout = const Duration(seconds: 20),
-  })  : _dio = dio,
-        _timeout = timeout;
+    Duration timeout = const Duration(seconds: 10),
+  }) : _dio = dio,
+       _timeout = timeout;
 
   final Dio _dio;
   final Duration _timeout;
@@ -126,8 +126,9 @@ class ModelDiscoveryService {
     final url = joinProbeUrl(baseUrl, '/models');
     final uri = auth.isAnonymous
         ? Uri.parse(url)
-        : Uri.parse(url)
-            .replace(queryParameters: <String, String>{'key': auth.apiKey});
+        : Uri.parse(
+            url,
+          ).replace(queryParameters: <String, String>{'key': auth.apiKey});
     final response = await _get(uri.toString());
     final status = response.statusCode ?? 0;
     if (status < 200 || status >= 300) {
@@ -202,16 +203,14 @@ class ModelDiscoveryService {
     return DiscoveryResult(models: models);
   }
 
-  Future<Response<dynamic>> _get(
-    String url, {
-    Map<String, String>? headers,
-  }) {
+  Future<Response<dynamic>> _get(String url, {Map<String, String>? headers}) {
     return _dio.get<dynamic>(
       url,
       options: Options(
         headers: headers,
         responseType: ResponseType.json,
         validateStatus: (_) => true,
+        connectTimeout: const Duration(seconds: 6),
         receiveTimeout: _timeout,
         sendTimeout: _timeout,
       ),
@@ -265,10 +264,7 @@ class ModelDiscoveryService {
     );
   }
 
-  static DiscoveryResult _errorFromDio(
-    DioException error, {
-    String? apiKey,
-  }) {
+  static DiscoveryResult _errorFromDio(DioException error, {String? apiKey}) {
     final status = error.response?.statusCode;
     if (status != null) {
       return _errorFromStatus(status, error.response?.data, apiKey: apiKey);
