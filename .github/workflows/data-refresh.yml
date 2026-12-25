@@ -1,0 +1,74 @@
+name: Data refresh
+
+# The bundled catalogue goes stale on its own; this opens a pull request
+# with fresh fixtures and assets instead of letting the snapshot age
+# silently. A human still merges it: fixture row counts feed tests, and a
+# source that changed shape should be looked at, not auto-merged.
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.35.7'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # The same documents the app reads at runtime. If one of them moves
+      # or dies, this step fails loudly instead of shipping stale data.
+      - name: Download the live sources
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/open-free-llm-api/awesome-freellm-apis/main/status.json \
+            -o test/fixtures/status.json
+          curl -fsSL https://freellm.net/models/ \
+            -o test/fixtures/freellm_models.html
+
+      - name: Regenerate the bundled assets
+        run: |
+          set -euo pipefail
+          dart run tool/make_snapshot.dart
+          dart run tool/make_model_details.dart
+          dart run tool/make_provider_health.dart
+
+      - name: Open a pull request when something changed
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: chore/data-refresh
+          title: 'chore(data): refresh catalogue snapshot, details and health'
+          commit-message: 'chore(data): refresh catalogue snapshot, details and health'
+          body: |
+            Automated weekly refresh of the bundled data from the live
+            sources (status.json, freellm.net/models, llmlatency.dev).
+
+            Before merging: fixture row counts feed several tests, so if
+            CI is red on counts, update the expectations to the new
+            catalogue rather than editing the data back.
+          add-paths: |
+            assets/catalog_snapshot.json
+            assets/model_details.json
+            assets/provider_health.json
+            test/fixtures/status.json
+            test/fixtures/freellm_models.html

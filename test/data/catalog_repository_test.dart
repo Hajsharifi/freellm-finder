@@ -68,21 +68,23 @@ void main() {
     expect(snapshot.sourceUpdatedAt, isNotNull);
   });
 
-  test('refresh falls back to the bundled asset when all fetches fail',
-      () async {
-    final repository = repositoryWith(
-      MockClient((_) async => http.Response('boom', 500)),
-    );
+  test(
+    'refresh falls back to the bundled asset when all fetches fail',
+    () async {
+      final repository = repositoryWith(
+        MockClient((_) async => http.Response('boom', 500)),
+      );
 
-    final snapshot = await repository.refresh();
+      final snapshot = await repository.refresh();
 
-    expect(snapshot.isStale, isTrue);
-    expect(snapshot.staleReason, isNotNull);
-    expect(snapshot.models, isNotEmpty);
-    expect(snapshot.providers, isNotEmpty);
-    expect(snapshot.models.length, equals(306));
-    expect(snapshot.providers.length, equals(23));
-  });
+      expect(snapshot.isStale, isTrue);
+      expect(snapshot.staleReason, isNotNull);
+      expect(snapshot.models, isNotEmpty);
+      expect(snapshot.providers, isNotEmpty);
+      expect(snapshot.models.length, equals(306));
+      expect(snapshot.providers.length, equals(23));
+    },
+  );
 
   test('refresh falls back to models.json when the HTML page fails', () async {
     final repository = repositoryWith(
@@ -117,7 +119,9 @@ void main() {
     final rows = await db.select(db.meta).get();
     final row = rows.firstWhere((entry) => entry.key == 'sourceUpdatedAt');
     expect(
-        DateTime.parse(row.value).toUtc(), equals(DateTime.utc(2026, 12, 24)));
+      DateTime.parse(row.value).toUtc(),
+      equals(DateTime.utc(2026, 12, 24)),
+    );
   });
 
   test('live models with a dead status source keep the stored date', () async {
@@ -160,12 +164,18 @@ void main() {
     expect(
       CatalogRepository.statusUrl,
       equals(
-          'https://raw.githubusercontent.com/open-free-llm-api/awesome-freellm-apis/main/status.json'),
+        'https://raw.githubusercontent.com/open-free-llm-api/awesome-freellm-apis/main/status.json',
+      ),
+    );
+    expect(
+      CatalogRepository.modelsHtmlUrl,
+      equals('https://freellm.net/models/'),
     );
     expect(
       CatalogRepository.modelsJsonUrl,
       equals(
-          'https://raw.githubusercontent.com/open-free-llm-api/free-llm-models/main/data/models.json'),
+        'https://raw.githubusercontent.com/open-free-llm-api/free-llm-models/main/data/models.json',
+      ),
     );
   });
 
@@ -193,42 +203,44 @@ void main() {
     expect(snapshot.models.length, equals(537));
   });
 
-  test('new models are detected across refreshes and can be marked seen',
-      () async {
-    // First healthy refresh: nothing is new on the first run.
-    await repositoryWith(successClient()).refresh();
-    var meta = await db.select(db.meta).get();
-    var newRow = meta.firstWhere((row) => row.key == 'new_model_ids');
-    expect(jsonDecode(newRow.value), isEmpty);
+  test(
+    'new models are detected across refreshes and can be marked seen',
+    () async {
+      // First healthy refresh: nothing is new on the first run.
+      await repositoryWith(successClient()).refresh();
+      var meta = await db.select(db.meta).get();
+      var newRow = meta.firstWhere((row) => row.key == 'new_model_ids');
+      expect(jsonDecode(newRow.value), isEmpty);
 
-    // Second refresh with one extra row.
-    final htmlWithNew = htmlBody.replaceFirst(
-      '</table>',
-      '$_extraRow</table>',
-    );
-    final second = repositoryWith(
-      MockClient((request) async {
-        final path = request.url.path;
-        if (path.endsWith('/status.json')) {
-          return _utf8Response(statusBody);
-        }
-        if (path == '/models/' || path.endsWith('/models/')) {
-          return _utf8Response(htmlWithNew);
-        }
-        return http.Response('not found', 404);
-      }),
-    );
-    await second.refresh();
+      // Second refresh with one extra row.
+      final htmlWithNew = htmlBody.replaceFirst(
+        '</table>',
+        '$_extraRow</table>',
+      );
+      final second = repositoryWith(
+        MockClient((request) async {
+          final path = request.url.path;
+          if (path.endsWith('/status.json')) {
+            return _utf8Response(statusBody);
+          }
+          if (path == '/models/' || path.endsWith('/models/')) {
+            return _utf8Response(htmlWithNew);
+          }
+          return http.Response('not found', 404);
+        }),
+      );
+      await second.refresh();
 
-    meta = await db.select(db.meta).get();
-    newRow = meta.firstWhere((row) => row.key == 'new_model_ids');
-    expect(jsonDecode(newRow.value), contains('/models/test/new-model'));
+      meta = await db.select(db.meta).get();
+      newRow = meta.firstWhere((row) => row.key == 'new_model_ids');
+      expect(jsonDecode(newRow.value), contains('/models/test/new-model'));
 
-    await second.markNewModelsSeen();
-    meta = await db.select(db.meta).get();
-    newRow = meta.firstWhere((row) => row.key == 'new_model_ids');
-    expect(jsonDecode(newRow.value), isEmpty);
-  });
+      await second.markNewModelsSeen();
+      meta = await db.select(db.meta).get();
+      newRow = meta.firstWhere((row) => row.key == 'new_model_ids');
+      expect(jsonDecode(newRow.value), isEmpty);
+    },
+  );
 
   test('watch emits a snapshot after refresh', () async {
     final repository = repositoryWith(successClient());
@@ -289,8 +301,10 @@ void main() {
       isTrue,
     );
     // A row that did not move is not reported.
-    expect(diff.added.length + diff.changed.length,
-        lessThan(diff.removed.length + 10));
+    expect(
+      diff.added.length + diff.changed.length,
+      lessThan(diff.removed.length + 10),
+    );
   });
 
   test('the memory of the previous catalog is forgotten on demand', () async {
@@ -305,16 +319,18 @@ void main() {
     expect(diff.hasPrevious, isFalse);
   });
 
-  test('a memory row the database never wrote is answered with no report',
-      () async {
-    final repository = repositoryWith(successClient());
-    await repository.refresh();
-    await repository.clearCatalogMemory();
+  test(
+    'a memory row the database never wrote is answered with no report',
+    () async {
+      final repository = repositoryWith(successClient());
+      await repository.refresh();
+      await repository.clearCatalogMemory();
 
-    final diff = await repository.catalogDiff();
+      final diff = await repository.catalogDiff();
 
-    expect(diff.hasPrevious, isFalse);
-  });
+      expect(diff.hasPrevious, isFalse);
+    },
+  );
 }
 
 http.Response _utf8Response(String body) {
