@@ -11,6 +11,8 @@
   separate 6s connect timeout.
 - Results now appear provider by provider as they finish instead of only
   at the end of the whole run.
+- Home screen redesigned (ui-ux-pro-max direction): clearer dashboard
+  hierarchy and model tiles, keeping the Persian RTL layout.
 
 ## 0.8.2 (2026-12-25)
 
