@@ -158,7 +158,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   slivers: [
                     const SliverToBoxAdapter(
                       child: Padding(
-                        padding: EdgeInsets.fromLTRB(12, 4, 12, 8),
+                        padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
                         child: HomeDashboard(),
                       ),
                     ),
@@ -166,7 +166,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     // next question the dashboard raises, "and what moved?".
                     const SliverToBoxAdapter(
                       child: Padding(
-                        padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
+                        padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
                         child: CatalogDiffSection(),
                       ),
                     ),
@@ -175,7 +175,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     // disappears the moment one is.
                     const SliverToBoxAdapter(
                       child: Padding(
-                        padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
+                        padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
                         child: FirstRunGuide(),
                       ),
                     ),
@@ -186,7 +186,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       )
                     else
                       SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                         sliver: SliverList.builder(
                           itemCount: models.length,
                           itemBuilder: (context, index) =>
@@ -210,7 +210,7 @@ class _SkeletonList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       itemCount: ModelTileSkeleton.visibleCount,
       itemBuilder: (context, index) => const ModelTileSkeleton(),
     );
@@ -232,7 +232,7 @@ class _UpdateBanner extends StatelessWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 6, 6),
       decoration: BoxDecoration(
         color: theme.colorScheme.primaryContainer,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
@@ -275,7 +275,7 @@ class _NewModelsBanner extends StatelessWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 6, 6),
       decoration: BoxDecoration(
         color: theme.colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
