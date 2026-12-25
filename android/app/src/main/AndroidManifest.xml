@@ -3,15 +3,21 @@
          The Flutter template only adds this to the debug/profile manifests, so
          release builds had no network access at all. -->
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- Local endpoints (Ollama, LM Studio and the like) are reached over
-         http://, and Android blocks cleartext traffic by default since
-         targetSdk 28. Without this flag those local providers cannot be
-         reached at all. -->
+    <!-- Cleartext http is allowed only for local endpoints (Ollama, LM
+         Studio and the like) through the network security config below;
+         every remote provider must speak https. Android backup is off and
+         the extraction rules exclude everything, so stored API keys never
+         leave the device through cloud backup or device transfer. The
+         encrypted in-app backup is the only way keys move. -->
     <application
         android:label="FreeLLM Finder"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
-        android:usesCleartextTraffic="true">
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:usesCleartextTraffic="false">
         <activity
             android:name=".MainActivity"
             android:exported="true"

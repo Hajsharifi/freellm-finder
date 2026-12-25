@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:freellm_finder/data/models/free_model.dart';
+import 'package:freellm_finder/data/sources/source_updated_at.dart';
 
 /// Parser for the thin `models.json` catalog published by
 /// https://github.com/open-free-llm-api/free-llm-models.
@@ -33,6 +34,12 @@ class ModelsJsonSource {
     final modelsJson = jsonMap['models'] as List<dynamic>? ?? const [];
 
     return modelsJson.cast<Map<String, dynamic>>().map(_toFreeModel).toList();
+  }
+
+  /// The `updated` date the fallback document claims, or null when absent.
+  static DateTime? parseUpdatedAt(String body) {
+    final jsonMap = jsonDecode(body) as Map<String, dynamic>;
+    return parseSourceUpdatedAt(jsonMap['updated']);
   }
 
   static FreeModel _toFreeModel(Map<String, dynamic> json) {

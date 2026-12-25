@@ -7,6 +7,7 @@ import 'package:freellm_finder/data/catalog_snapshot_codec.dart';
 import 'package:freellm_finder/data/custom_provider_models.dart';
 import 'package:freellm_finder/data/custom_provider_repository.dart';
 import 'package:freellm_finder/data/db/app_database.dart';
+import 'package:freellm_finder/backup/encrypted_backup.dart';
 import 'package:freellm_finder/keys/key_store.dart';
 import 'package:freellm_finder/probe/probe_redaction.dart';
 
@@ -91,9 +92,38 @@ class BackupService {
   /// provider can put the submitted credential into its answer, and that
   /// answer ends up in the history.
   Future<String> export() async {
+    return const JsonEncoder.withIndent('  ')
+        .convert(await _exportData(includeKeys: false));
+  }
+
+  /// The full backup — history, custom providers and every stored key —
+  /// encrypted under [passphrase].
+  ///
+  /// This is the one form in which keys may leave the device as a file: the
+  /// envelope is useless without the passphrase, so it can live in Downloads
+  /// or a cloud drive. [importEncrypted] restores it.
+  Future<String> exportEncrypted(String passphrase) async {
+    final data = await _exportData(includeKeys: true);
+    return EncryptedBackup.encrypt(
+      const JsonEncoder.withIndent('  ').convert(data),
+      passphrase,
+    );
+  }
+
+  /// Restores a backup produced by [exportEncrypted].
+  Future<BackupImportResult> importEncrypted(
+    String envelopeJson,
+    String passphrase,
+  ) async {
+    final plain = await EncryptedBackup.decrypt(envelopeJson, passphrase);
+    return import(plain);
+  }
+
+  Future<Map<String, dynamic>> _exportData({required bool includeKeys}) async {
     final probes = await _db.select(_db.probes).get();
     final customProviders = await _db.select(_db.customProviders).get();
-    final secrets = _secrets((await _keys.exportAll()).values);
+    final allKeys = await _keys.exportAll();
+    final secrets = _secrets(allKeys.values);
     final data = <String, dynamic>{
       'version': formatVersion,
       'exportedAt': DateTime.now().toUtc().toIso8601String(),
@@ -125,8 +155,9 @@ class BackupService {
             'requiresKey': provider.requiresKey,
           },
       ],
+      if (includeKeys) 'keys': allKeys,
     };
-    return const JsonEncoder.withIndent('  ').convert(data);
+    return data;
   }
 
   /// Serializes the stored API keys on their own.

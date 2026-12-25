@@ -1,0 +1,23 @@
+# Changelog
+
+## 0.8.0 (2026-12-25)
+
+- Fixed catalog data sources (dead `freellm.net/status.json`, moved
+  `models.json`) and honest catalog freshness from the source's own date;
+  bundled data refreshed to 23 providers / 306 models (2026-12-24).
+- Encrypted full backup file with every key (AES-256-GCM, PBKDF2 passphrase)
+  and restore from file.
+- OpenCode/OpenChamber `opencode.json` export from saved keys with fallback
+  order; env-var key references by default, real keys only on explicit opt-in.
+- Per-key health on the keys screen: last successful probe, requests today.
+- Android: cleartext http scoped to local endpoints via network security
+  config; Android cloud backup / device transfer disabled so keys cannot
+  leave through them.
+- Toolchain: AGP 8.9.1, Kotlin 2.1.0, Gradle 8.12, Java 17; dependency
+  overrides removed.
+- Weekly GitHub Actions data-refresh workflow opening a pull request.
+- RTL / dark / large-font layout guard tests.
+
+## 0.7.0
+
+- See `docs/RELEASE-NOTES.md`.

@@ -66,9 +66,21 @@ void main() {
       expect(nvidia.baseUrl, equals('https://integrate.api.nvidia.com/v1'));
       expect(nvidia.apiKeyUrl,
           equals('https://build.nvidia.com/settings/api-keys'));
-      expect(nvidia.freeModelsCount, equals(82));
+      expect(nvidia.freeModelsCount, equals(83));
       expect(nvidia.status, equals('Operational'));
       expect(nvidia.verifiedProtocols, equals(['OpenAI Chat Completions']));
+    });
+
+    test('parseUpdatedAt reads the catalog date as UTC', () {
+      expect(
+        StatusJsonSource.parseUpdatedAt(fixtureJson),
+        equals(DateTime.utc(2026, 12, 24)),
+      );
+      expect(
+        StatusJsonSource.parseUpdatedAt('{"generated_at": "2026-12-20"}'),
+        equals(DateTime.utc(2026, 12, 20)),
+      );
+      expect(StatusJsonSource.parseUpdatedAt('{}'), isNull);
     });
 
     test('providers with empty base_url have null baseUrl', () {

@@ -44,6 +44,14 @@ void main() {
           equals(DateTime.utc(2025, 2, 4, 19, 32, 37)));
     });
 
+    test('parseUpdatedAt reads the document date as UTC', () {
+      expect(
+        ModelsJsonSource.parseUpdatedAt(fixtureJson),
+        equals(DateTime.utc(2026, 10, 18)),
+      );
+      expect(ModelsJsonSource.parseUpdatedAt('{}'), isNull);
+    });
+
     test('every model has a non-empty id and name', () {
       final models = ModelsJsonSource.parse(fixtureJson);
 

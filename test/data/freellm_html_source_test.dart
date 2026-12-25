@@ -15,14 +15,13 @@ void main() {
       models = FreellmHtmlSource.parse(fixtureHtml);
     });
 
-    test('parses exactly 294 model rows', () {
-      expect(models.length, equals(294));
+    test('parses exactly 306 model rows', () {
+      expect(models.length, equals(306));
     });
 
-    test('parses the OpenRouter ERNIE row with exact fixture values', () {
+    test('parses the OpenRouter GLM row with exact fixture values', () {
       final model = models.firstWhere(
-        (m) =>
-            m.detailPath == '/models/openrouter/baidu-ernie-5-5-flash-preview',
+        (m) => m.detailPath == '/models/openrouter/z-ai-glm-5-3',
       );
 
       expect(model.rowId, isNotEmpty);
@@ -30,14 +29,14 @@ void main() {
       expect(model.providerName, equals('OpenRouter'));
       expect(
         model.displayName,
-        equals('baidu: ernie-5.5-flash-preview (free)'),
+        equals('z.ai: glm 5.3 (free)'),
       );
       expect(
         model.detailPath,
-        equals('/models/openrouter/baidu-ernie-5-5-flash-preview'),
+        equals('/models/openrouter/z-ai-glm-5-3'),
       );
-      expect(model.score, equals(82));
-      expect(model.contextTokens, equals(1024000));
+      expect(model.score, equals(90));
+      expect(model.contextTokens, equals(1048576));
       expect(model.modalities, contains('reasoning'));
       expect(model.modalities, contains('text'));
       expect(model.rateLimitText, equals('200 req/day (free tier)'));
@@ -47,7 +46,7 @@ void main() {
       expect(model.statusText, equals('Online'));
       expect(
         model.releasedAt,
-        equals(DateTime.fromMillisecondsSinceEpoch(1795392000000, isUtc: true)),
+        equals(DateTime.fromMillisecondsSinceEpoch(1787011200000, isUtc: true)),
       );
     });
 
@@ -89,8 +88,8 @@ void main() {
       );
 
       expect(model.modalities, isEmpty);
-      expect(model.score, equals(40));
-      expect(model.contextTokens, isNull);
+      expect(model.score, equals(50));
+      expect(model.contextTokens, equals(200000));
       expect(model.releasedAt, isNull);
       expect(model.rateLimitText, isNull);
       expect(model.statusText, equals('Online'));

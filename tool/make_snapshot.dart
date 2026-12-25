@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:freellm_finder/data/catalog_snapshot_codec.dart';
@@ -15,8 +14,8 @@ void main() {
   final providers = StatusJsonSource.parse(statusBody);
   final models = FreellmHtmlSource.parse(htmlBody);
 
-  final statusJson = jsonDecode(statusBody) as Map<String, dynamic>;
-  final updatedAt = _parseUpdatedAt(statusJson) ?? DateTime.now().toUtc();
+  final updatedAt =
+      StatusJsonSource.parseUpdatedAt(statusBody) ?? DateTime.now().toUtc();
 
   final encoded = CatalogSnapshotCodec.encode(
     CatalogSnapshotData(
@@ -34,15 +33,4 @@ void main() {
     'Wrote ${output.path}: ${providers.length} providers, '
     '${models.length} models (sourceUpdatedAt: ${updatedAt.toIso8601String()})',
   );
-}
-
-DateTime? _parseUpdatedAt(Map<String, dynamic> statusJson) {
-  for (final key in const ['catalog_updated_at', 'generated_at']) {
-    final raw = statusJson[key];
-    if (raw is String && raw.trim().isNotEmpty) {
-      final parsed = DateTime.tryParse(raw.trim());
-      if (parsed != null) return parsed.toUtc();
-    }
-  }
-  return null;
 }

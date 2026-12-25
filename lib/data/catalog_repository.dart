@@ -46,10 +46,14 @@ class CatalogRepository {
         _httpClient = httpClient,
         _snapshotLoader = snapshotLoader ?? _loadBundledSnapshot;
 
-  static const String statusUrl = 'https://freellm.net/status.json';
+  // freellm.net no longer serves /status.json (404 since at least
+  // 2026-12-24); the same document is published in the awesome-freellm-apis
+  // repository. The models.json fallback likewise moved under data/.
+  static const String statusUrl =
+      'https://raw.githubusercontent.com/open-free-llm-api/awesome-freellm-apis/main/status.json';
   static const String modelsHtmlUrl = 'https://freellm.net/models/';
   static const String modelsJsonUrl =
-      'https://raw.githubusercontent.com/open-free-llm-api/free-llm-models/main/models.json';
+      'https://raw.githubusercontent.com/open-free-llm-api/free-llm-models/main/data/models.json';
 
   static const String _sourceUpdatedAtKey = 'sourceUpdatedAt';
   static const String _isStaleKey = 'isStale';
@@ -112,20 +116,26 @@ class CatalogRepository {
       }
     }
 
+    // Freshness is the date the source claims for its catalog, never the
+    // moment of fetching: a refresh today of a week-old catalog must still
+    // read as a week old.
+    final statusUpdatedAt =
+        statusBody == null ? null : StatusJsonSource.parseUpdatedAt(statusBody);
+
     if (statusBody != null && htmlModels != null) {
       final providers = StatusJsonSource.parse(statusBody);
-      final now = DateTime.now().toUtc();
+      final updatedAt = statusUpdatedAt ?? DateTime.now().toUtc();
       await _writeCatalog(
         providers,
         htmlModels,
-        now,
+        updatedAt,
         isStale: false,
         staleReason: null,
       );
       return CatalogSnapshot(
         providers: providers,
         models: htmlModels,
-        sourceUpdatedAt: now,
+        sourceUpdatedAt: updatedAt,
         isStale: false,
         staleReason: null,
       );
@@ -138,14 +148,22 @@ class CatalogRepository {
 
     List<FreeModel>? models;
     String? staleReason;
+    DateTime? updatedAt;
 
     if (htmlModels != null) {
       models = htmlModels;
       staleReason = 'status.json unavailable';
+      // Models are live but providers come from the cache, so the catalog is
+      // only as fresh as the stored date; do not claim today.
+      updatedAt = statusUpdatedAt ?? await _readStoredSourceUpdatedAt();
     } else {
       final modelsJsonBody = await _tryFetch(modelsJsonUrl);
       if (modelsJsonBody != null) {
         models = ModelsJsonSource.parse(modelsJsonBody);
+        // The fallback document is usually far older than the provider list;
+        // its own date is the honest freshness of the combined catalog.
+        updatedAt =
+            ModelsJsonSource.parseUpdatedAt(modelsJsonBody) ?? statusUpdatedAt;
         staleReason = htmlBody != null
             ? 'پارسر HTML تعداد غیرعادی کمی ردیف برگرداند'
             : 'freellm.net models page unavailable; using models.json fallback';
@@ -161,18 +179,18 @@ class CatalogRepository {
       return _loadAssetSnapshot('network unavailable');
     }
 
-    final now = DateTime.now().toUtc();
+    final effectiveUpdatedAt = updatedAt ?? DateTime.now().toUtc();
     await _writeCatalog(
       providers,
       models,
-      now,
+      effectiveUpdatedAt,
       isStale: true,
       staleReason: staleReason,
     );
     return CatalogSnapshot(
       providers: providers,
       models: models,
-      sourceUpdatedAt: now,
+      sourceUpdatedAt: effectiveUpdatedAt,
       isStale: true,
       staleReason: staleReason,
     );
@@ -313,6 +331,11 @@ class CatalogRepository {
     return _db.into(_db.meta).insertOnConflictUpdate(
           MetaCompanion.insert(key: key, value: value),
         );
+  }
+
+  Future<DateTime?> _readStoredSourceUpdatedAt() async {
+    final raw = await _getMeta(_sourceUpdatedAtKey);
+    return raw == null ? null : DateTime.tryParse(raw)?.toUtc();
   }
 
   Future<List<ProviderInfo>> _readProviders() async {
