@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.3 (2026-12-25)
+
+- Live model probing is much faster: up to 6 providers are probed in
+  parallel (models inside a provider stay serial so rate limits and the
+  stop-on-429 behaviour are unchanged), each provider's best-ranked models
+  are probed first, and an unreachable provider is skipped after 3
+  consecutive timeouts instead of timing out on every model.
+- Shorter timeouts: probe 20s -> 12s, model discovery 20s -> 10s, plus a
+  separate 6s connect timeout.
+- Results now appear provider by provider as they finish instead of only
+  at the end of the whole run.
+
 ## 0.8.2 (2026-12-25)
 
 - Catalog refresh now tries the freellm-finder catalog API on Altare
