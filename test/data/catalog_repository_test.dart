@@ -331,6 +331,106 @@ void main() {
       expect(diff.hasPrevious, isFalse);
     },
   );
+  group('catalog API (Altare)', () {
+    bool isApi(http.Request request) =>
+        request.url.host == 'freellm-api.go.altare.global';
+
+    test('refresh prefers the catalog API and caches its snapshot', () async {
+      var upstreamHit = false;
+      final repository = repositoryWith(
+        MockClient((request) async {
+          if (isApi(request)) {
+            return http.Response.bytes(
+              utf8.encode(assetBody),
+              200,
+              headers: const {'etag': '"api-v1"'},
+            );
+          }
+          upstreamHit = true;
+          return http.Response('boom', 500);
+        }),
+      );
+
+      final snapshot = await repository.refresh();
+
+      expect(upstreamHit, isFalse);
+      expect(snapshot.isStale, isFalse);
+      expect(snapshot.models.length, equals(306));
+      expect(snapshot.providers.length, equals(23));
+      // Freshness is the catalog's own date from the payload.
+      expect(snapshot.sourceUpdatedAt, equals(DateTime.utc(2026, 12, 24)));
+    });
+
+    test('second refresh sends If-None-Match and keeps data on 304', () async {
+      String? seenIfNoneMatch;
+      var calls = 0;
+      final repository = repositoryWith(
+        MockClient((request) async {
+          if (!isApi(request)) return http.Response('boom', 500);
+          calls++;
+          seenIfNoneMatch = request.headers['if-none-match'];
+          if (calls == 1) {
+            return http.Response.bytes(
+              utf8.encode(assetBody),
+              200,
+              headers: const {'etag': '"api-v1"'},
+            );
+          }
+          return http.Response('', 304);
+        }),
+      );
+
+      await repository.refresh();
+      final snapshot = await repository.refresh();
+
+      expect(seenIfNoneMatch, equals('"api-v1"'));
+      expect(snapshot.isStale, isFalse);
+      expect(snapshot.models.length, equals(306));
+      expect(snapshot.providers.length, equals(23));
+      expect(snapshot.sourceUpdatedAt, equals(DateTime.utc(2026, 12, 24)));
+    });
+
+    test('API failure falls back to the live upstream sources', () async {
+      final repository = repositoryWith(
+        MockClient((request) async {
+          if (isApi(request)) return http.Response('down', 503);
+          if (request.url.path.endsWith('/status.json')) {
+            return _utf8Response(statusBody);
+          }
+          if (request.url.path.endsWith('/models/')) {
+            return _utf8Response(htmlBody);
+          }
+          return http.Response('not found', 404);
+        }),
+      );
+
+      final snapshot = await repository.refresh();
+
+      expect(snapshot.isStale, isFalse);
+      expect(snapshot.models.length, equals(306));
+      expect(snapshot.providers.length, equals(23));
+    });
+
+    test('tiny API payload is rejected and falls back to the asset', () async {
+      final repository = repositoryWith(
+        MockClient((request) async {
+          if (isApi(request)) {
+            return _utf8Response(
+              '{"sourceUpdatedAt":"2026-12-24T00:00:00.000Z",'
+              '"providers":[],"models":[]}',
+            );
+          }
+          return http.Response('boom', 500);
+        }),
+      );
+
+      final snapshot = await repository.refresh();
+
+      expect(snapshot.isStale, isTrue);
+      expect(snapshot.models.length, equals(306));
+      expect(snapshot.providers.length, equals(23));
+    });
+  });
 }
 
 http.Response _utf8Response(String body) {
