@@ -8,6 +8,9 @@ import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/features/common/custom_provider_badge.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/providers.dart';
+import 'package:freellm_finder/utils/fa_digits.dart';
+import 'package:freellm_finder/utils/formatters.dart';
+import 'package:freellm_finder/utils/key_health.dart';
 
 /// Manage per-provider API keys.
 ///
@@ -22,6 +25,10 @@ class KeysScreen extends ConsumerWidget {
     final savedAsync = ref.watch(savedKeysProvider);
     final providers = ref.watch(effectiveProvidersProvider);
     final locked = ref.watch(keysLockedProvider);
+    final health = keyHealthByProvider(
+      ref.watch(usageSamplesProvider).valueOrNull ?? const [],
+      now: DateTime.now(),
+    );
 
     return Scaffold(
       appBar: AppBar(title: const Text(StringsFa.apiKeys)),
@@ -36,6 +43,7 @@ class KeysScreen extends ConsumerWidget {
                 snapshotAsync: snapshotAsync,
                 providers: providers,
                 savedKeys: savedAsync.valueOrNull ?? const <String>{},
+                health: health,
               ),
       ),
     );
@@ -65,6 +73,7 @@ class KeysScreen extends ConsumerWidget {
     required AsyncValue<CatalogSnapshot> snapshotAsync,
     required List<ProviderInfo> providers,
     required Set<String> savedKeys,
+    required Map<String, KeyHealth> health,
   }) {
     if (providers.isEmpty) {
       return snapshotAsync.when(
@@ -86,6 +95,7 @@ class KeysScreen extends ConsumerWidget {
           key: ValueKey(provider.slug),
           provider: provider,
           hasSavedKey: savedKeys.contains(provider.slug),
+          health: health[provider.slug],
         );
       },
     );
@@ -97,10 +107,14 @@ class _ProviderKeyCard extends ConsumerStatefulWidget {
     super.key,
     required this.provider,
     required this.hasSavedKey,
+    this.health,
   });
 
   final ProviderInfo provider;
   final bool hasSavedKey;
+
+  /// Locally observed health of the saved key, when any probe succeeded.
+  final KeyHealth? health;
 
   @override
   ConsumerState<_ProviderKeyCard> createState() => _ProviderKeyCardState();
@@ -194,6 +208,22 @@ class _ProviderKeyCardState extends ConsumerState<_ProviderKeyCard> {
                 if (widget.hasSavedKey) const _SavedBadge(),
               ],
             ),
+            if (widget.hasSavedKey) ...[
+              const SizedBox(height: 4),
+              Text(
+                widget.health?.hasData ?? false
+                    ? faDigits(
+                        StringsFa.keyHealthLine(
+                          formatDateTime(widget.health!.lastSuccessAt),
+                          widget.health!.requestsToday,
+                        ),
+                      )
+                    : StringsFa.keyHealthNone,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             TextField(
               controller: _controller,
@@ -263,9 +293,9 @@ class _SavedBadge extends StatelessWidget {
           Text(
             StringsFa.saved,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: scheme.onSecondaryContainer,
-                  fontWeight: FontWeight.w600,
-                ),
+              color: scheme.onSecondaryContainer,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),
@@ -361,11 +391,7 @@ class _ErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.error_outline,
-              size: 56,
-              color: theme.colorScheme.error,
-            ),
+            Icon(Icons.error_outline, size: 56, color: theme.colorScheme.error),
             const SizedBox(height: 16),
             Text(
               StringsFa.loadError,
