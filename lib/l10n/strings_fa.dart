@@ -214,6 +214,21 @@ class StringsFa {
   static const exportEncryptedBackupSubtitle =
       'فایل پشتیبان کامل با رمز عبور خودت؛ بدون رمز، کلیدها خوانده نمی‌شوند';
   static const importFromFile = 'بازیابی از فایل پشتیبان';
+  static const exportOpenCode = 'خروجی کانفیگ OpenCode / OpenChamber';
+  static const exportOpenCodeSubtitle =
+      'از پرووایدرهایی که کلیدشان ذخیره است، با بهترین مدل‌ها به ترتیب '
+      'fallback؛ فایل opencode.json آمادهٔ ذخیره';
+  static const exportOpenCodeEnv = 'بدون کلید واقعی (خواندن از env)';
+  static const exportOpenCodeWithKeys = 'با کلیدهای واقعی داخل فایل';
+  static const exportOpenCodeWithKeysWarning =
+      'کلیدهای واقعی داخل فایل نوشته می‌شوند؛ هر کس فایل را داشته باشد '
+      'کلیدها را دارد. فقط در جای امن نگهش دار.';
+  static const exportOpenCodeNone =
+      'پرووایدری با کلید ذخیره‌شده و مدل قابل استفاده پیدا نشد';
+  static const exportOpenCodeSaved = 'کانفیگ OpenCode ذخیره شد';
+  static String keyHealthLine(String lastSuccess, int requestsToday) =>
+      'آخرین پاسخ موفق: $lastSuccess · درخواست امروز: $requestsToday';
+  static const keyHealthNone = 'هنوز پاسخ موفقی از این کلید ثبت نشده';
   static const backupPassphrase = 'رمز عبور پشتیبان';
   static const backupPassphraseConfirm = 'تکرار رمز عبور';
   static const backupPassphraseHint =
@@ -609,11 +624,11 @@ class StringsFa {
 
   /// The Persian name of a capability.
   static String capabilityLabel(Capability capability) => switch (capability) {
-        Capability.text => capabilityText,
-        Capability.jsonMode => capabilityJsonMode,
-        Capability.streaming => capabilityStreaming,
-        Capability.tools => capabilityTools,
-        Capability.systemPrompt => capabilitySystemPrompt,
-        Capability.vision => capabilityVision,
-      };
+    Capability.text => capabilityText,
+    Capability.jsonMode => capabilityJsonMode,
+    Capability.streaming => capabilityStreaming,
+    Capability.tools => capabilityTools,
+    Capability.systemPrompt => capabilitySystemPrompt,
+    Capability.vision => capabilityVision,
+  };
 }

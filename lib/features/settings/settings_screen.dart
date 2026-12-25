@@ -17,6 +17,7 @@ import 'package:freellm_finder/network/doh_settings.dart';
 import 'package:freellm_finder/network/proxy_settings.dart';
 import 'package:freellm_finder/probe/redaction_settings.dart';
 import 'package:freellm_finder/providers.dart';
+import 'package:freellm_finder/utils/opencode_config_export.dart';
 import 'package:freellm_finder/theme/theme_mode.dart';
 
 const String _repoUrl = 'https://github.com/Hajsharifi/freellm-finder';
@@ -146,6 +147,12 @@ class SettingsScreen extends ConsumerWidget {
                   title: const Text(StringsFa.importBackup),
                   onTap: () => _import(context, ref),
                 ),
+                ListTile(
+                  leading: const Icon(Icons.terminal_outlined),
+                  title: const Text(StringsFa.exportOpenCode),
+                  subtitle: const Text(StringsFa.exportOpenCodeSubtitle),
+                  onTap: () => _exportOpenCode(context, ref),
+                ),
               ],
             ),
           ),
@@ -223,6 +230,78 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
+  /// Builds a ready `opencode.json` from the providers whose key is saved
+  /// and saves it through the document picker (clipboard as fallback).
+  ///
+  /// Real keys are embedded only after the user picks that option in the
+  /// dialog; the default reads them from environment variables.
+  static Future<void> _exportOpenCode(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final snapshot = ref.read(catalogProvider).valueOrNull;
+    final details = await ref.read(modelDetailsAssetProvider.future);
+    final savedKeys = await ref.read(keyStoreProvider).savedProviderSlugs();
+    final favorites =
+        ref.read(favoritesProvider).valueOrNull ?? const <String>{};
+    final entries = selectOpenCodeEntries(
+      providers: ref.read(effectiveProvidersProvider),
+      models: snapshot?.models ?? const [],
+      detailsByDetailPath: details,
+      savedKeySlugs: savedKeys,
+      favoriteRowIds: favorites,
+    );
+    if (!navigator.mounted) return;
+    if (entries.isEmpty) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text(StringsFa.exportOpenCodeNone)),
+      );
+      return;
+    }
+    final includeKeys = await showDialog<bool>(
+      context: navigator.context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text(StringsFa.exportOpenCode),
+        content: const Text(StringsFa.exportOpenCodeWithKeysWarning),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text(StringsFa.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text(StringsFa.exportOpenCodeWithKeys),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text(StringsFa.exportOpenCodeEnv),
+          ),
+        ],
+      ),
+    );
+    if (includeKeys == null) return;
+    final config = buildOpenCodeConfig(
+      entries,
+      includeKeys: includeKeys,
+      keysBySlug: includeKeys
+          ? await ref.read(keyStoreProvider).exportAll()
+          : const {},
+    );
+    final saved = await BackupFile.saveTextFile('opencode.json', config);
+    if (!saved) {
+      await Clipboard.setData(ClipboardData(text: config));
+    }
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          saved ? StringsFa.exportOpenCodeSaved : StringsFa.backupCopied,
+        ),
+      ),
+    );
+  }
+
   static Future<void> _exportBackup(BuildContext context, WidgetRef ref) async {
     // The screen rebuilds while the database is read (a preference resolves,
     // a theme loads), so the context captured here is stale by the time the
@@ -252,9 +331,7 @@ class SettingsScreen extends ConsumerWidget {
       context: navigator.context,
       builder: (dialogContext) => AlertDialog(
         title: const Text(StringsFa.exportHistory),
-        content: Text(
-          '${StringsFa.backupPreviewIntro}\n${preview.summary}',
-        ),
+        content: Text('${StringsFa.backupPreviewIntro}\n${preview.summary}'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -318,9 +395,9 @@ class SettingsScreen extends ConsumerWidget {
       }
     } catch (_) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(StringsFa.backupError)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text(StringsFa.backupError)));
       }
     }
   }
@@ -348,7 +425,8 @@ class SettingsScreen extends ConsumerWidget {
                 obscureText: true,
                 onChanged: (value) => first = value,
                 decoration: const InputDecoration(
-                    labelText: StringsFa.backupPassphrase),
+                  labelText: StringsFa.backupPassphrase,
+                ),
               ),
               if (confirm)
                 TextField(
@@ -404,10 +482,12 @@ class SettingsScreen extends ConsumerWidget {
     final passphrase = await _askPassphrase(context, confirm: true);
     if (passphrase == null || !context.mounted) return;
     try {
-      final envelope =
-          await ref.read(backupServiceProvider).exportEncrypted(passphrase);
+      final envelope = await ref
+          .read(backupServiceProvider)
+          .exportEncrypted(passphrase);
       final now = DateTime.now();
-      final stamp = '${now.year}'
+      final stamp =
+          '${now.year}'
           '${now.month.toString().padLeft(2, '0')}'
           '${now.day.toString().padLeft(2, '0')}';
       final saved = await BackupFile.saveTextFile(
@@ -421,9 +501,9 @@ class SettingsScreen extends ConsumerWidget {
       }
     } catch (_) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(StringsFa.backupError)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text(StringsFa.backupError)));
       }
     }
   }
@@ -442,8 +522,10 @@ class SettingsScreen extends ConsumerWidget {
       BackupImportResult? result;
       if (EncryptedBackup.isEncryptedBackup(content)) {
         if (!navigator.mounted) return;
-        final passphrase =
-            await _askPassphrase(navigator.context, confirm: false);
+        final passphrase = await _askPassphrase(
+          navigator.context,
+          confirm: false,
+        );
         if (passphrase == null) return;
         result = await service.importEncrypted(content, passphrase);
       } else {
@@ -452,7 +534,7 @@ class SettingsScreen extends ConsumerWidget {
       final message = result.skippedProviderSlugs.isEmpty
           ? StringsFa.backupImported(result.probes)
           : '${StringsFa.backupImported(result.probes)}\n'
-              '${StringsFa.backupKeysSkipped(result.skippedProviderSlugs)}';
+                '${StringsFa.backupKeysSkipped(result.skippedProviderSlugs)}';
       messenger.showSnackBar(SnackBar(content: Text(message)));
     } on FormatException {
       messenger.showSnackBar(
@@ -499,16 +581,16 @@ class SettingsScreen extends ConsumerWidget {
         final message = result.skippedProviderSlugs.isEmpty
             ? StringsFa.backupImported(result.probes)
             : '${StringsFa.backupImported(result.probes)}\n'
-                '${StringsFa.backupKeysSkipped(result.skippedProviderSlugs)}';
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(message)),
-        );
+                  '${StringsFa.backupKeysSkipped(result.skippedProviderSlugs)}';
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
       }
     } catch (_) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(StringsFa.backupError)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text(StringsFa.backupError)));
       }
     }
   }
@@ -684,10 +766,7 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  static Future<void> _deleteAll(
-    BuildContext context,
-    WidgetRef ref,
-  ) async {
+  static Future<void> _deleteAll(BuildContext context, WidgetRef ref) async {
     final report = await ref.read(dataWipeServiceProvider).run();
     // The dashboard and every list read their numbers once: after a wipe
     // those numbers are all zero, so they are invalidated.
