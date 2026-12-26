@@ -142,6 +142,10 @@ class StringsFa {
   /// The batch was stopped by the provider's rate limit.
   static String probeStoppedByRateLimit(int tested) =>
       'به‌خاطر محدودیت نرخ (429) بعد از $tested مدل متوقف شد';
+
+  /// The batch was stopped because the provider stopped answering.
+  static String probeStoppedUnreachable(int tested) =>
+      'به‌خاطر پاسخ ندادن پرووایدر بعد از $tested مدل متوقف شد';
   static const manageKeys = 'مدیریت کلیدها';
   static const technicalDetails = 'جزئیات فنی';
   static const probeStage = 'مرحله';

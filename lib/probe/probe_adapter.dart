@@ -19,6 +19,18 @@ enum ProbeStage {
   response,
 }
 
+/// Why a probe failed before the provider could answer.
+///
+/// Typed so callers never have to recognise a failure by matching the
+/// Persian [ProbeResult.message], which is display text and may change.
+enum ProbeErrorKind {
+  /// The provider did not answer within the probe timeout.
+  timeout,
+
+  /// The provider could not be reached at all (DNS, TCP, TLS, ...).
+  network,
+}
+
 /// Result of a single availability probe.
 class ProbeResult {
   const ProbeResult({
@@ -30,6 +42,7 @@ class ProbeResult {
     this.endpoint,
     this.technicalDetail,
     this.usage,
+    this.errorKind,
   });
 
   /// Whether the provider answered successfully.
@@ -58,6 +71,12 @@ class ProbeResult {
   /// Only the counters are kept, never the response body: the usage page is
   /// built from numbers alone.
   final ProbeUsage? usage;
+
+  /// The transport-level failure behind this result, when there was one.
+  ///
+  /// Set only when the provider never answered; an HTTP error response has
+  /// a [httpStatus] instead.
+  final ProbeErrorKind? errorKind;
 }
 
 /// Sends a minimal request to a provider to verify that a stored key works.

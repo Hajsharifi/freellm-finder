@@ -97,12 +97,17 @@ Future<ProbeResult> sendProbeRequest({
       stage: ProbeStage.request,
       endpoint: endpoint,
       technicalDetail: 'timeout after ${timeout.inSeconds}s',
+      errorKind: ProbeErrorKind.timeout,
     );
   } on DioException catch (error) {
     final isResponseError = error.type == DioExceptionType.badResponse;
+    final (message, errorKind) = _messageForDioException(
+      error,
+      notFoundMessage: notFoundMessage,
+    );
     return ProbeResult(
       ok: false,
-      message: _messageForDioException(error, notFoundMessage: notFoundMessage),
+      message: message,
       latency: stopwatch.elapsed,
       stage: isResponseError ? ProbeStage.response : ProbeStage.request,
       httpStatus: error.response?.statusCode,
@@ -110,6 +115,7 @@ Future<ProbeResult> sendProbeRequest({
       technicalDetail: isResponseError
           ? _snippet(error.response?.data)
           : _formatDioError(error),
+      errorKind: errorKind,
     );
   } catch (error) {
     return ProbeResult(
@@ -119,6 +125,7 @@ Future<ProbeResult> sendProbeRequest({
       stage: ProbeStage.request,
       endpoint: endpoint,
       technicalDetail: error.runtimeType.toString(),
+      errorKind: ProbeErrorKind.network,
     );
   }
 }
@@ -197,22 +204,28 @@ String _formatDioError(DioException error) {
   return '${error.type.name}: ${error.message ?? ''}';
 }
 
-String _messageForDioException(DioException error, {String? notFoundMessage}) {
+(String, ProbeErrorKind?) _messageForDioException(
+  DioException error, {
+  String? notFoundMessage,
+}) {
   switch (error.type) {
     case DioExceptionType.connectionTimeout:
     case DioExceptionType.sendTimeout:
     case DioExceptionType.receiveTimeout:
     case DioExceptionType.transformTimeout:
-      return StringsFa.probeTimeout;
+      return (StringsFa.probeTimeout, ProbeErrorKind.timeout);
     case DioExceptionType.badResponse:
-      return _messageForStatus(
-        error.response?.statusCode ?? 0,
-        notFoundMessage: notFoundMessage,
+      return (
+        _messageForStatus(
+          error.response?.statusCode ?? 0,
+          notFoundMessage: notFoundMessage,
+        ),
+        null,
       );
     case DioExceptionType.badCertificate:
     case DioExceptionType.cancel:
     case DioExceptionType.connectionError:
     case DioExceptionType.unknown:
-      return StringsFa.probeNetworkError;
+      return (StringsFa.probeNetworkError, ProbeErrorKind.network);
   }
 }

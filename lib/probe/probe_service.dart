@@ -150,6 +150,7 @@ class ProbeService implements ProbeRunner {
       ),
       // The counters are numbers, so there is nothing to redact.
       usage: result.usage,
+      errorKind: result.errorKind,
     );
 
     await _db.into(_db.probes).insert(

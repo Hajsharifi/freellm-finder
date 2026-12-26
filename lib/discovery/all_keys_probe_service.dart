@@ -6,7 +6,6 @@ import 'package:freellm_finder/discovery/model_discovery_service.dart';
 import 'package:freellm_finder/discovery/model_probe.dart';
 import 'package:freellm_finder/keys/key_store.dart';
 import 'package:freellm_finder/probe/probe_adapter.dart';
-import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/probe/probe_auth.dart';
 
 /// Progress of an all-keys run.
@@ -57,13 +56,23 @@ class LiveModelResult {
   final int probeOrder;
 }
 
+/// Why a provider batch stopped before every selected model was probed.
+enum ProbeStopReason {
+  /// The provider answered `429`; probing more would hammer a throttled key.
+  rateLimit,
+
+  /// The provider stopped answering (timeouts / connection failures), so
+  /// the remaining models would only repeat the same wait.
+  unreachable,
+}
+
 /// Discovery + probe outcome for one provider.
 class ProviderDiscoveryResult {
   const ProviderDiscoveryResult({
     required this.provider,
     required this.discovery,
     required this.models,
-    required this.stoppedEarly,
+    this.stopReason,
     this.availableModelCount = 0,
     this.selectedModelCount = 0,
     this.truncated = false,
@@ -77,7 +86,14 @@ class ProviderDiscoveryResult {
   /// The failed ones are the models the user has to look at, so the UI reads
   /// them from here instead of keeping a second copy of the outcome.
   final List<LiveModelResult> models;
-  final bool stoppedEarly;
+
+  /// Why the batch stopped early, or `null` when every selected model was
+  /// probed. The UI names this reason, so a network stop must not be
+  /// reported as a rate limit.
+  final ProbeStopReason? stopReason;
+
+  /// Whether the batch stopped before every selected model was probed.
+  bool get stoppedEarly => stopReason != null;
 
   /// How many models the provider offered before the batch cap.
   final int availableModelCount;
@@ -139,8 +155,9 @@ class AllKeysProbeService {
   ///
   /// A provider that times out or refuses the connection three models in a
   /// row is unreachable from this network; probing its remaining models only
-  /// repeats the same wait. The batch is marked [ProviderDiscoveryResult
-  /// .stoppedEarly], exactly like a rate limit.
+  /// repeats the same wait. The batch stops with
+  /// [ProbeStopReason.unreachable], so the UI can tell it apart from a
+  /// rate-limit stop.
   static const int unreachableStreakLimit = 3;
 
   Future<AllKeysResult> run({
@@ -237,7 +254,7 @@ class AllKeysProbeService {
           : ranked;
 
       final models = <LiveModelResult>[];
-      var stoppedEarly = false;
+      ProbeStopReason? stopReason;
       var unreachableStreak = 0;
 
       for (var m = 0; m < selected.length; m++) {
@@ -274,14 +291,14 @@ class AllKeysProbeService {
         onModelResult?.call(liveModel);
 
         if (result.httpStatus == 429) {
-          stoppedEarly = true;
+          stopReason = ProbeStopReason.rateLimit;
           break;
         }
 
         if (_isUnreachable(result)) {
           unreachableStreak++;
           if (unreachableStreak >= unreachableStreakLimit) {
-            stoppedEarly = true;
+            stopReason = ProbeStopReason.unreachable;
             break;
           }
         } else {
@@ -293,7 +310,7 @@ class AllKeysProbeService {
         provider: provider,
         discovery: discovery,
         models: models,
-        stoppedEarly: stoppedEarly,
+        stopReason: stopReason,
         availableModelCount: offered.length,
         selectedModelCount: selected.length,
         truncated: offered.length > selected.length,
@@ -320,10 +337,7 @@ class AllKeysProbeService {
   /// Whether [result] means the provider could not be reached at all, as
   /// opposed to answering with an error about the key or the model.
   static bool _isUnreachable(ProbeResult result) {
-    return !result.ok &&
-        result.httpStatus == null &&
-        (result.message == StringsFa.probeTimeout ||
-            result.message == StringsFa.probeNetworkError);
+    return !result.ok && result.httpStatus == null && result.errorKind != null;
   }
 }
 

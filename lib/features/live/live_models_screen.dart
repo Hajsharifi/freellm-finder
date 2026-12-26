@@ -413,13 +413,13 @@ class _ProviderErrors extends StatelessWidget {
           (provider) => provider.discovery.error == null && provider.truncated,
         )
         .toList();
-    final rateLimited = result.providers
+    final stoppedEarly = result.providers
         .where((provider) => provider.stoppedEarly)
         .toList();
     if (errors.isEmpty &&
         failures.isEmpty &&
         truncated.isEmpty &&
-        rateLimited.isEmpty) {
+        stoppedEarly.isEmpty) {
       return const SizedBox.shrink();
     }
 
@@ -521,12 +521,20 @@ class _ProviderErrors extends StatelessWidget {
                     style: style(foreground),
                   ),
                 ),
-              for (final provider in rateLimited)
+              for (final provider in stoppedEarly)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Text(
                     '${provider.provider.name}: '
-                    '${StringsFa.probeStoppedByRateLimit(provider.models.length)}',
+                    '${switch (provider.stopReason) {
+                      ProbeStopReason.unreachable =>
+                        StringsFa.probeStoppedUnreachable(
+                          provider.models.length,
+                        ),
+                      _ => StringsFa.probeStoppedByRateLimit(
+                        provider.models.length,
+                      ),
+                    }}',
                     style: style(foreground),
                   ),
                 ),
