@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:freellm_finder/data/catalog_repository.dart';
 import 'package:freellm_finder/keys/biometric_gate.dart';
@@ -253,6 +254,15 @@ class _ProviderKeyCardState extends ConsumerState<_ProviderKeyCard> {
                   onPressed: _busy || !widget.hasSavedKey ? null : _delete,
                   icon: const Icon(Icons.delete_outline, size: 18),
                   label: const Text(StringsFa.delete),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _busy
+                      ? null
+                      : () => context.push(
+                            '/live/provider/${Uri.encodeComponent(provider.slug)}',
+                          ),
+                  icon: const Icon(Icons.bolt, size: 18),
+                  label: const Text(StringsFa.testThisProvider),
                 ),
                 if (provider.apiKeyUrl != null)
                   TextButton.icon(

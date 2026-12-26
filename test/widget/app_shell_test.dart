@@ -35,6 +35,8 @@ class _FakeAllKeys implements AllKeysProbeService {
     required List<FreeModel> catalog,
     void Function(AllKeysProgress progress)? onProgress,
     bool Function()? isCancelled,
+    String? onlyProviderSlug,
+    void Function(LiveModelResult model)? onModelResult,
   }) async {
     runCount++;
     lastProviders = providers;

@@ -128,9 +128,25 @@ class AllKeysProbeService {
     required List<FreeModel> catalog,
     void Function(AllKeysProgress progress)? onProgress,
     bool Function()? isCancelled,
+
+    /// When set, only the provider with this slug is tested.
+    ///
+    /// The single-provider test passes the full provider list plus this
+    /// filter, so no other key is even read, let alone probed.
+    String? onlyProviderSlug,
+
+    /// Called with every model result as soon as it arrives, so a screen can
+    /// show live status progressively instead of waiting for the whole run.
+    void Function(LiveModelResult model)? onModelResult,
   }) async {
+    final scoped = onlyProviderSlug == null
+        ? providers
+        : providers
+            .where((provider) => provider.slug == onlyProviderSlug)
+            .toList();
+
     final keysBySlug = <String, String>{};
-    for (final provider in providers) {
+    for (final provider in scoped) {
       final key = await _keys.read(provider.slug);
       if (key != null && key.trim().isNotEmpty) {
         keysBySlug[provider.slug] = key.trim();
@@ -138,7 +154,7 @@ class AllKeysProbeService {
     }
 
     // A provider that needs no key is tested even without a stored one.
-    final withKeys = providers
+    final withKeys = scoped
         .where(
           (provider) =>
               keysBySlug.containsKey(provider.slug) || !provider.requiresKey,
@@ -204,6 +220,7 @@ class AllKeysProbeService {
         );
         models.add(liveModel);
         if (result.ok) live.add(liveModel);
+        onModelResult?.call(liveModel);
 
         if (result.httpStatus == 429) {
           stoppedEarly = true;

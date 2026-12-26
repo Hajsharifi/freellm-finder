@@ -561,6 +561,23 @@ class StringsFa {
   static String providerTestProgress(int done, int total) =>
       'در حال تست $done از $total…';
 
+  static const testThisProvider = 'تست این پرووایدر';
+  static const singleProviderTestTitle = 'تست تکی پرووایدر';
+  static const singleProviderTestHint =
+      'فقط مدل‌های همین پرووایدر با کلید ذخیره‌شدهٔ خودش تست می‌شوند؛ '
+      'کلیدهای دیگر دست‌نخورده می‌مانند.';
+  static const singleProviderNoKey =
+      'برای این پرووایدر هنوز کلیدی ذخیره نشده است. اول کلید را وارد و '
+      'ذخیره کن، بعد تست تکی را بزن.';
+  static const singleProviderAddKey = 'وارد کردن کلید';
+  static const singleProviderNotFound = 'این پرووایدر پیدا نشد.';
+  static const singleProviderCancelled =
+      'تست متوقف شد؛ نتیجه‌های قبلی این پرووایدر نگه داشته شدند.';
+  static const singleProviderStop = 'توقف تست';
+  static const singleProviderRetest = 'تست دوباره';
+  static String singleProviderSummary(int live, int tested) =>
+      '$live از $tested مدل زنده‌اند';
+
   static String freeModelsCount(int count) => '$count مدل رایگان';
 
   static String probeStatusError(int statusCode) =>
