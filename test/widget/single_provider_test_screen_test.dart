@@ -38,6 +38,9 @@ const _openRouter = ProviderInfo(
 );
 
 class _FakeAllKeys implements AllKeysProbeService {
+  @override
+  int get providerConcurrency => 6;
+
   int calls = 0;
   String? lastOnlyProviderSlug;
 
@@ -46,6 +49,7 @@ class _FakeAllKeys implements AllKeysProbeService {
     required List<ProviderInfo> providers,
     required List<FreeModel> catalog,
     void Function(AllKeysProgress progress)? onProgress,
+    void Function(AllKeysResult partial)? onPartialResult,
     bool Function()? isCancelled,
     String? onlyProviderSlug,
     void Function(LiveModelResult model)? onModelResult,

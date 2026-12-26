@@ -12,11 +12,9 @@ import 'package:freellm_finder/probe/protocol_resolver.dart';
 
 /// Probes a single discovered model with the smallest possible request.
 class ModelProbe {
-  ModelProbe({
-    required Dio dio,
-    Duration timeout = const Duration(seconds: 20),
-  })  : _dio = dio,
-        _timeout = timeout;
+  ModelProbe({required Dio dio, Duration timeout = const Duration(seconds: 12)})
+    : _dio = dio,
+      _timeout = timeout;
 
   final Dio _dio;
   final Duration _timeout;
@@ -36,19 +34,17 @@ class ModelProbe {
       );
     }
 
-    var result = await _adapterFor(provider, maxTokens: 1).probe(
-      baseUrl: baseUrl,
-      modelId: modelId,
-      auth: auth,
-    );
+    var result = await _adapterFor(
+      provider,
+      maxTokens: 1,
+    ).probe(baseUrl: baseUrl, modelId: modelId, auth: auth);
 
     // Some reasoning models reject `max_tokens: 1`; retry once with 16.
     if (!result.ok && result.httpStatus == 400) {
-      result = await _adapterFor(provider, maxTokens: 16).probe(
-        baseUrl: baseUrl,
-        modelId: modelId,
-        auth: auth,
-      );
+      result = await _adapterFor(
+        provider,
+        maxTokens: 16,
+      ).probe(baseUrl: baseUrl, modelId: modelId, auth: auth);
     }
     return _redacted(result, auth.apiKey);
   }

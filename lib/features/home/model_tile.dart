@@ -31,20 +31,41 @@ class ModelTile extends ConsumerWidget {
         ref.watch(compareSelectionProvider).rowIds.contains(model.rowId);
 
     return Card(
-      margin: const EdgeInsets.symmetric(vertical: 4),
+      margin: const EdgeInsets.symmetric(vertical: 5),
       clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(
+          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
+        ),
+      ),
       child: InkWell(
         onTap: () => context.push(
           '/model/${Uri.encodeComponent(model.rowId)}',
         ),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primaryContainer
+                          .withValues(alpha: 0.55),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.smart_toy_outlined,
+                      size: 22,
+                      color: theme.colorScheme.onPrimaryContainer,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -77,7 +98,6 @@ class ModelTile extends ConsumerWidget {
                     tooltip: isComparing
                         ? StringsFa.removeFromCompare
                         : StringsFa.addToCompare,
-                    visualDensity: VisualDensity.compact,
                     onPressed: () => ref
                         .read(compareSelectionProvider.notifier)
                         .toggle(model.rowId),
@@ -94,7 +114,6 @@ class ModelTile extends ConsumerWidget {
                     tooltip: isFavorite
                         ? StringsFa.removeFavorite
                         : StringsFa.addFavorite,
-                    visualDensity: VisualDensity.compact,
                     onPressed: () =>
                         ref.read(databaseProvider).toggleFavorite(model.rowId),
                     icon: Icon(
@@ -106,10 +125,10 @@ class ModelTile extends ConsumerWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               Wrap(
-                spacing: 6,
-                runSpacing: 6,
+                spacing: 8,
+                runSpacing: 8,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   if (isNew)
@@ -178,7 +197,7 @@ class _ProbeBadge extends StatelessWidget {
     return Tooltip(
       message: '${StringsFa.lastTested}: ${formatDateTime(probe.probedAt)}',
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
           color: background,
           borderRadius: BorderRadius.circular(999),
@@ -228,7 +247,7 @@ class _ScoreBadge extends StatelessWidget {
     return Tooltip(
       message: '${StringsFa.score}: ${scoreBandLabel(band)}',
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
           color: theme.colorScheme.primaryContainer,
           borderRadius: BorderRadius.circular(999),
@@ -267,10 +286,13 @@ class _MetaChip extends StatelessWidget {
         : theme.colorScheme.surfaceContainerHighest;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

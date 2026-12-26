@@ -88,13 +88,21 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
     });
 
     try {
-      final result = await ref.read(allKeysProbeServiceProvider).run(
+      final result = await ref
+          .read(allKeysProbeServiceProvider)
+          .run(
             // `effectiveProvidersProvider` already carries the user's base-URL
             // overrides, so they are not applied a second time here.
             providers: effective,
             catalog: snapshot?.models ?? const <FreeModel>[],
             onProgress: (progress) {
               if (mounted) setState(() => _progress = progress);
+            },
+            // Providers finish out of order now; show each one as it lands
+            // instead of keeping the user on a spinner until the slowest
+            // provider answers.
+            onPartialResult: (partial) {
+              if (mounted) setState(() => _result = partial);
             },
             isCancelled: () => _cancelRequested,
           );
@@ -114,8 +122,9 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
               rankSource: model.rank.source,
               // The first answer of the run keeps its order, so the pick
               // survives the restart and the next run can be compared with it.
-              pickOrder:
-                  Value(_isAutoPickRow(result.firstAnswered, model) ? 1 : null),
+              pickOrder: Value(
+                _isAutoPickRow(result.firstAnswered, model) ? 1 : null,
+              ),
             ),
           );
         }
@@ -193,9 +202,9 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
 
     await Clipboard.setData(ClipboardData(text: config.toJson()));
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text(StringsFa.configCopied)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text(StringsFa.configCopied)));
   }
 
   ProviderInfo? _providerOf(String slug) {
@@ -229,14 +238,14 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
       final haystack = '${row.modelId} ${providerNames[row.providerSlug] ?? ''}'
           .toLowerCase();
       return haystack.contains(_query.trim().toLowerCase());
-    }).toList()
-      ..sort((a, b) => b.codingRank.compareTo(a.codingRank));
+    }).toList()..sort((a, b) => b.codingRank.compareTo(a.codingRank));
 
     // The run carries the catalogue, so its ranking sees every signal: the
     // family rank, the catalogue score and the latency the model answered
     // with. Without a run the page falls back to the stored rows.
-    final bestFromRun =
-        _result == null ? null : bestLiveModel(_candidates(_result!));
+    final bestFromRun = _result == null
+        ? null
+        : bestLiveModel(_candidates(_result!));
     final autoPick = _result?.firstAnswered;
 
     return Scaffold(
@@ -308,20 +317,24 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
                       itemCount: filtered.length,
                       itemBuilder: (context, index) {
                         final row = filtered[index];
-                        final isPick = autoPick != null &&
+                        final isPick =
+                            autoPick != null &&
                             autoPick.provider.slug == row.providerSlug &&
                             autoPick.modelId == row.modelId;
                         final keyNumber = keyNumbers[row.providerSlug];
                         return _LiveModelTile(
                           row: row,
-                          providerName: providerNames[row.providerSlug] ??
+                          providerName:
+                              providerNames[row.providerSlug] ??
                               row.providerSlug,
-                          keyBadge:
-                              keyNumber == null ? null : faDigits('$keyNumber'),
+                          keyBadge: keyNumber == null
+                              ? null
+                              : faDigits('$keyNumber'),
                           isAutoPick: isPick,
                           onCopyConfig: () => _copyLiveConfig(
                             row: row,
-                            providerName: providerNames[row.providerSlug] ??
+                            providerName:
+                                providerNames[row.providerSlug] ??
                                 row.providerSlug,
                           ),
                         );
@@ -357,7 +370,7 @@ class _ProgressCard extends StatelessWidget {
               p == null
                   ? StringsFa.testingAllKeys
                   : '${StringsFa.testingProvider} ${p.providerName} — '
-                      '${p.modelIndex + 1}/${p.modelCount}',
+                        '${p.modelIndex + 1}/${p.modelCount}',
               style: theme.textTheme.bodyMedium,
             ),
             const SizedBox(height: 8),
@@ -389,16 +402,20 @@ class _ProviderErrors extends StatelessWidget {
         .where((provider) => provider.discovery.error != null)
         .toList();
     final failures = result.providers
-        .where((provider) =>
-            provider.discovery.error == null &&
-            provider.models.any((model) => !model.result.ok))
+        .where(
+          (provider) =>
+              provider.discovery.error == null &&
+              provider.models.any((model) => !model.result.ok),
+        )
         .toList();
     final truncated = result.providers
-        .where((provider) =>
-            provider.discovery.error == null && provider.truncated)
+        .where(
+          (provider) => provider.discovery.error == null && provider.truncated,
+        )
         .toList();
-    final rateLimited =
-        result.providers.where((provider) => provider.stoppedEarly).toList();
+    final rateLimited = result.providers
+        .where((provider) => provider.stoppedEarly)
+        .toList();
     if (errors.isEmpty &&
         failures.isEmpty &&
         truncated.isEmpty &&
@@ -415,9 +432,8 @@ class _ProviderErrors extends StatelessWidget {
     final foreground = hasFailure
         ? theme.colorScheme.onErrorContainer
         : theme.colorScheme.onSecondaryContainer;
-    TextStyle? style(Color? color) => theme.textTheme.bodySmall?.copyWith(
-          color: color,
-        );
+    TextStyle? style(Color? color) =>
+        theme.textTheme.bodySmall?.copyWith(color: color);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -445,8 +461,9 @@ class _ProviderErrors extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 2, bottom: 6),
                     child: Text(
                       provider.discovery.technicalDetail!,
-                      style:
-                          style(foreground)?.copyWith(fontFamily: 'monospace'),
+                      style: style(
+                        foreground,
+                      )?.copyWith(fontFamily: 'monospace'),
                     ),
                   ),
                 if (_isDnsError(provider.discovery.technicalDetail))
@@ -454,9 +471,9 @@ class _ProviderErrors extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Text(
                       StringsFa.dnsHint,
-                      style: style(foreground)?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: style(
+                        foreground,
+                      )?.copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),
               ],
@@ -464,9 +481,9 @@ class _ProviderErrors extends StatelessWidget {
                 Text(
                   '${provider.provider.name}: '
                   '${StringsFa.probeFailedCount(provider.models.where((model) => !model.result.ok).length)}',
-                  style: style(foreground)?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: style(
+                    foreground,
+                  )?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 // Every failed model is named, with the reason it failed:
                 // the user has to know which model to drop and which key to
@@ -488,8 +505,9 @@ class _ProviderErrors extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 2, bottom: 6),
                         child: Text(
                           model.result.technicalDetail!,
-                          style: style(foreground)
-                              ?.copyWith(fontFamily: 'monospace'),
+                          style: style(
+                            foreground,
+                          )?.copyWith(fontFamily: 'monospace'),
                         ),
                       ),
                   ],
@@ -738,8 +756,9 @@ class _LiveModelTile extends StatelessWidget {
             ),
             Icon(
               row.ok ? Icons.check_circle : Icons.cancel,
-              color:
-                  row.ok ? theme.colorScheme.primary : theme.colorScheme.error,
+              color: row.ok
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.error,
             ),
           ],
         ),

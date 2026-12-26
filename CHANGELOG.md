@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.8.4 (2026-12-26)
+
+- Single-provider live test: from the Keys tab, «تست این پرووایدر» on a
+  provider card probes only that provider with its saved key and streams
+  per-model results with a live X-of-Y summary and a stop button. Custom
+  providers are supported; results replace only that provider's rows.
+- Catalog updated to 26 providers / 316 models (2026-12-26): Requesty,
+  SambaNova Cloud and Vercel AI Gateway added with their free quotas.
+
+## 0.8.3 (2026-12-25)
+
+- Live model probing is much faster: up to 6 providers are probed in
+  parallel (models inside a provider stay serial so rate limits and the
+  stop-on-429 behaviour are unchanged), each provider's best-ranked models
+  are probed first, and an unreachable provider is skipped after 3
+  consecutive timeouts instead of timing out on every model.
+- Shorter timeouts: probe 20s -> 12s, model discovery 20s -> 10s, plus a
+  separate 6s connect timeout.
+- Results now appear provider by provider as they finish instead of only
+  at the end of the whole run.
+- Home screen redesigned (ui-ux-pro-max direction): clearer dashboard
+  hierarchy and model tiles, keeping the Persian RTL layout.
+
+## 0.8.2 (2026-12-25)
+
+- Catalog refresh now tries the freellm-finder catalog API on Altare
+  (`https://freellm-api.go.altare.global/catalog`) first, with ETag/304
+  caching so an unchanged catalog costs almost nothing. Freshness still
+  comes from the catalog's own `sourceUpdatedAt`, and a suspiciously small
+  payload is rejected so a bad response cannot replace a good catalog.
+- If the API is unreachable the app falls back exactly as before: live
+  upstream sources, then the bundled catalog asset marked stale.
+
 ## 0.8.1 (2026-12-25)
 
 - Stable release signing: release builds are now signed with a fixed release
