@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T22:56:08.330099Z",
+  "updated": "2026-12-26T00:00:00Z",
   "details": {
     "/models/google-gemini/gemini-helium": {
       "modelId": "gemini-helium",
@@ -1504,6 +1504,56 @@
     "/models/nvidia-nim/nvidia-llama-3-1-nemoguard-8b-topic-control": {
       "modelId": "nvidia/llama-3.1-nemoguard-8b-topic-control",
       "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/requesty/nvidia-nemotron-3-ultra-550b-a55b": {
+      "modelId": "nvidia/nemotron-3-ultra-550b-a55b",
+      "baseUrl": "https://router.requesty.ai/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/requesty/nvidia-nemotron-3-5-lightning-30b-a3b": {
+      "modelId": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "baseUrl": "https://router.requesty.ai/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/requesty/google-gemma-4-31b-it": {
+      "modelId": "google/gemma-4-31b-it",
+      "baseUrl": "https://router.requesty.ai/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/requesty/nvidia-nemotron-3-nano-omni-30b-a3b-reasoning": {
+      "modelId": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "baseUrl": "https://router.requesty.ai/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/sambanova-cloud/gemma-4-31b-it": {
+      "modelId": "gemma-4-31B-it",
+      "baseUrl": "https://api.sambanova.ai/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/sambanova-cloud/gpt-oss-120b": {
+      "modelId": "gpt-oss-120b",
+      "baseUrl": "https://api.sambanova.ai/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/vercel-ai-gateway/nvidia-nemotron-3-5-lightning-free": {
+      "modelId": "nvidia/nemotron-3.5-lightning-free",
+      "baseUrl": "https://ai-gateway.vercel.sh/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/vercel-ai-gateway/openai-gpt-oss-120b": {
+      "modelId": "openai/gpt-oss-120b",
+      "baseUrl": "https://ai-gateway.vercel.sh/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/vercel-ai-gateway/google-gemini-2-5-flash": {
+      "modelId": "google/gemini-2.5-flash",
+      "baseUrl": "https://ai-gateway.vercel.sh/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/vercel-ai-gateway/deepseek-deepseek-v3-2-thinking": {
+      "modelId": "deepseek/deepseek-v3.2-thinking",
+      "baseUrl": "https://ai-gateway.vercel.sh/v1",
       "apiFormat": "OpenAI Chat Completions"
     }
   }

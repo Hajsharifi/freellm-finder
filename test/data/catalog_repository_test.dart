@@ -81,8 +81,8 @@ void main() {
       expect(snapshot.staleReason, isNotNull);
       expect(snapshot.models, isNotEmpty);
       expect(snapshot.providers, isNotEmpty);
-      expect(snapshot.models.length, equals(306));
-      expect(snapshot.providers.length, equals(23));
+      expect(snapshot.models.length, equals(316));
+      expect(snapshot.providers.length, equals(26));
     },
   );
 
