@@ -10,6 +10,7 @@ import 'package:freellm_finder/features/history/history_screen.dart';
 import 'package:freellm_finder/features/home/home_screen.dart';
 import 'package:freellm_finder/features/keys/keys_screen.dart';
 import 'package:freellm_finder/features/live/live_models_screen.dart';
+import 'package:freellm_finder/features/live/single_provider_test_screen.dart';
 import 'package:freellm_finder/features/model_detail/model_detail_screen.dart';
 import 'package:freellm_finder/features/more/more_screen.dart';
 import 'package:freellm_finder/features/providers/providers_screen.dart';
@@ -53,6 +54,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const MoreScreen(),
           ),
         ],
+      ),
+      GoRoute(
+        path: '/live/provider/:slug',
+        builder: (context, state) => SingleProviderTestScreen(
+          slug: Uri.decodeComponent(state.pathParameters['slug'] ?? ''),
+        ),
       ),
       GoRoute(
         path: '/model/:rowId',

@@ -277,6 +277,24 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
+  /// Replaces the stored live-model results of one provider only.
+  ///
+  /// The single-provider test must not wipe the results the other keys
+  /// earned in earlier runs, so only rows of [providerSlug] are deleted.
+  Future<void> replaceLiveModelsForProvider(
+    String providerSlug,
+    Iterable<LiveModelsCompanion> rows,
+  ) async {
+    await transaction(() async {
+      await (delete(liveModels)
+            ..where((table) => table.providerSlug.equals(providerSlug)))
+          .go();
+      await batch(
+        (batch) => batch.insertAllOnConflictUpdate(liveModels, rows.toList()),
+      );
+    });
+  }
+
   /// Adds [rowId] to the favorites, or removes it when already present.
   Future<void> toggleFavorite(String rowId) async {
     final existing = await (select(favorites)

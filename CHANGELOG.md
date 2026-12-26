@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.4 (2026-12-26)
+
+- Single-provider live test: from the Keys tab, «تست این پرووایدر» on a
+  provider card probes only that provider with its saved key and streams
+  per-model results with a live X-of-Y summary and a stop button. Custom
+  providers are supported; results replace only that provider's rows.
+- Catalog updated to 26 providers / 316 models (2026-12-26): Requesty,
+  SambaNova Cloud and Vercel AI Gateway added with their free quotas.
+
 ## 0.8.3 (2026-12-25)
 
 - Live model probing is much faster: up to 6 providers are probed in

@@ -36,6 +36,8 @@ class _FakeAllKeys implements AllKeysProbeService {
     void Function(AllKeysProgress progress)? onProgress,
     void Function(AllKeysResult partial)? onPartialResult,
     bool Function()? isCancelled,
+    String? onlyProviderSlug,
+    void Function(LiveModelResult model)? onModelResult,
   }) async {
     lastProviders = providers;
     return result;

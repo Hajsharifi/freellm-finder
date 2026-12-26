@@ -524,6 +524,77 @@ void main() {
     expect(probe.probed, <String>['llama3.2']);
   });
 
+  test('onlyProviderSlug probes only the selected provider', () async {
+    final discovery = _FakeDiscovery(<String, DiscoveryResult>{
+      'a': const DiscoveryResult(
+        models: <DiscoveredModel>[
+          DiscoveredModel(id: 'a-one'),
+          DiscoveredModel(id: 'a-two'),
+        ],
+      ),
+      'b': const DiscoveryResult(
+        models: <DiscoveredModel>[DiscoveredModel(id: 'b-one')],
+      ),
+    });
+    final probe = _FakeProbe(<String, ProbeResult>{
+      'a-two': const ProbeResult(
+        ok: false,
+        message: 'no',
+        latency: Duration(milliseconds: 5),
+      ),
+    });
+    final keys = _FakeKeys(<String, String>{'a': 'sk-a', 'b': 'sk-b'});
+    final service = AllKeysProbeService(
+      discovery: discovery,
+      probe: probe,
+      keys: keys,
+    );
+
+    final streamed = <LiveModelResult>[];
+    final result = await service.run(
+      providers: <ProviderInfo>[_provider('a'), _provider('b')],
+      catalog: const [],
+      onlyProviderSlug: 'a',
+      onModelResult: streamed.add,
+    );
+
+    // Provider b is neither discovered nor probed.
+    expect(probe.probed, <String>['a-one', 'a-two']);
+    expect(result.providers, hasLength(1));
+    expect(result.providers.single.provider.slug, 'a');
+
+    // Results stream progressively and the summary counts match.
+    expect(streamed.map((model) => model.modelId), <String>['a-one', 'a-two']);
+    expect(streamed.where((model) => model.result.ok), hasLength(1));
+    expect(result.liveModels, hasLength(1));
+  });
+
+  test('onlyProviderSlug without a saved key probes nothing', () async {
+    final discovery = _FakeDiscovery(<String, DiscoveryResult>{
+      'a': const DiscoveryResult(
+        models: <DiscoveredModel>[DiscoveredModel(id: 'a-one')],
+      ),
+      'b': const DiscoveryResult(
+        models: <DiscoveredModel>[DiscoveredModel(id: 'b-one')],
+      ),
+    });
+    final probe = _FakeProbe(<String, ProbeResult>{});
+    final keys = _FakeKeys(<String, String>{'b': 'sk-b'});
+    final service = AllKeysProbeService(
+      discovery: discovery,
+      probe: probe,
+      keys: keys,
+    );
+
+    final result = await service.run(
+      providers: <ProviderInfo>[_provider('a'), _provider('b')],
+      catalog: const [],
+      onlyProviderSlug: 'a',
+    );
+
+    expect(result.providers, isEmpty);
+    expect(probe.probed, isEmpty);
+  });
   test('providers run in parallel up to the concurrency cap', () async {
     final discovery = _FakeDiscovery(<String, DiscoveryResult>{
       for (var i = 0; i < 8; i++)

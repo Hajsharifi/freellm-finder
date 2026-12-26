@@ -1,5 +1,5 @@
 {
-  "sourceUpdatedAt": "2026-12-24T00:00:00.000Z",
+  "sourceUpdatedAt": "2026-12-26T00:00:00.000Z",
   "providers": [
     {
       "slug": "nvidia-nim",
@@ -184,6 +184,28 @@
       ]
     },
     {
+      "slug": "requesty",
+      "name": "Requesty",
+      "baseUrl": "https://router.requesty.ai/v1",
+      "apiKeyUrl": "https://app.requesty.ai/api-keys",
+      "status": "Operational",
+      "freeModelsCount": 4,
+      "verifiedProtocols": [
+        "OpenAI Chat Completions"
+      ]
+    },
+    {
+      "slug": "vercel-ai-gateway",
+      "name": "Vercel AI Gateway",
+      "baseUrl": "https://ai-gateway.vercel.sh/v1",
+      "apiKeyUrl": "https://vercel.com/dashboard/ai-gateway",
+      "status": "Operational",
+      "freeModelsCount": 4,
+      "verifiedProtocols": [
+        "OpenAI Chat Completions"
+      ]
+    },
+    {
       "slug": "perch-ai",
       "name": "Perch AI",
       "baseUrl": null,
@@ -258,6 +280,17 @@
       "freeModelsCount": 2,
       "verifiedProtocols": [
         "Cline has a separate OpenAI-compatible API; the promotional FREE models listed here are CLI/IDE only"
+      ]
+    },
+    {
+      "slug": "sambanova-cloud",
+      "name": "SambaNova Cloud",
+      "baseUrl": "https://api.sambanova.ai/v1",
+      "apiKeyUrl": "https://cloud.sambanova.ai/apis",
+      "status": "Operational",
+      "freeModelsCount": 2,
+      "verifiedProtocols": [
+        "OpenAI Chat Completions"
       ]
     }
   ],
@@ -1440,6 +1473,25 @@
       "statusText": "Online"
     },
     {
+      "rowId": "/models/requesty/nvidia-nemotron-3-ultra-550b-a55b",
+      "providerSlug": "requesty",
+      "providerName": "Requesty",
+      "displayName": "nvidia/nemotron-3-ultra-550b-a55b",
+      "detailPath": "/models/requesty/nvidia-nemotron-3-ultra-550b-a55b",
+      "score": 64,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Free plan: 200 requests/day, 20 RPM (free models)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-06-04T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
       "rowId": "/models/ovhcloud-ai-endpoints/qwen3-6-27b",
       "providerSlug": "ovhcloud-ai-endpoints",
       "providerName": "OVHcloud AI Endpoints",
@@ -1982,6 +2034,44 @@
       "statusText": "Online"
     },
     {
+      "rowId": "/models/requesty/nvidia-nemotron-3-5-lightning-30b-a3b",
+      "providerSlug": "requesty",
+      "providerName": "Requesty",
+      "displayName": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "detailPath": "/models/requesty/nvidia-nemotron-3-5-lightning-30b-a3b",
+      "score": 58,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Free plan: 200 requests/day, 20 RPM (free models)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-11T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/vercel-ai-gateway/nvidia-nemotron-3-5-lightning-free",
+      "providerSlug": "vercel-ai-gateway",
+      "providerName": "Vercel AI Gateway",
+      "displayName": "nvidia/nemotron-3.5-lightning-free",
+      "detailPath": "/models/vercel-ai-gateway/nvidia-nemotron-3-5-lightning-free",
+      "score": 58,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "$5 free credits every 30 days; free-tier models only",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-11T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
       "rowId": "/models/modelscope/stepfun-ai-step-3-7-flash",
       "providerSlug": "modelscope",
       "providerName": "ModelScope",
@@ -2125,6 +2215,48 @@
         "video"
       ],
       "rateLimitText": "200 req/day (free tier)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-04-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/requesty/google-gemma-4-31b-it",
+      "providerSlug": "requesty",
+      "providerName": "Requesty",
+      "displayName": "google/gemma-4-31b-it",
+      "detailPath": "/models/requesty/google-gemma-4-31b-it",
+      "score": 57,
+      "contextTokens": 262144,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "Free plan: 200 requests/day, 20 RPM (free models)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-04-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/sambanova-cloud/gemma-4-31b-it",
+      "providerSlug": "sambanova-cloud",
+      "providerName": "SambaNova Cloud",
+      "displayName": "gemma-4-31B-it",
+      "detailPath": "/models/sambanova-cloud/gemma-4-31b-it",
+      "score": 57,
+      "contextTokens": 262144,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "20 RPM, 20 RPD, 200,000 TPD per model (Preview)",
       "noCreditCard": true,
       "verified": true,
       "free": true,
@@ -2562,6 +2694,28 @@
       "statusText": "Online"
     },
     {
+      "rowId": "/models/requesty/nvidia-nemotron-3-nano-omni-30b-a3b-reasoning",
+      "providerSlug": "requesty",
+      "providerName": "Requesty",
+      "displayName": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "detailPath": "/models/requesty/nvidia-nemotron-3-nano-omni-30b-a3b-reasoning",
+      "score": 54,
+      "contextTokens": 256000,
+      "modalities": [
+        "audio",
+        "image",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "Free plan: 200 requests/day, 20 RPM (free models)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-04-28T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
       "rowId": "/models/modelscope/nex-agi-nex-n2-5-pro",
       "providerSlug": "modelscope",
       "providerName": "ModelScope",
@@ -2919,6 +3073,44 @@
       "verified": true,
       "free": true,
       "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/sambanova-cloud/gpt-oss-120b",
+      "providerSlug": "sambanova-cloud",
+      "providerName": "SambaNova Cloud",
+      "displayName": "gpt-oss-120b",
+      "detailPath": "/models/sambanova-cloud/gpt-oss-120b",
+      "score": 52,
+      "contextTokens": 128000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "20 RPM, 20 RPD, 200,000 TPD per model (Preview)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-08-05T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/vercel-ai-gateway/openai-gpt-oss-120b",
+      "providerSlug": "vercel-ai-gateway",
+      "providerName": "Vercel AI Gateway",
+      "displayName": "openai/gpt-oss-120b",
+      "detailPath": "/models/vercel-ai-gateway/openai-gpt-oss-120b",
+      "score": 52,
+      "contextTokens": 128000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "$5 free credits every 30 days; free-tier models only",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-08-05T00:00:00.000Z",
       "statusText": "Online"
     },
     {
@@ -3439,6 +3631,29 @@
       "verified": true,
       "free": true,
       "releasedAt": "2026-03-11T16:07:19.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/vercel-ai-gateway/google-gemini-2-5-flash",
+      "providerSlug": "vercel-ai-gateway",
+      "providerName": "Vercel AI Gateway",
+      "displayName": "google/gemini-2.5-flash",
+      "detailPath": "/models/vercel-ai-gateway/google-gemini-2-5-flash",
+      "score": 50,
+      "contextTokens": 1048576,
+      "modalities": [
+        "audio",
+        "image",
+        "pdf",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "$5 free credits every 30 days; free-tier models only",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-05-20T00:00:00.000Z",
       "statusText": "Online"
     },
     {
@@ -5385,6 +5600,24 @@
         "embedding"
       ],
       "rateLimitText": "Up to 40 RPM",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/vercel-ai-gateway/deepseek-deepseek-v3-2-thinking",
+      "providerSlug": "vercel-ai-gateway",
+      "providerName": "Vercel AI Gateway",
+      "displayName": "deepseek/deepseek-v3.2-thinking",
+      "detailPath": "/models/vercel-ai-gateway/deepseek-deepseek-v3-2-thinking",
+      "score": 40,
+      "contextTokens": 0,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "$5 free credits every 30 days; free-tier models only",
       "noCreditCard": true,
       "verified": true,
       "free": true,
