@@ -128,6 +128,8 @@ void main() {
       discovery: discovery,
       probe: probe,
       keys: keys,
+      modelGap: Duration.zero,
+      rateLimitRetryWait: Duration.zero,
     );
 
     final result = await service.run(
@@ -153,6 +155,8 @@ void main() {
         discovery: ModelDiscoveryService(dio: dioWith(fake)),
         probe: probe,
         keys: keys,
+        modelGap: Duration.zero,
+        rateLimitRetryWait: Duration.zero,
       );
 
       final result = await service.run(
@@ -167,7 +171,7 @@ void main() {
       );
 
       // Best-ranked first, so qwen is probed before llama.
-    expect(probe.probed, <String>['qwen2.5', 'llama3.2']);
+      expect(probe.probed, <String>['qwen2.5', 'llama3.2']);
       expect(fake.requests, isEmpty);
       expect(result.liveModels, hasLength(2));
       expect(result.providers.single.discovery.error, isNull);
@@ -204,6 +208,8 @@ void main() {
       discovery: discovery,
       probe: probe,
       keys: keys,
+      modelGap: Duration.zero,
+      rateLimitRetryWait: Duration.zero,
     );
 
     final result = await service.run(
@@ -237,6 +243,8 @@ void main() {
       discovery: discovery,
       probe: probe,
       keys: keys,
+      modelGap: Duration.zero,
+      rateLimitRetryWait: Duration.zero,
     );
 
     final result = await service.run(
@@ -266,6 +274,8 @@ void main() {
       discovery: discovery,
       probe: probe,
       keys: keys,
+      modelGap: Duration.zero,
+      rateLimitRetryWait: Duration.zero,
     );
 
     final result = await service.run(
@@ -293,6 +303,8 @@ void main() {
       discovery: discovery,
       probe: probe,
       keys: keys,
+      modelGap: Duration.zero,
+      rateLimitRetryWait: Duration.zero,
     );
 
     await service.run(
@@ -315,6 +327,8 @@ void main() {
       discovery: discovery,
       probe: probe,
       keys: keys,
+      modelGap: Duration.zero,
+      rateLimitRetryWait: Duration.zero,
     );
 
     final result = await service.run(
@@ -341,6 +355,8 @@ void main() {
       discovery: discovery,
       probe: probe,
       keys: keys,
+      modelGap: Duration.zero,
+      rateLimitRetryWait: Duration.zero,
     );
 
     final result = await service.run(
@@ -388,6 +404,8 @@ void main() {
       discovery: discovery,
       probe: probe,
       keys: keys,
+      modelGap: Duration.zero,
+      rateLimitRetryWait: Duration.zero,
     );
 
     final result = await service.run(
@@ -430,6 +448,8 @@ void main() {
       discovery: discovery,
       probe: probe,
       keys: keys,
+      modelGap: Duration.zero,
+      rateLimitRetryWait: Duration.zero,
     );
 
     final result = await service.run(
@@ -437,7 +457,7 @@ void main() {
       catalog: const [],
     );
 
-    expect(probe.probed, ['m1', 'm2']);
+    expect(probe.probed, ['m1', 'm2', 'm2']);
     expect(result.providers.single.stoppedEarly, isTrue);
     expect(result.providers.single.stopReason, ProbeStopReason.rateLimit);
   });
@@ -466,6 +486,8 @@ void main() {
         discovery: discovery,
         probe: probe,
         keys: keys,
+        modelGap: Duration.zero,
+        rateLimitRetryWait: Duration.zero,
       );
 
       final result = await service.run(
@@ -491,6 +513,8 @@ void main() {
       discovery: discovery,
       probe: probe,
       keys: keys,
+      modelGap: Duration.zero,
+      rateLimitRetryWait: Duration.zero,
     );
 
     final result = await service.run(
@@ -514,6 +538,8 @@ void main() {
       discovery: discovery,
       probe: probe,
       keys: keys,
+      modelGap: Duration.zero,
+      rateLimitRetryWait: Duration.zero,
     );
 
     final result = await service.run(
@@ -549,6 +575,8 @@ void main() {
       discovery: discovery,
       probe: probe,
       keys: keys,
+      modelGap: Duration.zero,
+      rateLimitRetryWait: Duration.zero,
     );
 
     final streamed = <LiveModelResult>[];
@@ -585,6 +613,8 @@ void main() {
       discovery: discovery,
       probe: probe,
       keys: keys,
+      modelGap: Duration.zero,
+      rateLimitRetryWait: Duration.zero,
     );
 
     final result = await service.run(
@@ -657,6 +687,8 @@ void main() {
       discovery: discovery,
       probe: probe,
       keys: keys,
+      modelGap: Duration.zero,
+      rateLimitRetryWait: Duration.zero,
     );
 
     final result = await service.run(
@@ -666,10 +698,7 @@ void main() {
 
     expect(probe.probed, hasLength(3));
     expect(result.providers.single.stoppedEarly, isTrue);
-    expect(
-      result.providers.single.stopReason,
-      ProbeStopReason.unreachable,
-    );
+    expect(result.providers.single.stopReason, ProbeStopReason.unreachable);
   });
 
   test('models are probed best-ranked first', () async {
@@ -688,6 +717,8 @@ void main() {
       discovery: discovery,
       probe: probe,
       keys: keys,
+      modelGap: Duration.zero,
+      rateLimitRetryWait: Duration.zero,
     );
 
     await service.run(
@@ -713,6 +744,8 @@ void main() {
       discovery: discovery,
       probe: probe,
       keys: keys,
+      modelGap: Duration.zero,
+      rateLimitRetryWait: Duration.zero,
     );
 
     final partials = <int>[];

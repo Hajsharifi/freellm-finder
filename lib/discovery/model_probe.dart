@@ -12,7 +12,7 @@ import 'package:freellm_finder/probe/protocol_resolver.dart';
 
 /// Probes a single discovered model with the smallest possible request.
 class ModelProbe {
-  ModelProbe({required Dio dio, Duration timeout = const Duration(seconds: 12)})
+  ModelProbe({required Dio dio, Duration timeout = const Duration(seconds: 8)})
     : _dio = dio,
       _timeout = timeout;
 
