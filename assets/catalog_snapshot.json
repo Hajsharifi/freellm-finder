@@ -94,17 +94,6 @@
       ]
     },
     {
-      "slug": "mistral-ai",
-      "name": "Mistral AI",
-      "baseUrl": "https://api.mistral.ai/v1",
-      "apiKeyUrl": "https://console.mistral.ai/api-keys",
-      "status": "Operational",
-      "freeModelsCount": 10,
-      "verifiedProtocols": [
-        "OpenAI Chat Completions"
-      ]
-    },
-    {
       "slug": "cohere",
       "name": "Cohere",
       "baseUrl": "https://api.cohere.com/v2",
@@ -3362,27 +3351,6 @@
       "statusText": "Online"
     },
     {
-      "rowId": "/models/mistral-ai/mistral-medium-3-5-128b",
-      "providerSlug": "mistral-ai",
-      "providerName": "Mistral AI",
-      "displayName": "mistral medium 3.5 (128b)",
-      "detailPath": "/models/mistral-ai/mistral-medium-3-5-128b",
-      "score": 51,
-      "contextTokens": 256000,
-      "modalities": [
-        "image",
-        "pdf",
-        "reasoning",
-        "text"
-      ],
-      "rateLimitText": "~1 RPS, 500K TPM",
-      "noCreditCard": true,
-      "verified": false,
-      "free": true,
-      "releasedAt": "2026-04-30T00:00:00.000Z",
-      "statusText": "Online"
-    },
-    {
       "rowId": "/models/google-gemini/gemini-2-5-flash",
       "providerSlug": "google-gemini",
       "providerName": "Google Gemini",
@@ -3840,25 +3808,6 @@
       "rateLimitText": null,
       "noCreditCard": true,
       "verified": true,
-      "free": true,
-      "releasedAt": null,
-      "statusText": "Online"
-    },
-    {
-      "rowId": "/models/mistral-ai/codestral",
-      "providerSlug": "mistral-ai",
-      "providerName": "Mistral AI",
-      "displayName": "codestral",
-      "detailPath": "/models/mistral-ai/codestral",
-      "score": 47,
-      "contextTokens": 128000,
-      "modalities": [
-        "code",
-        "text"
-      ],
-      "rateLimitText": "~1 RPS, 500K TPM",
-      "noCreditCard": true,
-      "verified": false,
       "free": true,
       "releasedAt": null,
       "statusText": "Online"
@@ -4797,24 +4746,6 @@
       "statusText": "Online"
     },
     {
-      "rowId": "/models/mistral-ai/mistral-small-4",
-      "providerSlug": "mistral-ai",
-      "providerName": "Mistral AI",
-      "displayName": "mistral small 4",
-      "detailPath": "/models/mistral-ai/mistral-small-4",
-      "score": 43,
-      "contextTokens": 256000,
-      "modalities": [
-        "text"
-      ],
-      "rateLimitText": "~1 RPS, 500K TPM",
-      "noCreditCard": true,
-      "verified": false,
-      "free": true,
-      "releasedAt": "2026-03-16T00:00:00.000Z",
-      "statusText": "Online"
-    },
-    {
       "rowId": "/models/cohere/command-a-111b",
       "providerSlug": "cohere",
       "providerName": "Cohere",
@@ -4959,24 +4890,6 @@
       "verified": false,
       "free": true,
       "releasedAt": "2025-03-13T00:00:00.000Z",
-      "statusText": "Online"
-    },
-    {
-      "rowId": "/models/mistral-ai/open-mixtral-8x7b",
-      "providerSlug": "mistral-ai",
-      "providerName": "Mistral AI",
-      "displayName": "mixtral 8x7b",
-      "detailPath": "/models/mistral-ai/open-mixtral-8x7b",
-      "score": 42,
-      "contextTokens": 32768,
-      "modalities": [
-        "text"
-      ],
-      "rateLimitText": "See provider page",
-      "noCreditCard": true,
-      "verified": false,
-      "free": true,
-      "releasedAt": "2023-12-11T00:00:00.000Z",
       "statusText": "Online"
     },
     {
@@ -5183,44 +5096,6 @@
       "statusText": "Online"
     },
     {
-      "rowId": "/models/mistral-ai/mistral-medium-3",
-      "providerSlug": "mistral-ai",
-      "providerName": "Mistral AI",
-      "displayName": "mistral medium 3",
-      "detailPath": "/models/mistral-ai/mistral-medium-3",
-      "score": 41,
-      "contextTokens": 128000,
-      "modalities": [
-        "image",
-        "pdf",
-        "text"
-      ],
-      "rateLimitText": "~1 RPS, 500K TPM",
-      "noCreditCard": true,
-      "verified": true,
-      "free": true,
-      "releasedAt": "2025-05-07T00:00:00.000Z",
-      "statusText": "Online"
-    },
-    {
-      "rowId": "/models/mistral-ai/open-mistral-7b",
-      "providerSlug": "mistral-ai",
-      "providerName": "Mistral AI",
-      "displayName": "mistral 7b",
-      "detailPath": "/models/mistral-ai/open-mistral-7b",
-      "score": 41,
-      "contextTokens": 32768,
-      "modalities": [
-        "text"
-      ],
-      "rateLimitText": "See provider page",
-      "noCreditCard": true,
-      "verified": false,
-      "free": true,
-      "releasedAt": "2023-09-27T00:00:00.000Z",
-      "statusText": "Online"
-    },
-    {
       "rowId": "/models/nvidia-nim/mistralai-mistral-7b-instruct-v0-3",
       "providerSlug": "nvidia-nim",
       "providerName": "NVIDIA NIM",
@@ -5328,25 +5203,6 @@
       "verified": true,
       "free": true,
       "releasedAt": "2026-01-28T00:00:00.000Z",
-      "statusText": "Online"
-    },
-    {
-      "rowId": "/models/mistral-ai/mistral-large-3",
-      "providerSlug": "mistral-ai",
-      "providerName": "Mistral AI",
-      "displayName": "mistral large 3",
-      "detailPath": "/models/mistral-ai/mistral-large-3",
-      "score": 40,
-      "contextTokens": 256000,
-      "modalities": [
-        "pdf",
-        "text"
-      ],
-      "rateLimitText": "~1 RPS, 500K TPM",
-      "noCreditCard": true,
-      "verified": false,
-      "free": true,
-      "releasedAt": "2025-12-02T00:00:00.000Z",
       "statusText": "Online"
     },
     {
@@ -5637,25 +5493,6 @@
       "statusText": "Online"
     },
     {
-      "rowId": "/models/mistral-ai/ministral-3-14b",
-      "providerSlug": "mistral-ai",
-      "providerName": "Mistral AI",
-      "displayName": "ministral 3 14b",
-      "detailPath": "/models/mistral-ai/ministral-3-14b",
-      "score": 38,
-      "contextTokens": 256000,
-      "modalities": [
-        "image",
-        "text"
-      ],
-      "rateLimitText": "~1 RPS, 500K TPM",
-      "noCreditCard": true,
-      "verified": false,
-      "free": true,
-      "releasedAt": "2025-12-02T00:00:00.000Z",
-      "statusText": "Online"
-    },
-    {
       "rowId": "/models/glhf-chat/meta-llama-meta-llama-3-1-70b-instruct-2",
       "providerSlug": "glhf-chat",
       "providerName": "Glhf.chat",
@@ -5708,24 +5545,6 @@
       "verified": false,
       "free": true,
       "releasedAt": "2025-02-04T00:00:00.000Z",
-      "statusText": "Online"
-    },
-    {
-      "rowId": "/models/mistral-ai/ministral-3-8b",
-      "providerSlug": "mistral-ai",
-      "providerName": "Mistral AI",
-      "displayName": "ministral 3 8b",
-      "detailPath": "/models/mistral-ai/ministral-3-8b",
-      "score": 37,
-      "contextTokens": 256000,
-      "modalities": [
-        "text"
-      ],
-      "rateLimitText": "~1 RPS, 500K TPM",
-      "noCreditCard": true,
-      "verified": false,
-      "free": true,
-      "releasedAt": "2025-12-02T00:00:00.000Z",
       "statusText": "Online"
     },
     {
@@ -5788,24 +5607,6 @@
       "verified": true,
       "free": true,
       "releasedAt": "2025-12-18T00:00:00.000Z",
-      "statusText": "Online"
-    },
-    {
-      "rowId": "/models/mistral-ai/ministral-3-3b",
-      "providerSlug": "mistral-ai",
-      "providerName": "Mistral AI",
-      "displayName": "ministral 3 3b",
-      "detailPath": "/models/mistral-ai/ministral-3-3b",
-      "score": 35,
-      "contextTokens": 256000,
-      "modalities": [
-        "text"
-      ],
-      "rateLimitText": "~1 RPS, 500K TPM",
-      "noCreditCard": true,
-      "verified": false,
-      "free": true,
-      "releasedAt": "2025-12-02T00:00:00.000Z",
       "statusText": "Online"
     },
     {

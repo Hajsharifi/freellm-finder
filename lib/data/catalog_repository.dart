@@ -83,13 +83,19 @@ class CatalogRepository {
 
   /// Providers removed from the catalog because they offer no usable free
   /// API access (checked 2026-12-27): Perch AI has no public API, Chutes.ai
-  /// has no free tier, and Grok (xAI) has neither a free tier nor signup
-  /// credit. Filtered on every write and read so an upstream refresh cannot
+  /// has no free tier, Grok (xAI) has neither a free tier nor signup credit,
+  /// and Mistral's Free mode has no API usage (requests return 402 until
+  /// billing/prepaid credit is enabled). Cerebras is excluded preventively:
+  /// it only offers a $5/30-day trial after adding a verified payment
+  /// method, with no renewing free plan, so it must never be presented as
+  /// free. Filtered on every write and read so an upstream refresh cannot
   /// bring them back.
   static const Set<String> excludedProviderSlugs = <String>{
     'perch-ai',
     'chutes-ai',
     'grok-(xai)',
+    'mistral-ai',
+    'cerebras',
   };
 
   final AppDatabase _db;

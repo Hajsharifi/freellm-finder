@@ -22,6 +22,12 @@ class _FakeAllKeys implements AllKeysProbeService {
   @override
   int get providerConcurrency => 6;
 
+  @override
+  Duration get modelGap => Duration.zero;
+
+  @override
+  Duration get rateLimitRetryWait => Duration.zero;
+
   _FakeAllKeys(this.result);
 
   final AllKeysResult result;

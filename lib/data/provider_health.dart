@@ -33,7 +33,6 @@ class ProviderHealthSnapshot {
   /// Maps the catalog's provider slugs onto llmlatency's slugs.
   static const Map<String, String> _aliases = <String, String>{
     'google-gemini': 'google',
-    'mistral-ai': 'mistral',
     'z-ai-zhipu-ai': 'glm',
   };
 

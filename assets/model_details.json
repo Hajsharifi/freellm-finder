@@ -751,11 +751,6 @@
       "baseUrl": "https://integrate.api.nvidia.com/v1",
       "apiFormat": "OpenAI Chat Completions"
     },
-    "/models/mistral-ai/mistral-medium-3-5-128b": {
-      "modelId": "mistral-medium-3-5-128b",
-      "baseUrl": "https://api.mistral.ai/v1",
-      "apiFormat": "OpenAI Chat Completions"
-    },
     "/models/google-gemini/gemini-2-5-flash": {
       "modelId": "gemini-2.5-flash",
       "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
@@ -869,11 +864,6 @@
     "/models/opencode/space-bunny-free": {
       "modelId": "space-bunny-free",
       "baseUrl": "https://opencode.ai/zen/v1",
-      "apiFormat": "OpenAI Chat Completions"
-    },
-    "/models/mistral-ai/codestral": {
-      "modelId": "codestral",
-      "baseUrl": "https://api.mistral.ai/v1",
       "apiFormat": "OpenAI Chat Completions"
     },
     "/models/z-ai-zhipu-ai/glm-4-5-flash": {
@@ -1136,11 +1126,6 @@
       "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
       "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
     },
-    "/models/mistral-ai/mistral-small-4": {
-      "modelId": "mistral-small-4",
-      "baseUrl": "https://api.mistral.ai/v1",
-      "apiFormat": "OpenAI Chat Completions"
-    },
     "/models/cohere/command-a-111b": {
       "modelId": "command-a-111b",
       "baseUrl": "https://api.cohere.com/v2",
@@ -1180,11 +1165,6 @@
       "modelId": "command-a-vision",
       "baseUrl": "https://api.cohere.com/v2",
       "apiFormat": "Cohere native"
-    },
-    "/models/mistral-ai/open-mixtral-8x7b": {
-      "modelId": "open-mixtral-8x7b",
-      "baseUrl": "https://api.mistral.ai/v1",
-      "apiFormat": "OpenAI Chat Completions"
     },
     "/models/aion-labs/aion-labs-aion-3-0-mini": {
       "modelId": "aion-labs-aion-3-0-mini",
@@ -1241,16 +1221,6 @@
       "baseUrl": "https://integrate.api.nvidia.com/v1",
       "apiFormat": "OpenAI Chat Completions"
     },
-    "/models/mistral-ai/mistral-medium-3": {
-      "modelId": "mistral-medium-3",
-      "baseUrl": "https://api.mistral.ai/v1",
-      "apiFormat": "OpenAI Chat Completions"
-    },
-    "/models/mistral-ai/open-mistral-7b": {
-      "modelId": "open-mistral-7b",
-      "baseUrl": "https://api.mistral.ai/v1",
-      "apiFormat": "OpenAI Chat Completions"
-    },
     "/models/nvidia-nim/mistralai-mistral-7b-instruct-v0-3": {
       "modelId": "mistralai/mistral-7b-instruct-v0.3",
       "baseUrl": "https://integrate.api.nvidia.com/v1",
@@ -1280,11 +1250,6 @@
       "modelId": "meituan-longcat/LongCat-Flash-Lite",
       "baseUrl": "https://api-inference.modelscope.cn/v1",
       "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
-    },
-    "/models/mistral-ai/mistral-large-3": {
-      "modelId": "mistral-large-3",
-      "baseUrl": "https://api.mistral.ai/v1",
-      "apiFormat": "OpenAI Chat Completions"
     },
     "/models/nvidia-nim/nvidia-embed-qa-4": {
       "modelId": "nvidia/embed-qa-4",
@@ -1361,11 +1326,6 @@
       "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run",
       "apiFormat": "Cloudflare Workers AI native run + OpenAI Chat Completions"
     },
-    "/models/mistral-ai/ministral-3-14b": {
-      "modelId": "ministral-3-14b",
-      "baseUrl": "https://api.mistral.ai/v1",
-      "apiFormat": "OpenAI Chat Completions"
-    },
     "/models/glhf-chat/meta-llama-meta-llama-3-1-70b-instruct-2": {
       "modelId": "meta-llama/Meta-Llama-3.1-70B-Instruct",
       "baseUrl": "https://glhf.chat/api/openai/v1",
@@ -1381,11 +1341,6 @@
       "baseUrl": "https://api.aionlabs.ai/v1",
       "apiFormat": "Aion Labs native"
     },
-    "/models/mistral-ai/ministral-3-8b": {
-      "modelId": "ministral-3-8b",
-      "baseUrl": "https://api.mistral.ai/v1",
-      "apiFormat": "OpenAI Chat Completions"
-    },
     "/models/google-gemini/gemini-embedding-2": {
       "modelId": "gemini-embedding-2",
       "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
@@ -1399,11 +1354,6 @@
     "/models/nvidia-nim/nvidia-llama-nemotron-embed-vl-1b-v2": {
       "modelId": "nvidia/llama-nemotron-embed-vl-1b-v2",
       "baseUrl": "https://integrate.api.nvidia.com/v1",
-      "apiFormat": "OpenAI Chat Completions"
-    },
-    "/models/mistral-ai/ministral-3-3b": {
-      "modelId": "ministral-3-3b",
-      "baseUrl": "https://api.mistral.ai/v1",
       "apiFormat": "OpenAI Chat Completions"
     },
     "/models/nvidia-nim/nvidia-llama-3-1-nemoguard-8b-content-safety": {
