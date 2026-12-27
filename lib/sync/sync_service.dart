@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:drift/drift.dart' show Value;
@@ -26,6 +28,25 @@ class SyncSettings {
   bool get isConfigured =>
       serverUrl.trim().isNotEmpty &&
       passphrase.length >= EncryptedBackup.minPassphraseLength;
+}
+
+/// Why a sync failed, so the UI can say the real reason in Persian instead
+/// of one generic message.
+enum SyncErrorKind {
+  notConfigured,
+  wrongPassphrase,
+  network,
+  timeout,
+  decrypt,
+  server,
+}
+
+class SyncException implements Exception {
+  const SyncException(this.kind, [this.detail]);
+  final SyncErrorKind kind;
+  final String? detail;
+  @override
+  String toString() => 'SyncException($kind, $detail)';
 }
 
 class SyncResult {
@@ -87,14 +108,14 @@ class SyncService {
 
   Future<SyncSettings> loadSettings() async {
     return SyncSettings(
-      serverUrl: await _storage.read(_urlKey) ?? '',
-      passphrase: await _storage.read(_passKey) ?? '',
+      serverUrl: (await _storage.read(_urlKey) ?? '').trim(),
+      passphrase: (await _storage.read(_passKey) ?? '').trim(),
     );
   }
 
   Future<void> saveSettings(SyncSettings settings) async {
     await _storage.write(_urlKey, settings.serverUrl.trim());
-    await _storage.write(_passKey, settings.passphrase);
+    await _storage.write(_passKey, settings.passphrase.trim());
   }
 
   Future<DateTime?> lastSyncAt() async {
@@ -122,24 +143,22 @@ class SyncService {
   Future<SyncResult> syncNow() async {
     final settings = await loadSettings();
     if (!settings.isConfigured) {
-      throw StateError('sync-not-configured');
+      throw const SyncException(SyncErrorKind.notConfigured);
     }
-    final base = settings.serverUrl.trim().replaceAll(RegExp(r'/+$'), '');
+    var base = settings.serverUrl.trim().replaceAll(RegExp(r'/+$'), '');
+    if (!base.startsWith('http://') && !base.startsWith('https://')) {
+      base = 'https://$base';
+    }
     final headers = <String, String>{
       'X-Sync-Token': await _token(settings.passphrase),
     };
 
-    final pull = await _client
-        .get(Uri.parse('$base/pull'), headers: headers)
-        .timeout(const Duration(seconds: 30));
-    if (pull.statusCode != 200) {
-      throw StateError('sync-pull-${pull.statusCode}');
-    }
-    final remote =
-        jsonDecode(
-              await EncryptedBackup.decrypt(pull.body, settings.passphrase),
-            )
-            as Map<String, dynamic>;
+    final pull = await _request(
+      () => _client
+          .get(Uri.parse('$base/pull'), headers: headers)
+          .timeout(const Duration(seconds: 30)),
+    );
+    final remote = await _decryptMap(pull.body, settings.passphrase);
     final remoteKeys = _stringMap(remote['keys']);
     final remoteUpdated = _intMap(remote['keyUpdatedAt']);
 
@@ -178,21 +197,16 @@ class SyncService {
       jsonEncode(payload),
       settings.passphrase,
     );
-    final push = await _client
-        .post(
-          Uri.parse('$base/push'),
-          headers: {...headers, 'Content-Type': 'application/json'},
-          body: envelope,
-        )
-        .timeout(const Duration(seconds: 30));
-    if (push.statusCode != 200) {
-      throw StateError('sync-push-${push.statusCode}');
-    }
-    final reply =
-        jsonDecode(
-              await EncryptedBackup.decrypt(push.body, settings.passphrase),
-            )
-            as Map<String, dynamic>;
+    final push = await _request(
+      () => _client
+          .post(
+            Uri.parse('$base/push'),
+            headers: {...headers, 'Content-Type': 'application/json'},
+            body: envelope,
+          )
+          .timeout(const Duration(seconds: 30)),
+    );
+    final reply = await _decryptMap(push.body, settings.passphrase);
     final result = reply['result'] as Map<String, dynamic>? ?? const {};
 
     final now = DateTime.now();
@@ -204,6 +218,38 @@ class SyncService {
           addedProviders + ((result['addedProviders'] as num?)?.toInt() ?? 0),
       at: now,
     );
+  }
+
+  Future<http.Response> _request(Future<http.Response> Function() send) async {
+    final http.Response response;
+    try {
+      response = await send();
+    } on TimeoutException {
+      throw const SyncException(SyncErrorKind.timeout);
+    } on SocketException catch (e) {
+      throw SyncException(SyncErrorKind.network, e.message);
+    } on http.ClientException catch (e) {
+      throw SyncException(SyncErrorKind.network, e.message);
+    }
+    if (response.statusCode == 401 || response.statusCode == 403) {
+      throw const SyncException(SyncErrorKind.wrongPassphrase);
+    }
+    if (response.statusCode != 200) {
+      throw SyncException(SyncErrorKind.server, 'HTTP ${response.statusCode}');
+    }
+    return response;
+  }
+
+  Future<Map<String, dynamic>> _decryptMap(
+    String body,
+    String passphrase,
+  ) async {
+    try {
+      return jsonDecode(await EncryptedBackup.decrypt(body, passphrase))
+          as Map<String, dynamic>;
+    } catch (_) {
+      throw const SyncException(SyncErrorKind.decrypt);
+    }
   }
 
   /// Best-effort sync used on app launch; silent when not configured.
