@@ -96,7 +96,7 @@ class _FakeAllKeys implements AllKeysProbeService {
             ],
           ),
           models: models,
-          stoppedEarly: false,
+          
           availableModelCount: 2,
           selectedModelCount: 2,
         ),

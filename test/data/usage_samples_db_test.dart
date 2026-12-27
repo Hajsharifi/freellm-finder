@@ -137,7 +137,7 @@ void main() {
     expect(await upgraded.select(upgraded.probes).get(), hasLength(1));
   });
 
-  test('the schema version is 9', () {
-    expect(db.schemaVersion, 9);
+  test('the schema version is 10', () {
+    expect(db.schemaVersion, 10);
   });
 }

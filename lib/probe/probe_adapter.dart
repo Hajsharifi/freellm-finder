@@ -87,3 +87,12 @@ abstract class ProbeAdapter {
     required ProbeAuth auth,
   });
 }
+
+/// Error class of a probe outcome for the history table: `http-<status>`
+/// when the provider answered with an error, the typed transport kind
+/// (`timeout`/`network`) when it never answered, null on success.
+String? historyErrorKind(ProbeResult result) {
+  if (result.ok) return null;
+  if (result.httpStatus != null) return 'http-${result.httpStatus}';
+  return result.errorKind?.name ?? 'unknown';
+}

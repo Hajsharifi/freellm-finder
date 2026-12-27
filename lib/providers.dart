@@ -26,6 +26,7 @@ import 'package:freellm_finder/data/models/capability.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/data/provider_merge.dart';
 import 'package:freellm_finder/discovery/all_keys_probe_service.dart';
+import 'package:freellm_finder/discovery/model_stability.dart';
 import 'package:freellm_finder/discovery/model_discovery_service.dart';
 import 'package:freellm_finder/discovery/model_probe.dart';
 import 'package:freellm_finder/data/db/app_database.dart' hide Provider;
@@ -656,4 +657,94 @@ final updateInfoProvider = FutureProvider<UpdateInfo?>((ref) async {
     currentVersion: appVersion,
     client: ref.watch(httpClientProvider),
   );
+});
+
+/// Live-test history points, read once per screen visit.
+///
+/// A Drift `watch` keeps a timer pending (the dashboard learned this the
+/// hard way), and stability numbers only change when a test run finishes,
+/// so a one-shot read refreshed on revisit is enough.
+final liveProbeHistoryProvider =
+    FutureProvider.autoDispose<List<HistoryPoint>>((ref) async {
+  final db = ref.watch(databaseProvider);
+  final rows = await db.liveProbeHistorySince(
+    DateTime.now().subtract(const Duration(days: 30)),
+  );
+  return [
+    for (final row in rows)
+      HistoryPoint(
+        providerSlug: row.providerSlug,
+        modelId: row.modelId,
+        ok: row.ok,
+        latencyMs: row.latencyMs,
+        errorKind: row.errorKind,
+        probedAt: row.probedAt,
+      ),
+  ];
+});
+
+/// Per-model stability over the last 7 days, keyed `slug:modelId`.
+final modelStabilityProvider =
+    Provider<Map<String, StabilityStats>>((ref) {
+  final points =
+      ref.watch(liveProbeHistoryProvider).valueOrNull ?? const [];
+  return stabilityByModel(points, now: DateTime.now());
+});
+
+/// Models that used to answer and whose latest probe failed.
+final modelDeathNoticesProvider = Provider<List<ModelDeathNotice>>((ref) {
+  final points =
+      ref.watch(liveProbeHistoryProvider).valueOrNull ?? const [];
+  return modelDeathNotices(points, now: DateTime.now());
+});
+
+/// Persian quality scores, keyed `slug:modelId`, read once per visit.
+final qualityScoresProvider =
+    FutureProvider.autoDispose<Map<String, QualityScoreRow>>((ref) async {
+  final db = ref.watch(databaseProvider);
+  final rows = await db.select(db.qualityScores).get();
+  return {
+    for (final row in rows) '${row.providerSlug}:${row.modelId}': row,
+  };
+});
+
+/// Stored live snapshot, read once per visit (see history provider note).
+final liveSnapshotProvider =
+    FutureProvider.autoDispose<List<LiveModelRow>>((ref) async {
+  final db = ref.watch(databaseProvider);
+  return db.select(db.liveModels).get();
+});
+
+/// «بهترین مدل الان» from the stored live snapshot, stability and quality.
+///
+/// Provider names come from the catalogue snapshot the home screen already
+/// watches; subscribing to the live/custom-provider streams here would
+/// keep Drift timers alive on the home screen.
+final bestModelNowProvider = Provider<BestModelCandidate?>((ref) {
+  final live = ref.watch(liveSnapshotProvider).valueOrNull ?? const [];
+  final catalog = ref.watch(catalogProvider).valueOrNull;
+  final names = {
+    for (final p in catalog?.providers ?? const <ProviderInfo>[]) p.slug: p.name,
+  };
+  final stability = ref.watch(modelStabilityProvider);
+  final quality = ref.watch(qualityScoresProvider).valueOrNull ?? const {};
+  final candidates = <BestModelCandidate>[];
+  for (final row in live) {
+    if (!row.ok) continue;
+    final key = '${row.providerSlug}:${row.modelId}';
+    final stats = stability[key];
+    candidates.add(
+      BestModelCandidate(
+        providerSlug: row.providerSlug,
+        providerName: names[row.providerSlug] ?? row.providerSlug,
+        modelId: row.modelId,
+        latencyMs: row.latencyMs,
+        codingRank: row.codingRank,
+        stability: stats?.stability,
+        avgLatencyMs: stats?.avgLatencyMs,
+        qualityScore: quality[key]?.score,
+      ),
+    );
+  }
+  return bestModelNow(candidates);
 });

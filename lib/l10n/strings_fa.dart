@@ -652,4 +652,36 @@ class StringsFa {
     Capability.systemPrompt => capabilitySystemPrompt,
     Capability.vision => capabilityVision,
   };
+
+  // --- Best model now / stability / quality eval / death notices (0.8.5) ---
+  static const bestModelNow = 'بهترین مدل الان';
+  static const bestModelLatency = 'تأخیر';
+  static const stability7Days = 'پایداری ۷ روز';
+  static const persianQuality = 'کیفیت فارسی';
+  static const notMeasuredYet = 'سنجیده نشده';
+  static const runQualityEval = 'سنجش کیفیت';
+  static String qualityEvalRunning(int done) =>
+      'در حال سنجش… ${done.toString()}/۱۲';
+  static String qualityEvalDone(int passed, int total, bool withJudge) =>
+      'سنجش کیفیت تمام شد: ${passed.toString()} از ${total.toString()} تست کامل'
+      '${withJudge ? ' (با داور پرووایدر دیگر)' : ' (فقط چک‌های محلی؛ داور دیگری نبود)'}';
+  static const modelDeathTitle = 'مدل‌هایی که دیگر جواب نمی‌دهند';
+  static String modelDeathLine(
+    String providerName,
+    String modelId,
+    String? errorKind,
+  ) =>
+      '$providerName / $modelId'
+      '${errorKind == null ? '' : ' — ${deathErrorLabel(errorKind)}'}';
+  static String deathErrorLabel(String errorKind) {
+    if (errorKind == 'timeout') return 'تایم‌اوت';
+    if (errorKind == 'network') return 'قطع ارتباط';
+    if (errorKind.startsWith('http-')) {
+      return 'خطای HTTP ${(int.tryParse(errorKind.substring(5)) ?? 0).toString()}';
+    }
+    return errorKind;
+  }
+  static String stabilityLine(int percent, int? avgLatencyMs) =>
+      'پایداری ۷ روز: ${percent.toString()}٪'
+      '${avgLatencyMs == null ? '' : ' · میانگین تأخیر ${avgLatencyMs.toString()} ms'}';
 }
