@@ -16,6 +16,7 @@ import 'package:freellm_finder/l10n/strings_fa.dart';
 import 'package:freellm_finder/network/doh_settings.dart';
 import 'package:freellm_finder/network/proxy_settings.dart';
 import 'package:freellm_finder/probe/redaction_settings.dart';
+import 'package:freellm_finder/features/settings/sync_card.dart';
 import 'package:freellm_finder/providers.dart';
 import 'package:freellm_finder/utils/opencode_config_export.dart';
 import 'package:freellm_finder/theme/theme_mode.dart';
@@ -109,6 +110,8 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: 24),
+          const SyncCard(),
           const SizedBox(height: 24),
           Text(
             StringsFa.backup,

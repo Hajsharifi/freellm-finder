@@ -22,6 +22,9 @@ void main() {
   // history and in the backup.
   unawaited(container.read(historySanitizerProvider.future));
 
+  // Secure provider/key sync with his own server, when configured.
+  unawaited(container.read(syncServiceProvider).syncOnLaunch());
+
   runApp(
     UncontrolledProviderScope(
       container: container,
