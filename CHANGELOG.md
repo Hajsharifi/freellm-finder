@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.6 (2026-12-27)
+
+- Catalog cleanup: Perch AI, Chutes.ai and Grok (xAI) removed (no usable
+  free API access); 23 providers / 309 models, with a permanent exclusion
+  filter so upstream refreshes cannot re-add them.
+- Live probing paces models of one provider (0.7s gap), retries once after
+  a 429 with a 6s wait, and cuts the per-model timeout from 12s to 8s so
+  slow models stop holding the free-tier quota.
+
 ## 0.8.5 (2026-12-27)
 
 - «بهترین مدل الان» card on the home screen: one recommended model ranked
