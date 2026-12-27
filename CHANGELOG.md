@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.7 (2026-12-27)
+
+- Secure automatic provider/key sync with OpenChamber via the user's own
+  server: encrypted payload (AES-256-GCM + PBKDF2), passphrase set by the
+  user, auto-sync on launch plus a manual settings card, newest-wins
+  merge, deletions never applied automatically.
+- Catalog cleanup continued: Mistral removed and card-only Cerebras trial
+  excluded; 22 providers / 299 models.
+
 ## 0.8.6 (2026-12-27)
 
 - Catalog cleanup: Perch AI, Chutes.ai and Grok (xAI) removed (no usable
