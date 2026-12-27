@@ -6,6 +6,9 @@
   longer each time (6s, 12s, 24s, capped at 60s), retries the same model
   up to 3 times, and doubles the gap between that provider model tests
   (capped at 30s) before giving up on the provider.
+- Sync settings trim the server URL and passphrase, force LTR with no
+  autocorrect/autocapitalize on both fields, and show the specific sync
+  error in Persian (wrong passphrase vs network/timeout vs decrypt).
 
 ## 0.8.7 (2026-12-27)
 

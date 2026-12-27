@@ -48,7 +48,10 @@ class _SyncCardState extends ConsumerState<SyncCard> {
     try {
       final service = ref.read(syncServiceProvider);
       await service.saveSettings(
-        SyncSettings(serverUrl: _url.text, passphrase: _pass.text),
+        SyncSettings(
+          serverUrl: _url.text.trim(),
+          passphrase: _pass.text.trim(),
+        ),
       );
       final result = await service.syncNow();
       ref.invalidate(savedKeysProvider);
@@ -59,12 +62,32 @@ class _SyncCardState extends ConsumerState<SyncCard> {
             '${result.pushedKeys} کلید به سرور رفت، '
             '${result.addedProviders} پرووایدر تازه اضافه شد.';
       });
+    } on SyncException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _status = switch (e.kind) {
+          SyncErrorKind.wrongPassphrase =>
+            'رمز اشتباه است؛ سرور رمز را قبول نکرد. همان رمزی را بزن که '
+                'روی سرور با set-passphrase تنظیم کرده‌ای.',
+          SyncErrorKind.network =>
+            'به سرور وصل نشد. اینترنت و آدرس سرور را چک کن'
+                '${e.detail == null ? '' : ' (${e.detail})'}.',
+          SyncErrorKind.timeout =>
+            'سرور دیر جواب داد و زمان تمام شد. دوباره تلاش کن.',
+          SyncErrorKind.decrypt =>
+            'داده سرور رمزگشایی نشد؛ رمز با رمزی که داده با آن '
+                'رمزنگاری شده یکی نیست.',
+          SyncErrorKind.notConfigured =>
+            'آدرس سرور و رمز (حداقل ۸ کاراکتر) را کامل وارد کن.',
+          SyncErrorKind.server =>
+            'سرور خطا داد${e.detail == null ? '' : ' (${e.detail})'}. '
+                'کمی بعد دوباره تلاش کن.',
+        };
+      });
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _status =
-            'ناموفق بود. آدرس سرور و رمز را چک کن؛ رمز باید دقیقاً همان '
-            'رمزی باشد که روی سرور تنظیم کرده‌ای.';
+        _status = 'ناموفق بود؛ خطای پیش‌بینی‌نشده‌ای رخ داد.';
       });
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -111,6 +134,10 @@ class _SyncCardState extends ConsumerState<SyncCard> {
               ),
               keyboardType: TextInputType.url,
               textDirection: TextDirection.ltr,
+              textAlign: TextAlign.left,
+              autocorrect: false,
+              enableSuggestions: false,
+              textCapitalization: TextCapitalization.none,
             ),
             const SizedBox(height: 12),
             TextField(
@@ -120,6 +147,11 @@ class _SyncCardState extends ConsumerState<SyncCard> {
                 border: OutlineInputBorder(),
               ),
               obscureText: true,
+              textDirection: TextDirection.ltr,
+              textAlign: TextAlign.left,
+              autocorrect: false,
+              enableSuggestions: false,
+              textCapitalization: TextCapitalization.none,
             ),
             const SizedBox(height: 12),
             FilledButton.icon(
