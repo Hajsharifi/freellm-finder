@@ -158,9 +158,16 @@ class AllKeysProbeService {
   /// when the key is fine.
   final Duration modelGap;
 
-  /// How long to wait before the single retry after a 429. A second 429 in a
-  /// row still stops the provider batch.
+  /// Base wait before retrying after a 429. Each further 429 doubles the
+  /// wait (capped at [maxRateLimitWait]) and doubles the gap between this
+  /// provider's remaining models (capped at [maxModelGap]), so a throttled
+  /// provider is automatically probed more and more gently. After
+  /// [maxRateLimitRetries] retries the provider batch stops rate-limited.
   final Duration rateLimitRetryWait;
+
+  static const int maxRateLimitRetries = 3;
+  static const Duration maxRateLimitWait = Duration(seconds: 60);
+  static const Duration maxModelGap = Duration(seconds: 30);
 
   /// Consecutive unreachable answers after which a provider batch stops.
   ///
@@ -267,6 +274,7 @@ class AllKeysProbeService {
       final models = <LiveModelResult>[];
       ProbeStopReason? stopReason;
       var unreachableStreak = 0;
+      var currentGap = modelGap;
 
       for (var m = 0; m < selected.length; m++) {
         if (isCancelled?.call() ?? false) break;
@@ -287,17 +295,24 @@ class AllKeysProbeService {
           modelId: discovered.id,
           auth: auth,
         );
-        if (result.httpStatus == 429 && !(isCancelled?.call() ?? false)) {
-          // One retry after a wait: a burst 429 clears, a quota 429 does
-          // not, and the second one still stops the batch below.
-          await Future<void>.delayed(rateLimitRetryWait);
-          if (!(isCancelled?.call() ?? false)) {
-            result = await _probe.probe(
-              provider: provider,
-              modelId: discovered.id,
-              auth: auth,
-            );
-          }
+        var retries = 0;
+        while (result.httpStatus == 429 &&
+            retries < maxRateLimitRetries &&
+            !(isCancelled?.call() ?? false)) {
+          retries++;
+          // Adaptive backoff: wait longer each time and permanently widen
+          // this provider's model gap, then retry the same model.
+          var wait = rateLimitRetryWait * (1 << (retries - 1));
+          if (wait > maxRateLimitWait) wait = maxRateLimitWait;
+          currentGap = currentGap * 2;
+          if (currentGap > maxModelGap) currentGap = maxModelGap;
+          await Future<void>.delayed(wait);
+          if (isCancelled?.call() ?? false) break;
+          result = await _probe.probe(
+            provider: provider,
+            modelId: discovered.id,
+            auth: auth,
+          );
         }
         probedCount++;
         final liveModel = LiveModelResult(
@@ -328,7 +343,7 @@ class AllKeysProbeService {
           unreachableStreak = 0;
         }
         if (m + 1 < selected.length) {
-          await Future<void>.delayed(modelGap);
+          await Future<void>.delayed(currentGap);
         }
       }
 

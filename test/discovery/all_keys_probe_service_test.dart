@@ -457,7 +457,7 @@ void main() {
       catalog: const [],
     );
 
-    expect(probe.probed, ['m1', 'm2', 'm2']);
+    expect(probe.probed, ['m1', 'm2', 'm2', 'm2', 'm2']); // 3 adaptive retries
     expect(result.providers.single.stoppedEarly, isTrue);
     expect(result.providers.single.stopReason, ProbeStopReason.rateLimit);
   });
