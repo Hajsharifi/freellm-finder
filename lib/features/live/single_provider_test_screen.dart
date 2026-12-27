@@ -1,8 +1,10 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:freellm_finder/data/db/app_database.dart';
+import 'package:freellm_finder/probe/probe_adapter.dart';
 import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/discovery/all_keys_probe_service.dart';
@@ -114,6 +116,17 @@ class _SingleProviderTestScreenState
         await ref
             .read(databaseProvider)
             .replaceLiveModelsForProvider(provider.slug, rows);
+        await ref.read(databaseProvider).recordLiveProbeHistory([
+          for (final model in providerResult.models)
+            LiveProbeHistoryCompanion.insert(
+              providerSlug: model.provider.slug,
+              modelId: model.modelId,
+              ok: model.result.ok,
+              latencyMs: model.result.latency.inMilliseconds,
+              errorKind: Value(historyErrorKind(model.result)),
+              probedAt: DateTime.now(),
+            ),
+        ]);
         ref.invalidate(liveModelCountProvider);
       }
 

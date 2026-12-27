@@ -5,6 +5,7 @@ import 'package:freellm_finder/features/home/catalog_diff_section.dart';
 import 'package:freellm_finder/features/home/filter_chips_bar.dart';
 import 'package:freellm_finder/features/home/first_run_guide.dart';
 import 'package:freellm_finder/features/home/filter_sheet.dart';
+import 'package:freellm_finder/features/home/best_model_card.dart';
 import 'package:freellm_finder/features/home/home_dashboard.dart';
 import 'package:freellm_finder/features/home/model_filter.dart';
 import 'package:freellm_finder/features/home/model_tile.dart';
@@ -164,6 +165,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                     // The change report follows the dashboard: it answers the
                     // next question the dashboard raises, "and what moved?".
+                    const SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+                        child: BestModelCard(),
+                      ),
+                    ),
+                    const SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+                        child: ModelDeathNotices(),
+                      ),
+                    ),
                     const SliverToBoxAdapter(
                       child: Padding(
                         padding: EdgeInsets.fromLTRB(16, 0, 16, 8),

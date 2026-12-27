@@ -142,6 +142,10 @@ class StringsFa {
   /// The batch was stopped by the provider's rate limit.
   static String probeStoppedByRateLimit(int tested) =>
       'به‌خاطر محدودیت نرخ (429) بعد از $tested مدل متوقف شد';
+
+  /// The batch was stopped because the provider stopped answering.
+  static String probeStoppedUnreachable(int tested) =>
+      'به‌خاطر پاسخ ندادن پرووایدر بعد از $tested مدل متوقف شد';
   static const manageKeys = 'مدیریت کلیدها';
   static const technicalDetails = 'جزئیات فنی';
   static const probeStage = 'مرحله';
@@ -648,4 +652,36 @@ class StringsFa {
     Capability.systemPrompt => capabilitySystemPrompt,
     Capability.vision => capabilityVision,
   };
+
+  // --- Best model now / stability / quality eval / death notices (0.8.5) ---
+  static const bestModelNow = 'بهترین مدل الان';
+  static const bestModelLatency = 'تأخیر';
+  static const stability7Days = 'پایداری ۷ روز';
+  static const persianQuality = 'کیفیت فارسی';
+  static const notMeasuredYet = 'سنجیده نشده';
+  static const runQualityEval = 'سنجش کیفیت';
+  static String qualityEvalRunning(int done) =>
+      'در حال سنجش… ${done.toString()}/۱۲';
+  static String qualityEvalDone(int passed, int total, bool withJudge) =>
+      'سنجش کیفیت تمام شد: ${passed.toString()} از ${total.toString()} تست کامل'
+      '${withJudge ? ' (با داور پرووایدر دیگر)' : ' (فقط چک‌های محلی؛ داور دیگری نبود)'}';
+  static const modelDeathTitle = 'مدل‌هایی که دیگر جواب نمی‌دهند';
+  static String modelDeathLine(
+    String providerName,
+    String modelId,
+    String? errorKind,
+  ) =>
+      '$providerName / $modelId'
+      '${errorKind == null ? '' : ' — ${deathErrorLabel(errorKind)}'}';
+  static String deathErrorLabel(String errorKind) {
+    if (errorKind == 'timeout') return 'تایم‌اوت';
+    if (errorKind == 'network') return 'قطع ارتباط';
+    if (errorKind.startsWith('http-')) {
+      return 'خطای HTTP ${(int.tryParse(errorKind.substring(5)) ?? 0).toString()}';
+    }
+    return errorKind;
+  }
+  static String stabilityLine(int percent, int? avgLatencyMs) =>
+      'پایداری ۷ روز: ${percent.toString()}٪'
+      '${avgLatencyMs == null ? '' : ' · میانگین تأخیر ${avgLatencyMs.toString()} ms'}';
 }

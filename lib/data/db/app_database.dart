@@ -190,6 +190,47 @@ class UsageSamples extends Table {
   IntColumn get totalTokens => integer()();
 }
 
+
+/// History of live-test outcomes per provider/model (all-keys and
+/// single-provider runs). Unlike [LiveModels], which keeps only the newest
+/// snapshot, every run appends rows here so stability and average latency
+/// over recent days can be computed, and a model that used to answer and now
+/// fails can be noticed. Rows older than 30 days are pruned on insert.
+@DataClassName('LiveProbeHistoryRow')
+class LiveProbeHistory extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get providerSlug => text()();
+  TextColumn get modelId => text()();
+  BoolColumn get ok => boolean()();
+  IntColumn get latencyMs => integer()();
+
+  /// Error class of a failed probe: an HTTP status (`http-429`) or a typed
+  /// transport kind (`timeout`, `network`). Null when the model answered.
+  TextColumn get errorKind => text().nullable()();
+  DateTimeColumn get probedAt => dateTime()();
+}
+
+/// Persian quality score of one model, from the in-app quality eval.
+/// One row per provider/model; a new eval replaces the old score.
+@DataClassName('QualityScoreRow')
+class QualityScores extends Table {
+  TextColumn get providerSlug => text()();
+  TextColumn get modelId => text()();
+
+  /// Mean score over the eval tests, 0..1.
+  RealColumn get score => real()();
+  IntColumn get testsPassed => integer()();
+  IntColumn get testsTotal => integer()();
+
+  /// Provider of the judge model, always different from [providerSlug]
+  /// when a judge was available; null for local-checks-only scoring.
+  TextColumn get judgeProviderSlug => text().nullable()();
+  DateTimeColumn get evaluatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {providerSlug, modelId};
+}
+
 @DriftDatabase(
   tables: [
     Providers,
@@ -203,6 +244,8 @@ class UsageSamples extends Table {
     CustomProviders,
     CapabilityResults,
     UsageSamples,
+    LiveProbeHistory,
+    QualityScores,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -212,7 +255,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(_openConnection());
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -239,6 +282,10 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 8) {
             await m.createTable(capabilityResults);
+          }
+          if (from < 10) {
+            await m.createTable(liveProbeHistory);
+            await m.createTable(qualityScores);
           }
           if (from < 9) {
             await m.createTable(usageSamples);
@@ -414,6 +461,45 @@ class AppDatabase extends _$AppDatabase {
       });
     });
   }
+  /// Appends one live-test run to the history and prunes old rows.
+  ///
+  /// History is bounded two ways: rows older than 30 days go, and the table
+  /// keeps at most the newest 6000 rows, so years of daily all-keys runs
+  /// cannot grow the database without limit.
+  Future<void> recordLiveProbeHistory(
+    Iterable<LiveProbeHistoryCompanion> rows,
+  ) async {
+    final list = rows.toList();
+    if (list.isEmpty) return;
+    await transaction(() async {
+      await batch((batch) => batch.insertAll(liveProbeHistory, list));
+      final cutoff = DateTime.now().subtract(const Duration(days: 30));
+      await (delete(liveProbeHistory)
+            ..where((t) => t.probedAt.isSmallerThanValue(cutoff)))
+          .go();
+      await customStatement(
+        'DELETE FROM live_probe_history WHERE id NOT IN '
+        '(SELECT id FROM live_probe_history ORDER BY id DESC LIMIT 6000)',
+      );
+    });
+  }
+
+  /// Live-test history since [since], newest first.
+  Future<List<LiveProbeHistoryRow>> liveProbeHistorySince(DateTime since) {
+    return (select(liveProbeHistory)
+          ..where((t) => t.probedAt.isBiggerOrEqualValue(since))
+          ..orderBy([
+            (t) => OrderingTerm(
+                  expression: t.probedAt,
+                  mode: OrderingMode.desc,
+                ),
+          ]))
+        .get();
+  }
+
+  /// Stores (or replaces) the Persian quality score of one model.
+  Future<void> putQualityScore(QualityScoresCompanion row) =>
+      into(qualityScores).insertOnConflictUpdate(row);
 }
 
 QueryExecutor _openConnection() {

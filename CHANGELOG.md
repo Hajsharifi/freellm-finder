@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.8.5 (2026-12-27)
+
+- «بهترین مدل الان» card on the home screen: one recommended model ranked
+  by Persian quality (when evaluated), 7-day stability and latency, with a
+  copy-config button (key stays a placeholder) and a quality-eval button.
+- Persian quality eval in the app: the 12-test set from the server eval
+  script, deterministic local checks plus an LLM judge from a different
+  provider (never the model under test). Without a judge only local
+  checks score and the result says so.
+- Live-test history is now stored per provider/model (bounded: 30 days,
+  newest 6000 rows). Model tiles show 7-day stability and average
+  latency; models that used to answer and now fail surface in a
+  «مدل‌هایی که دیگر جواب نمی‌دهند» notice on the home screen.
+- Probe stop message names the real reason: rate limit vs unreachable
+  provider, instead of always blaming a 429.
+- Release workflow no longer uploads debug-signed CI APKs to GitHub
+  releases (they could overwrite the signed assets); it is manual-only
+  and produces workflow artifacts. Signed releases are uploaded by hand.
+
 ## 0.8.4 (2026-12-26)
 
 - Single-provider live test: from the Keys tab, «تست این پرووایدر» on a

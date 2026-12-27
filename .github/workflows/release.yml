@@ -1,12 +1,15 @@
 name: Release APK
 
+# Manual only, and the APKs land as workflow artifacts, never as release
+# assets. CI has no release signing key, so its APKs are debug-signed and
+# cannot install over the signed release; uploading them to the release
+# used to overwrite the correctly signed assets. Signed releases are
+# built where the fixed key lives and uploaded by hand.
 on:
-  push:
-    tags:
-      - 'v*'
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -70,7 +73,9 @@ jobs:
             "$out/FreeLLM-Finder-$version-x86_64.apk"
           ls -la "$out"
 
-      - name: Upload the APKs to the release
-        uses: softprops/action-gh-release@v2
+      - name: Upload the APKs as workflow artifacts
+        uses: actions/upload-artifact@v4
         with:
-          files: build/release-apks/*.apk
+          name: debug-signed-apks-do-not-release
+          path: build/release-apks/*.apk
+          if-no-files-found: error

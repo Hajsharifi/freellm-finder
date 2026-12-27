@@ -65,6 +65,8 @@ class ModelProbe {
       httpStatus: result.httpStatus,
       endpoint: redactSecretNullable(result.endpoint, apiKey),
       technicalDetail: redactSecretNullable(result.technicalDetail, apiKey),
+      usage: result.usage,
+      errorKind: result.errorKind,
     );
   }
 

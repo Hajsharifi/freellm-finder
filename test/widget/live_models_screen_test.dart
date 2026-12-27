@@ -114,7 +114,6 @@ AllKeysResult _manyFailures() {
               rank: const CodingRank(score: 40, source: 'family'),
             ),
         ],
-        stoppedEarly: false,
         availableModelCount: 40,
         selectedModelCount: 40,
       ),
@@ -262,8 +261,7 @@ void main() {
                 rank: CodingRank(score: 20, source: 'family'),
               ),
             ],
-            stoppedEarly: false,
-            availableModelCount: 2,
+                availableModelCount: 2,
             selectedModelCount: 2,
           ),
         ],
@@ -318,8 +316,7 @@ void main() {
                 rank: CodingRank(score: 20, source: 'family'),
               ),
             ],
-            stoppedEarly: false,
-            availableModelCount: 2,
+                availableModelCount: 2,
             selectedModelCount: 2,
           ),
         ],
@@ -372,7 +369,7 @@ void main() {
                 rank: CodingRank(score: 20, source: 'family'),
               ),
             ],
-            stoppedEarly: true,
+            stopReason: ProbeStopReason.rateLimit,
             availableModelCount: 12,
             selectedModelCount: 10,
             truncated: true,
@@ -428,7 +425,7 @@ void main() {
                 rank: CodingRank(score: 20, source: 'family'),
               ),
             ],
-            stoppedEarly: true,
+            stopReason: ProbeStopReason.rateLimit,
             availableModelCount: 12,
             selectedModelCount: 10,
             truncated: true,
@@ -458,6 +455,51 @@ void main() {
     );
   });
 
+  testWidgets('an unreachable stop is not reported as a rate limit',
+      (tester) async {
+    final service = _FakeAllKeys(
+      const AllKeysResult(
+        providers: <ProviderDiscoveryResult>[
+          ProviderDiscoveryResult(
+            provider: _custom,
+            discovery: DiscoveryResult(models: <DiscoveredModel>[]),
+            models: <LiveModelResult>[
+              LiveModelResult(
+                provider: _custom,
+                modelId: 'model-0',
+                result: ProbeResult(
+                  ok: false,
+                  message: StringsFa.probeTimeout,
+                  latency: Duration(seconds: 12),
+                  errorKind: ProbeErrorKind.timeout,
+                ),
+                rank: CodingRank(score: 40, source: 'family'),
+              ),
+            ],
+            stopReason: ProbeStopReason.unreachable,
+          ),
+        ],
+        liveModels: <LiveModelResult>[],
+      ),
+    );
+    await tester.pumpWidget(
+      _app(rows: const [], customProviders: const [_custom], service: service),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(StringsFa.testAllKeys));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    // The stop reason is the network, so the report names that instead of
+    // blaming a 429 the provider never sent.
+    expect(
+      find.textContaining(StringsFa.probeStoppedUnreachable(1)),
+      findsOneWidget,
+    );
+    expect(find.textContaining('429'), findsNothing);
+  });
+
   testWidgets('many failed models do not overflow the screen', (tester) async {
     tester.view.physicalSize = const Size(400, 700);
     tester.view.devicePixelRatio = 1;
@@ -485,8 +527,7 @@ void main() {
                   rank: const CodingRank(score: 40, source: 'family'),
                 ),
             ],
-            stoppedEarly: false,
-            availableModelCount: 40,
+                availableModelCount: 40,
             selectedModelCount: 40,
           ),
         ],
@@ -769,8 +810,7 @@ void main() {
               error: 'کلید نامعتبر است',
             ),
             models: <LiveModelResult>[],
-            stoppedEarly: false,
-          ),
+              ),
         ],
         liveModels: <LiveModelResult>[],
       ),

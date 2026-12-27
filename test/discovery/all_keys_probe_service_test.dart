@@ -439,6 +439,7 @@ void main() {
 
     expect(probe.probed, ['m1', 'm2']);
     expect(result.providers.single.stoppedEarly, isTrue);
+    expect(result.providers.single.stopReason, ProbeStopReason.rateLimit);
   });
 
   test(
@@ -648,6 +649,7 @@ void main() {
           ok: false,
           message: StringsFa.probeTimeout,
           latency: Duration(seconds: 12),
+          errorKind: ProbeErrorKind.timeout,
         ),
     });
     final keys = _FakeKeys(<String, String>{'a': 'sk-test'});
@@ -664,6 +666,10 @@ void main() {
 
     expect(probe.probed, hasLength(3));
     expect(result.providers.single.stoppedEarly, isTrue);
+    expect(
+      result.providers.single.stopReason,
+      ProbeStopReason.unreachable,
+    );
   });
 
   test('models are probed best-ranked first', () async {

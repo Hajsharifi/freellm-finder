@@ -128,6 +128,8 @@ class DataWipeService {
       await _db.delete(_db.liveModels).go();
       await _db.delete(_db.capabilityResults).go();
       await _db.delete(_db.usageSamples).go();
+      await _db.delete(_db.liveProbeHistory).go();
+      await _db.delete(_db.qualityScores).go();
       await _db.delete(_db.models).go();
       await _db.delete(_db.providers).go();
       await _db.delete(_db.customProviders).go();

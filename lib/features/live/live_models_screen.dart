@@ -10,7 +10,9 @@ import 'package:freellm_finder/data/models/free_model.dart';
 import 'package:freellm_finder/data/models/provider_info.dart';
 import 'package:freellm_finder/discovery/all_keys_probe_service.dart';
 import 'package:freellm_finder/discovery/live_ranking.dart';
+import 'package:freellm_finder/discovery/model_stability.dart';
 import 'package:freellm_finder/l10n/strings_fa.dart';
+import 'package:freellm_finder/probe/probe_adapter.dart';
 import 'package:freellm_finder/providers.dart';
 import 'package:freellm_finder/utils/config_export.dart';
 import 'package:freellm_finder/utils/fa_digits.dart';
@@ -130,6 +132,20 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
         }
       }
       await db.replaceLiveModels(rows);
+      // The snapshot above is replaced every run; the history appends, so
+      // stability over recent days and model-death notices have data.
+      await db.recordLiveProbeHistory([
+        for (final providerResult in result.providers)
+          for (final model in providerResult.models)
+            LiveProbeHistoryCompanion.insert(
+              providerSlug: model.provider.slug,
+              modelId: model.modelId,
+              ok: model.result.ok,
+              latencyMs: model.result.latency.inMilliseconds,
+              errorKind: Value(historyErrorKind(model.result)),
+              probedAt: DateTime.now(),
+            ),
+      ]);
       // The home dashboard counts the models that answered; the run just
       // changed that number.
       ref.invalidate(liveModelCountProvider);
@@ -219,6 +235,7 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
     final stored =
         ref.watch(liveModelsProvider).valueOrNull ?? const <LiveModelRow>[];
     final providers = ref.watch(effectiveProvidersProvider);
+    final stability = ref.watch(modelStabilityProvider);
     final providerNames = <String, String>{
       for (final provider in providers) provider.slug: provider.name,
     };
@@ -331,6 +348,8 @@ class _LiveModelsScreenState extends ConsumerState<LiveModelsScreen> {
                               ? null
                               : faDigits('$keyNumber'),
                           isAutoPick: isPick,
+                          stability: stability[
+                              '${row.providerSlug}:${row.modelId}'],
                           onCopyConfig: () => _copyLiveConfig(
                             row: row,
                             providerName:
@@ -413,13 +432,13 @@ class _ProviderErrors extends StatelessWidget {
           (provider) => provider.discovery.error == null && provider.truncated,
         )
         .toList();
-    final rateLimited = result.providers
+    final stoppedEarly = result.providers
         .where((provider) => provider.stoppedEarly)
         .toList();
     if (errors.isEmpty &&
         failures.isEmpty &&
         truncated.isEmpty &&
-        rateLimited.isEmpty) {
+        stoppedEarly.isEmpty) {
       return const SizedBox.shrink();
     }
 
@@ -521,12 +540,20 @@ class _ProviderErrors extends StatelessWidget {
                     style: style(foreground),
                   ),
                 ),
-              for (final provider in rateLimited)
+              for (final provider in stoppedEarly)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Text(
                     '${provider.provider.name}: '
-                    '${StringsFa.probeStoppedByRateLimit(provider.models.length)}',
+                    '${switch (provider.stopReason) {
+                      ProbeStopReason.unreachable =>
+                        StringsFa.probeStoppedUnreachable(
+                          provider.models.length,
+                        ),
+                      _ => StringsFa.probeStoppedByRateLimit(
+                        provider.models.length,
+                      ),
+                    }}',
                     style: style(foreground),
                   ),
                 ),
@@ -656,6 +683,7 @@ class _LiveModelTile extends StatelessWidget {
     required this.providerName,
     this.keyBadge,
     this.isAutoPick = false,
+    this.stability,
     required this.onCopyConfig,
   });
 
@@ -668,6 +696,9 @@ class _LiveModelTile extends StatelessWidget {
 
   /// Whether this model is the first one that answered in the last run.
   final bool isAutoPick;
+
+  /// Stability over the last 7 days, when history exists.
+  final StabilityStats? stability;
   final VoidCallback onCopyConfig;
 
   @override
@@ -716,6 +747,18 @@ class _LiveModelTile extends StatelessWidget {
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
+                  if (stability?.stability != null)
+                    Text(
+                      faDigits(
+                        StringsFa.stabilityLine(
+                          (stability!.stability! * 100).round(),
+                          stability!.avgLatencyMs,
+                        ),
+                      ),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   if (isAutoPick) ...[
                     const SizedBox(height: 4),
                     Container(
