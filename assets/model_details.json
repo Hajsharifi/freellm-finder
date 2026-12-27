@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26T00:00:00Z",
+  "updated": "2026-12-27T00:00:00Z",
   "details": {
     "/models/google-gemini/gemini-helium": {
       "modelId": "gemini-helium",
@@ -1469,6 +1469,46 @@
     "/models/vercel-ai-gateway/deepseek-deepseek-v3-2-thinking": {
       "modelId": "deepseek/deepseek-v3.2-thinking",
       "baseUrl": "https://ai-gateway.vercel.sh/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/vaaya/deepseek-deepseek-v4-1-flash-free": {
+      "modelId": "deepseek/deepseek-v4.1-flash:free",
+      "baseUrl": "https://vaaya.ai/api/llm/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/vaaya/vaaya-free": {
+      "modelId": "vaaya/free",
+      "baseUrl": "https://vaaya.ai/api/llm/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/vaaya/openai-gpt-oss-120b-free": {
+      "modelId": "openai/gpt-oss-120b:free",
+      "baseUrl": "https://vaaya.ai/api/llm/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/vaaya/google-gemma-4-26b-a4b-it-free": {
+      "modelId": "google/gemma-4-26b-a4b-it:free",
+      "baseUrl": "https://vaaya.ai/api/llm/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/vaaya/openai-gpt-oss-20b-free": {
+      "modelId": "openai/gpt-oss-20b:free",
+      "baseUrl": "https://vaaya.ai/api/llm/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/clod/clod-gemma-4-31b-it": {
+      "modelId": "clod/gemma-4-31b-it",
+      "baseUrl": "https://api.clod.io/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/clod/clod-qwen3p5-9b": {
+      "modelId": "clod/qwen3p5-9b",
+      "baseUrl": "https://api.clod.io/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/clod/clod-trinity-mini": {
+      "modelId": "clod/trinity-mini",
+      "baseUrl": "https://api.clod.io/v1",
       "apiFormat": "OpenAI Chat Completions"
     }
   }

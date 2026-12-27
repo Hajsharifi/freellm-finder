@@ -1,5 +1,5 @@
 {
-  "sourceUpdatedAt": "2026-12-26T00:00:00.000Z",
+  "sourceUpdatedAt": "2026-12-27T00:00:00.000Z",
   "providers": [
     {
       "slug": "nvidia-nim",
@@ -245,6 +245,28 @@
       "apiKeyUrl": "https://cloud.sambanova.ai/apis",
       "status": "Operational",
       "freeModelsCount": 2,
+      "verifiedProtocols": [
+        "OpenAI Chat Completions"
+      ]
+    },
+    {
+      "slug": "vaaya",
+      "name": "Vaaya",
+      "baseUrl": "https://vaaya.ai/api/llm/v1",
+      "apiKeyUrl": "https://vaaya.ai",
+      "status": "Operational",
+      "freeModelsCount": 5,
+      "verifiedProtocols": [
+        "OpenAI Chat Completions"
+      ]
+    },
+    {
+      "slug": "clod",
+      "name": "CLoD",
+      "baseUrl": "https://api.clod.io/v1",
+      "apiKeyUrl": "https://clod.io",
+      "status": "Operational",
+      "freeModelsCount": 3,
       "verifiedProtocols": [
         "OpenAI Chat Completions"
       ]
@@ -599,6 +621,26 @@
       "verified": false,
       "free": true,
       "releasedAt": "2026-07-31T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/vaaya/deepseek-deepseek-v4-1-flash-free",
+      "providerSlug": "vaaya",
+      "providerName": "Vaaya",
+      "displayName": "deepseek/deepseek-v4.1-flash:free",
+      "detailPath": "/models/vaaya/deepseek-deepseek-v4-1-flash-free",
+      "score": 77,
+      "contextTokens": 1048576,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Free: 200K tokens/day, 30 RPM (GitHub account 90+ days, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-12-14T00:00:00.000Z",
       "statusText": "Online"
     },
     {
@@ -2200,6 +2242,27 @@
       "statusText": "Online"
     },
     {
+      "rowId": "/models/clod/clod-gemma-4-31b-it",
+      "providerSlug": "clod",
+      "providerName": "CLoD",
+      "displayName": "clod/gemma-4-31b-it",
+      "detailPath": "/models/clod/clod-gemma-4-31b-it",
+      "score": 57,
+      "contextTokens": 131072,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "Free: 50 requests/day, 200K tokens/day (no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-04-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
       "rowId": "/models/agnes-ai/agnes-2-5-flash",
       "providerSlug": "agnes-ai",
       "providerName": "Agnes AI",
@@ -2465,6 +2528,25 @@
       "verified": true,
       "free": true,
       "releasedAt": "2026-02-24T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/vaaya/vaaya-free",
+      "providerSlug": "vaaya",
+      "providerName": "Vaaya",
+      "displayName": "vaaya/free",
+      "detailPath": "/models/vaaya/vaaya-free",
+      "score": 55,
+      "contextTokens": 1048576,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Free: 200K tokens/day, 30 RPM (GitHub account 90+ days, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
       "statusText": "Online"
     },
     {
@@ -3028,6 +3110,25 @@
       "statusText": "Online"
     },
     {
+      "rowId": "/models/vaaya/openai-gpt-oss-120b-free",
+      "providerSlug": "vaaya",
+      "providerName": "Vaaya",
+      "displayName": "openai/gpt-oss-120b:free",
+      "detailPath": "/models/vaaya/openai-gpt-oss-120b-free",
+      "score": 52,
+      "contextTokens": 131072,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Free: 200K tokens/day, 30 RPM (GitHub account 90+ days, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2025-08-05T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
       "rowId": "/models/nvidia-nim/nvidia-riva-translate-4b-instruct-v2",
       "providerSlug": "nvidia-nim",
       "providerName": "NVIDIA NIM",
@@ -3550,6 +3651,27 @@
       "statusText": "Online"
     },
     {
+      "rowId": "/models/clod/clod-qwen3p5-9b",
+      "providerSlug": "clod",
+      "providerName": "CLoD",
+      "displayName": "clod/qwen3p5-9b",
+      "detailPath": "/models/clod/clod-qwen3p5-9b",
+      "score": 50,
+      "contextTokens": 131072,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "Free: 50 requests/day, 200K tokens/day (no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-03-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
       "rowId": "/models/google-gemini/gemini-3-1-flash-lite",
       "providerSlug": "google-gemini",
       "providerName": "Google Gemini",
@@ -3698,6 +3820,26 @@
       "verified": true,
       "free": true,
       "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/vaaya/google-gemma-4-26b-a4b-it-free",
+      "providerSlug": "vaaya",
+      "providerName": "Vaaya",
+      "displayName": "google/gemma-4-26b-a4b-it:free",
+      "detailPath": "/models/vaaya/google-gemma-4-26b-a4b-it-free",
+      "score": 49,
+      "contextTokens": 262144,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Free: 200K tokens/day, 30 RPM (GitHub account 90+ days, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-04-02T00:00:00.000Z",
       "statusText": "Online"
     },
     {
@@ -4454,6 +4596,25 @@
       "statusText": "Online"
     },
     {
+      "rowId": "/models/clod/clod-trinity-mini",
+      "providerSlug": "clod",
+      "providerName": "CLoD",
+      "displayName": "clod/trinity-mini",
+      "detailPath": "/models/clod/clod-trinity-mini",
+      "score": 45,
+      "contextTokens": 131072,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Free: 50 requests/day, 200K tokens/day (no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
       "rowId": "/models/cloudflare-workers-ai/cf-baai-bge-m3",
       "providerSlug": "cloudflare-workers-ai",
       "providerName": "Cloudflare Workers AI",
@@ -4654,6 +4815,25 @@
       "verified": true,
       "free": true,
       "releasedAt": "2025-12-15T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/vaaya/openai-gpt-oss-20b-free",
+      "providerSlug": "vaaya",
+      "providerName": "Vaaya",
+      "displayName": "openai/gpt-oss-20b:free",
+      "detailPath": "/models/vaaya/openai-gpt-oss-20b-free",
+      "score": 44,
+      "contextTokens": 131072,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Free: 200K tokens/day, 30 RPM (GitHub account 90+ days, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
       "statusText": "Online"
     },
     {
