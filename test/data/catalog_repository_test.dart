@@ -81,8 +81,8 @@ void main() {
       expect(snapshot.staleReason, isNotNull);
       expect(snapshot.models, isNotEmpty);
       expect(snapshot.providers, isNotEmpty);
-      expect(snapshot.models.length, equals(309));
-      expect(snapshot.providers.length, equals(23));
+      expect(snapshot.models.length, equals(299));
+      expect(snapshot.providers.length, equals(22));
     },
   );
 
@@ -253,8 +253,8 @@ void main() {
     await repository.refresh();
     final snapshot = await emitted;
 
-    expect(snapshot.models.length, equals(299));
-    expect(snapshot.providers.length, equals(20));
+    expect(snapshot.models.length, equals(289));
+    expect(snapshot.providers.length, equals(19));
     expect(snapshot.isStale, isFalse);
   });
 
@@ -355,8 +355,8 @@ void main() {
 
       expect(upstreamHit, isFalse);
       expect(snapshot.isStale, isFalse);
-      expect(snapshot.models.length, equals(309));
-      expect(snapshot.providers.length, equals(23));
+      expect(snapshot.models.length, equals(299));
+      expect(snapshot.providers.length, equals(22));
       // Freshness is the catalog's own date from the payload.
       expect(snapshot.sourceUpdatedAt, equals(DateTime.utc(2026, 12, 26)));
     });
@@ -385,8 +385,8 @@ void main() {
 
       expect(seenIfNoneMatch, equals('"api-v1"'));
       expect(snapshot.isStale, isFalse);
-      expect(snapshot.models.length, equals(309));
-      expect(snapshot.providers.length, equals(23));
+      expect(snapshot.models.length, equals(299));
+      expect(snapshot.providers.length, equals(22));
       expect(snapshot.sourceUpdatedAt, equals(DateTime.utc(2026, 12, 26)));
     });
 
@@ -427,8 +427,8 @@ void main() {
       final snapshot = await repository.refresh();
 
       expect(snapshot.isStale, isTrue);
-      expect(snapshot.models.length, equals(309));
-      expect(snapshot.providers.length, equals(23));
+      expect(snapshot.models.length, equals(299));
+      expect(snapshot.providers.length, equals(22));
     });
   });
 }
