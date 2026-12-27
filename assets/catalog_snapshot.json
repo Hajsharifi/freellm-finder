@@ -206,43 +206,10 @@
       ]
     },
     {
-      "slug": "perch-ai",
-      "name": "Perch AI",
-      "baseUrl": null,
-      "apiKeyUrl": null,
-      "status": "Operational",
-      "freeModelsCount": 3,
-      "verifiedProtocols": [
-        "No public API — web, desktop and CLI chat workbench only; bring your own API key on any plan."
-      ]
-    },
-    {
-      "slug": "chutes-ai",
-      "name": "Chutes.ai",
-      "baseUrl": "https://llm.chutes.ai/v1",
-      "apiKeyUrl": "https://chutes.ai/",
-      "status": "Operational",
-      "freeModelsCount": 2,
-      "verifiedProtocols": [
-        "OpenAI SDK-compatible (Chat Completions)"
-      ]
-    },
-    {
       "slug": "glhf-chat",
       "name": "Glhf.chat",
       "baseUrl": "https://glhf.chat/api/openai/v1",
       "apiKeyUrl": "https://glhf.chat/",
-      "status": "Operational",
-      "freeModelsCount": 2,
-      "verifiedProtocols": [
-        "OpenAI SDK-compatible (Chat Completions)"
-      ]
-    },
-    {
-      "slug": "grok-(xai)",
-      "name": "Grok (xAI)",
-      "baseUrl": "https://api.x.ai/v1",
-      "apiKeyUrl": "https://console.x.ai/",
       "status": "Operational",
       "freeModelsCount": 2,
       "verifiedProtocols": [
@@ -776,26 +743,6 @@
       "verified": true,
       "free": true,
       "releasedAt": "2026-08-13T00:00:00.000Z",
-      "statusText": "Online"
-    },
-    {
-      "rowId": "/models/perch-ai/perch-ai-deepseek-v4-1-flash-1017",
-      "providerSlug": "perch-ai",
-      "providerName": "Perch AI",
-      "displayName": "deepseek v4.1 flash 1017",
-      "detailPath": "/models/perch-ai/perch-ai-deepseek-v4-1-flash-1017",
-      "score": 73,
-      "contextTokens": 0,
-      "modalities": [
-        "image",
-        "reasoning",
-        "text"
-      ],
-      "rateLimitText": "See provider page",
-      "noCreditCard": true,
-      "verified": true,
-      "free": true,
-      "releasedAt": "2026-12-14T00:00:00.000Z",
       "statusText": "Online"
     },
     {
@@ -2394,28 +2341,6 @@
       "verified": true,
       "free": true,
       "releasedAt": "2026-01-19T00:00:00.000Z",
-      "statusText": "Online"
-    },
-    {
-      "rowId": "/models/perch-ai/perch-ai-glm-5-3-flash",
-      "providerSlug": "perch-ai",
-      "providerName": "Perch AI",
-      "displayName": "glm 5.3 flash",
-      "detailPath": "/models/perch-ai/perch-ai-glm-5-3-flash",
-      "score": 56,
-      "contextTokens": 0,
-      "modalities": [
-        "image",
-        "pdf",
-        "reasoning",
-        "text",
-        "video"
-      ],
-      "rateLimitText": "See provider page",
-      "noCreditCard": true,
-      "verified": true,
-      "free": true,
-      "releasedAt": "2026-08-26T00:00:00.000Z",
       "statusText": "Online"
     },
     {
@@ -5074,25 +4999,6 @@
       "statusText": "Online"
     },
     {
-      "rowId": "/models/chutes-ai/deepseek-ai-deepseek-r1",
-      "providerSlug": "chutes-ai",
-      "providerName": "Chutes.ai",
-      "displayName": "deepseek-r1",
-      "detailPath": "/models/chutes-ai/deepseek-ai-deepseek-r1",
-      "score": 42,
-      "contextTokens": 131072,
-      "modalities": [
-        "reasoning",
-        "text"
-      ],
-      "rateLimitText": "Community-powered, no hard cap",
-      "noCreditCard": true,
-      "verified": false,
-      "free": true,
-      "releasedAt": "2025-05-28T00:00:00.000Z",
-      "statusText": "Online"
-    },
-    {
       "rowId": "/models/nvidia-nim/nvidia-llama-3-1-nemotron-70b-instruct",
       "providerSlug": "nvidia-nim",
       "providerName": "NVIDIA NIM",
@@ -5201,24 +5107,6 @@
       "verified": true,
       "free": true,
       "releasedAt": "2024-08-22T00:00:00.000Z",
-      "statusText": "Online"
-    },
-    {
-      "rowId": "/models/perch-ai/perch-ai-crouton-alpha",
-      "providerSlug": "perch-ai",
-      "providerName": "Perch AI",
-      "displayName": "crouton alpha",
-      "detailPath": "/models/perch-ai/perch-ai-crouton-alpha",
-      "score": 41,
-      "contextTokens": 0,
-      "modalities": [
-        "text"
-      ],
-      "rateLimitText": "See provider page",
-      "noCreditCard": true,
-      "verified": true,
-      "free": true,
-      "releasedAt": null,
       "statusText": "Online"
     },
     {
@@ -5644,24 +5532,6 @@
       "statusText": "Online"
     },
     {
-      "rowId": "/models/grok-xai/grok-2-mini",
-      "providerSlug": "grok-(xai)",
-      "providerName": "Grok (xAI)",
-      "displayName": "grok-2 mini",
-      "detailPath": "/models/grok-xai/grok-2-mini",
-      "score": 39,
-      "contextTokens": 131072,
-      "modalities": [
-        "text"
-      ],
-      "rateLimitText": "$25/month free credits, resets monthly",
-      "noCreditCard": false,
-      "verified": false,
-      "free": true,
-      "releasedAt": null,
-      "statusText": "Online"
-    },
-    {
       "rowId": "/models/aion-labs/aion-labs-aion-2-0",
       "providerSlug": "aion-labs",
       "providerName": "Aion Labs",
@@ -5694,24 +5564,6 @@
       "verified": true,
       "free": true,
       "releasedAt": null,
-      "statusText": "Online"
-    },
-    {
-      "rowId": "/models/chutes-ai/meta-llama-meta-llama-3-1-70b-instruct",
-      "providerSlug": "chutes-ai",
-      "providerName": "Chutes.ai",
-      "displayName": "llama 3.1 70b",
-      "detailPath": "/models/chutes-ai/meta-llama-meta-llama-3-1-70b-instruct",
-      "score": 39,
-      "contextTokens": 131072,
-      "modalities": [
-        "text"
-      ],
-      "rateLimitText": "Community-powered, no hard cap",
-      "noCreditCard": true,
-      "verified": false,
-      "free": true,
-      "releasedAt": "2024-07-23T00:00:00.000Z",
       "statusText": "Online"
     },
     {
@@ -6161,24 +6013,6 @@
       "verified": true,
       "free": true,
       "releasedAt": "2025-05-20T00:00:00.000Z",
-      "statusText": "Online"
-    },
-    {
-      "rowId": "/models/grok-xai/grok-2",
-      "providerSlug": "grok-(xai)",
-      "providerName": "Grok (xAI)",
-      "displayName": "grok-2",
-      "detailPath": "/models/grok-xai/grok-2",
-      "score": 31,
-      "contextTokens": 131072,
-      "modalities": [
-        "text"
-      ],
-      "rateLimitText": "$25/month free credits, resets monthly",
-      "noCreditCard": false,
-      "verified": false,
-      "free": true,
-      "releasedAt": "2024-12-12T00:00:00.000Z",
       "statusText": "Online"
     },
     {

@@ -35,7 +35,6 @@ class ProviderHealthSnapshot {
     'google-gemini': 'google',
     'mistral-ai': 'mistral',
     'z-ai-zhipu-ai': 'glm',
-    'grok-(xai)': 'xai',
   };
 
   /// llmlatency slug for a catalog provider slug, or null when not measured.

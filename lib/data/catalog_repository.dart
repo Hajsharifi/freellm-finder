@@ -81,6 +81,17 @@ class CatalogRepository {
   /// the page markup changed, so the result is treated as a failure.
   static const int minHealthyModelCount = 100;
 
+  /// Providers removed from the catalog because they offer no usable free
+  /// API access (checked 2026-12-27): Perch AI has no public API, Chutes.ai
+  /// has no free tier, and Grok (xAI) has neither a free tier nor signup
+  /// credit. Filtered on every write and read so an upstream refresh cannot
+  /// bring them back.
+  static const Set<String> excludedProviderSlugs = <String>{
+    'perch-ai',
+    'chutes-ai',
+    'grok-(xai)',
+  };
+
   final AppDatabase _db;
   final http.Client _httpClient;
   final Future<String> Function() _snapshotLoader;
@@ -97,8 +108,14 @@ class CatalogRepository {
         };
         final staleReason = metaMap[_staleReasonKey];
         return CatalogSnapshot(
-          providers: providers.map(_providerFromRow).toList(),
-          models: models.map(_modelFromRow).toList(),
+          providers: providers
+              .map(_providerFromRow)
+              .where((p) => !excludedProviderSlugs.contains(p.slug))
+              .toList(),
+          models: models
+              .map(_modelFromRow)
+              .where((m) => !excludedProviderSlugs.contains(m.providerSlug))
+              .toList(),
           sourceUpdatedAt: DateTime.tryParse(
             metaMap[_sourceUpdatedAtKey] ?? '',
           ),
@@ -329,6 +346,12 @@ class CatalogRepository {
     required bool isStale,
     required String? staleReason,
   }) async {
+    providers = providers
+        .where((p) => !excludedProviderSlugs.contains(p.slug))
+        .toList();
+    models = models
+        .where((m) => !excludedProviderSlugs.contains(m.providerSlug))
+        .toList();
     await _db.transaction(() async {
       // The catalog that is about to be replaced becomes the baseline of the
       // next "what changed" report.

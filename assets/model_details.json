@@ -121,11 +121,6 @@
       "baseUrl": "https://ollama.com/v1",
       "apiFormat": "OpenAI-style"
     },
-    "/models/perch-ai/perch-ai-deepseek-v4-1-flash-1017": {
-      "modelId": "perch-ai/deepseek-v4.1-flash-1017",
-      "baseUrl": "See provider docs",
-      "apiFormat": "Perch AI native"
-    },
     "/models/llm7-io/glm-5-2": {
       "modelId": "glm-5.2",
       "baseUrl": "https://api.llm7.io/v1",
@@ -515,11 +510,6 @@
       "modelId": "glm-4.7",
       "baseUrl": "https://open.bigmodel.cn/api/paas/v4",
       "apiFormat": "OpenAI Chat Completions"
-    },
-    "/models/perch-ai/perch-ai-glm-5-3-flash": {
-      "modelId": "perch-ai/glm-5.3-flash",
-      "baseUrl": "See provider docs",
-      "apiFormat": "Perch AI native"
     },
     "/models/openrouter/google-gemma-4-26b-a4b-it": {
       "modelId": "google/gemma-4-26b-a4b-it:free",
@@ -1201,11 +1191,6 @@
       "baseUrl": "https://api.aionlabs.ai/v1",
       "apiFormat": "Aion Labs native"
     },
-    "/models/chutes-ai/deepseek-ai-deepseek-r1": {
-      "modelId": "deepseek-ai/DeepSeek-R1",
-      "baseUrl": "https://llm.chutes.ai/v1",
-      "apiFormat": "OpenAI-style"
-    },
     "/models/nvidia-nim/nvidia-llama-3-1-nemotron-70b-instruct": {
       "modelId": "nvidia/llama-3.1-nemotron-70b-instruct",
       "baseUrl": "https://integrate.api.nvidia.com/v1",
@@ -1235,11 +1220,6 @@
       "modelId": "ai21labs/jamba-1.5-large-instruct",
       "baseUrl": "https://integrate.api.nvidia.com/v1",
       "apiFormat": "OpenAI Chat Completions"
-    },
-    "/models/perch-ai/perch-ai-crouton-alpha": {
-      "modelId": "perch-ai/crouton-alpha",
-      "baseUrl": "See provider docs",
-      "apiFormat": "Perch AI native"
     },
     "/models/siliconflow/tencent-hunyuan-mt-7b": {
       "modelId": "tencent-hunyuan-mt-7b",
@@ -1351,11 +1331,6 @@
       "baseUrl": "https://api-inference.modelscope.cn/v1",
       "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
     },
-    "/models/grok-xai/grok-2-mini": {
-      "modelId": "grok-2-mini",
-      "baseUrl": "https://api.x.ai/v1",
-      "apiFormat": "OpenAI-style"
-    },
     "/models/aion-labs/aion-labs-aion-2-0": {
       "modelId": "aion-labs-aion-2-0",
       "baseUrl": "https://api.aionlabs.ai/v1",
@@ -1365,11 +1340,6 @@
       "modelId": "PaddlePaddle/ERNIE-4.5-0.3B-PT",
       "baseUrl": "https://api-inference.modelscope.cn/v1",
       "apiFormat": "OpenAI Chat Completions + OpenAI Responses"
-    },
-    "/models/chutes-ai/meta-llama-meta-llama-3-1-70b-instruct": {
-      "modelId": "meta-llama/Meta-Llama-3.1-70B-Instruct",
-      "baseUrl": "https://llm.chutes.ai/v1",
-      "apiFormat": "OpenAI-style"
     },
     "/models/groq/whisper-large-v3": {
       "modelId": "whisper-large-v3",
@@ -1495,11 +1465,6 @@
       "modelId": "gemini-embedding-001",
       "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
       "apiFormat": "Google Gemini native generateContent + OpenAI Chat Completions"
-    },
-    "/models/grok-xai/grok-2": {
-      "modelId": "grok-2",
-      "baseUrl": "https://api.x.ai/v1",
-      "apiFormat": "OpenAI-style"
     },
     "/models/nvidia-nim/nvidia-llama-3-1-nemoguard-8b-topic-control": {
       "modelId": "nvidia/llama-3.1-nemoguard-8b-topic-control",
