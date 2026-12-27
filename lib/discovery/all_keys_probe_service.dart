@@ -140,6 +140,8 @@ class AllKeysProbeService {
     required ModelProbe probe,
     required KeyStore keys,
     this.providerConcurrency = 6,
+    this.modelGap = const Duration(milliseconds: 700),
+    this.rateLimitRetryWait = const Duration(seconds: 6),
   }) : _discovery = discovery,
        _probe = probe,
        _keys = keys;
@@ -150,6 +152,15 @@ class AllKeysProbeService {
 
   /// How many providers are discovered/probed at the same time.
   final int providerConcurrency;
+
+  /// Pause between two models of the same provider. Free tiers allow only a
+  /// few requests per minute per key, so back-to-back probes earn 429s even
+  /// when the key is fine.
+  final Duration modelGap;
+
+  /// How long to wait before the single retry after a 429. A second 429 in a
+  /// row still stops the provider batch.
+  final Duration rateLimitRetryWait;
 
   /// Consecutive unreachable answers after which a provider batch stops.
   ///
@@ -180,8 +191,8 @@ class AllKeysProbeService {
     final scoped = onlyProviderSlug == null
         ? providers
         : providers
-            .where((provider) => provider.slug == onlyProviderSlug)
-            .toList();
+              .where((provider) => provider.slug == onlyProviderSlug)
+              .toList();
 
     final keysBySlug = <String, String>{};
     for (final provider in scoped) {
@@ -271,11 +282,23 @@ class AllKeysProbeService {
           ),
         );
 
-        final result = await _probe.probe(
+        var result = await _probe.probe(
           provider: provider,
           modelId: discovered.id,
           auth: auth,
         );
+        if (result.httpStatus == 429 && !(isCancelled?.call() ?? false)) {
+          // One retry after a wait: a burst 429 clears, a quota 429 does
+          // not, and the second one still stops the batch below.
+          await Future<void>.delayed(rateLimitRetryWait);
+          if (!(isCancelled?.call() ?? false)) {
+            result = await _probe.probe(
+              provider: provider,
+              modelId: discovered.id,
+              auth: auth,
+            );
+          }
+        }
         probedCount++;
         final liveModel = LiveModelResult(
           provider: provider,
@@ -303,6 +326,9 @@ class AllKeysProbeService {
           }
         } else {
           unreachableStreak = 0;
+        }
+        if (m + 1 < selected.length) {
+          await Future<void>.delayed(modelGap);
         }
       }
 
