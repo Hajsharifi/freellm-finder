@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:freellm_finder/data/catalog_repository.dart';
 import 'package:freellm_finder/data/catalog_snapshot_codec.dart';
 import 'package:freellm_finder/data/sources/freellm_html_source.dart';
 import 'package:freellm_finder/data/sources/status_json_source.dart';
@@ -11,8 +12,15 @@ void main() {
   final statusBody = File('test/fixtures/status.json').readAsStringSync();
   final htmlBody = File('test/fixtures/freellm_models.html').readAsStringSync();
 
-  final providers = StatusJsonSource.parse(statusBody);
-  final models = FreellmHtmlSource.parse(htmlBody);
+  final providers = StatusJsonSource.parse(statusBody)
+      .where((p) => !CatalogRepository.excludedProviderSlugs.contains(p.slug))
+      .toList();
+  final models = FreellmHtmlSource.parse(htmlBody)
+      .where(
+        (m) =>
+            !CatalogRepository.excludedProviderSlugs.contains(m.providerSlug),
+      )
+      .toList();
 
   final updatedAt =
       StatusJsonSource.parseUpdatedAt(statusBody) ?? DateTime.now().toUtc();
