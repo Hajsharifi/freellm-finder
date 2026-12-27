@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.8 (2026-12-27)
+
+- Adaptive 429 backoff in live probing: on a rate limit the app waits
+  longer each time (6s, 12s, 24s, capped at 60s), retries the same model
+  up to 3 times, and doubles the gap between that provider model tests
+  (capped at 30s) before giving up on the provider.
+
 ## 0.8.7 (2026-12-27)
 
 - Secure automatic provider/key sync with OpenChamber via the user's own
