@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27T00:00:00Z",
+  "updated": "2026-12-28T00:00:00Z",
   "details": {
     "/models/google-gemini/gemini-helium": {
       "modelId": "gemini-helium",
@@ -1509,6 +1509,81 @@
     "/models/clod/clod-trinity-mini": {
       "modelId": "clod/trinity-mini",
       "baseUrl": "https://api.clod.io/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/amd/deepseek-v4-1-flash": {
+      "modelId": "DeepSeek-V4.1-Flash",
+      "baseUrl": "https://developer.amd.com.cn/radeon/api/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/amd/glm-5-3-flash": {
+      "modelId": "GLM-5.3-Flash",
+      "baseUrl": "https://developer.amd.com.cn/radeon/api/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/amd/qwen3-8-27b": {
+      "modelId": "Qwen3.8-27B",
+      "baseUrl": "https://developer.amd.com.cn/radeon/api/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/amd/qwen4-35b-a3b": {
+      "modelId": "Qwen4-35B-A3B",
+      "baseUrl": "https://developer.amd.com.cn/radeon/api/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/amd/deepseek-v4-flash": {
+      "modelId": "DeepSeek-V4-Flash",
+      "baseUrl": "https://developer.amd.com.cn/radeon/api/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/amd/mimo-v2-6-flash": {
+      "modelId": "MiMo-V2.6-Flash",
+      "baseUrl": "https://developer.amd.com.cn/radeon/api/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/amd/hy4-1-flash": {
+      "modelId": "Hy4.1-flash",
+      "baseUrl": "https://developer.amd.com.cn/radeon/api/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/amd/qwen3-8-flash-next": {
+      "modelId": "Qwen3.8-Flash-Next",
+      "baseUrl": "https://developer.amd.com.cn/radeon/api/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/amd/minicpm5-2b": {
+      "modelId": "MiniCPM5-2B",
+      "baseUrl": "https://developer.amd.com.cn/radeon/api/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/amd/gemma-4-31b-it": {
+      "modelId": "Gemma-4-31B-IT",
+      "baseUrl": "https://developer.amd.com.cn/radeon/api/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/amd/minicpm-v-4-7-35b-a3b": {
+      "modelId": "MiniCPM-V-4.7-35B-A3B",
+      "baseUrl": "https://developer.amd.com.cn/radeon/api/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/amd/muse-glimmer-1-5-30b": {
+      "modelId": "Muse-Glimmer-1.5-30B",
+      "baseUrl": "https://developer.amd.com.cn/radeon/api/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/amd/rocm-handbook-27b": {
+      "modelId": "ROCm-Handbook-27B",
+      "baseUrl": "https://developer.amd.com.cn/radeon/api/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/amd/minicpm-v-4-7-1b": {
+      "modelId": "MiniCPM-V-4.7-1B",
+      "baseUrl": "https://developer.amd.com.cn/radeon/api/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/amd/qwen3-embedding-8b": {
+      "modelId": "Qwen3-Embedding-8B",
+      "baseUrl": "https://developer.amd.com.cn/radeon/api/v1",
       "apiFormat": "OpenAI Chat Completions"
     }
   }
