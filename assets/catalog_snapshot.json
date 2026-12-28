@@ -1,5 +1,5 @@
 {
-  "sourceUpdatedAt": "2026-12-27T00:00:00.000Z",
+  "sourceUpdatedAt": "2026-12-28T00:00:00.000Z",
   "providers": [
     {
       "slug": "nvidia-nim",
@@ -270,6 +270,17 @@
       "verifiedProtocols": [
         "OpenAI Chat Completions"
       ]
+    },
+    {
+      "slug": "amd",
+      "name": "AMD Radeon Cloud",
+      "baseUrl": "https://developer.amd.com.cn/radeon/api/v1",
+      "apiKeyUrl": "https://developer.amd.com.cn/radeon/tokenfactory",
+      "status": "Operational",
+      "freeModelsCount": 15,
+      "verifiedProtocols": [
+        "OpenAI-compatible (Chat Completions & Embeddings) and Anthropic-compatible"
+      ]
     }
   ],
   "models": [
@@ -402,6 +413,25 @@
       "statusText": "Online"
     },
     {
+      "rowId": "/models/amd/deepseek-v4-1-flash",
+      "providerSlug": "amd",
+      "providerName": "AMD Radeon Cloud",
+      "displayName": "DeepSeek-V4.1-Flash",
+      "detailPath": "/models/amd/deepseek-v4-1-flash",
+      "score": 84,
+      "contextTokens": 1048576,
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "rateLimitText": "Free: Token Factory daily points cap, resets 00:00 Beijing time (China site, phone verification, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-12-14T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
       "rowId": "/models/google-gemini/gemini-3-8-flash",
       "providerSlug": "google-gemini",
       "providerName": "Google Gemini",
@@ -484,6 +514,25 @@
       "verified": true,
       "free": true,
       "releasedAt": "2026-07-31T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/amd/glm-5-3-flash",
+      "providerSlug": "amd",
+      "providerName": "AMD Radeon Cloud",
+      "displayName": "GLM-5.3-Flash",
+      "detailPath": "/models/amd/glm-5-3-flash",
+      "score": 82,
+      "contextTokens": 262144,
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "rateLimitText": "Free: Token Factory daily points cap, resets 00:00 Beijing time (China site, phone verification, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-26T00:00:00.000Z",
       "statusText": "Online"
     },
     {
@@ -586,6 +635,25 @@
       "verified": true,
       "free": true,
       "releasedAt": "2026-08-26T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/amd/qwen3-8-27b",
+      "providerSlug": "amd",
+      "providerName": "AMD Radeon Cloud",
+      "displayName": "Qwen3.8-27B",
+      "detailPath": "/models/amd/qwen3-8-27b",
+      "score": 78,
+      "contextTokens": 262144,
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "rateLimitText": "Free: Token Factory daily points cap, resets 00:00 Beijing time (China site, phone verification, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-14T00:00:00.000Z",
       "statusText": "Online"
     },
     {
@@ -796,6 +864,25 @@
       "statusText": "Online"
     },
     {
+      "rowId": "/models/amd/qwen4-35b-a3b",
+      "providerSlug": "amd",
+      "providerName": "AMD Radeon Cloud",
+      "displayName": "Qwen4-35B-A3B",
+      "detailPath": "/models/amd/qwen4-35b-a3b",
+      "score": 73,
+      "contextTokens": 1048576,
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "rateLimitText": "Free: Token Factory daily points cap, resets 00:00 Beijing time (China site, phone verification, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-12-04T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
       "rowId": "/models/modelscope/qwen-qwen3-8-27b",
       "providerSlug": "modelscope",
       "providerName": "ModelScope",
@@ -947,6 +1034,24 @@
       "statusText": "Online"
     },
     {
+      "rowId": "/models/amd/deepseek-v4-flash",
+      "providerSlug": "amd",
+      "providerName": "AMD Radeon Cloud",
+      "displayName": "DeepSeek-V4-Flash",
+      "detailPath": "/models/amd/deepseek-v4-flash",
+      "score": 71,
+      "contextTokens": 1048576,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Free: Token Factory daily points cap, resets 00:00 Beijing time (China site, phone verification, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-07-31T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
       "rowId": "/models/openrouter/recursive-flint-latest",
       "providerSlug": "openrouter",
       "providerName": "OpenRouter",
@@ -981,6 +1086,25 @@
       "verified": true,
       "free": true,
       "releasedAt": "2026-12-02T21:54:25.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/amd/mimo-v2-6-flash",
+      "providerSlug": "amd",
+      "providerName": "AMD Radeon Cloud",
+      "displayName": "MiMo-V2.6-Flash",
+      "detailPath": "/models/amd/mimo-v2-6-flash",
+      "score": 70,
+      "contextTokens": 1048576,
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "rateLimitText": "Free: Token Factory daily points cap, resets 00:00 Beijing time (China site, phone verification, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-09-21T00:00:00.000Z",
       "statusText": "Online"
     },
     {
@@ -1062,6 +1186,25 @@
       "verified": true,
       "free": true,
       "releasedAt": "2026-08-13T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/amd/hy4-1-flash",
+      "providerSlug": "amd",
+      "providerName": "AMD Radeon Cloud",
+      "displayName": "Hy4.1-flash",
+      "detailPath": "/models/amd/hy4-1-flash",
+      "score": 69,
+      "contextTokens": 256000,
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "rateLimitText": "Free: Token Factory daily points cap, resets 00:00 Beijing time (China site, phone verification, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-12-24T00:00:00.000Z",
       "statusText": "Online"
     },
     {
@@ -1633,6 +1776,25 @@
       "statusText": "Online"
     },
     {
+      "rowId": "/models/amd/qwen3-8-flash-next",
+      "providerSlug": "amd",
+      "providerName": "AMD Radeon Cloud",
+      "displayName": "Qwen3.8-Flash-Next",
+      "detailPath": "/models/amd/qwen3-8-flash-next",
+      "score": 61,
+      "contextTokens": 262144,
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "rateLimitText": "Free: Token Factory daily points cap, resets 00:00 Beijing time (China site, phone verification, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-26T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
       "rowId": "/models/openrouter/nvidia-nemotron-3-5-lightning",
       "providerSlug": "openrouter",
       "providerName": "OpenRouter",
@@ -1910,6 +2072,24 @@
       "verified": true,
       "free": true,
       "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/amd/minicpm5-2b",
+      "providerSlug": "amd",
+      "providerName": "AMD Radeon Cloud",
+      "displayName": "MiniCPM5-2B",
+      "detailPath": "/models/amd/minicpm5-2b",
+      "score": 59,
+      "contextTokens": 131072,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Free: Token Factory daily points cap, resets 00:00 Beijing time (China site, phone verification, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-09-07T00:00:00.000Z",
       "statusText": "Online"
     },
     {
@@ -3126,6 +3306,82 @@
       "verified": true,
       "free": true,
       "releasedAt": "2025-08-05T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/amd/gemma-4-31b-it",
+      "providerSlug": "amd",
+      "providerName": "AMD Radeon Cloud",
+      "displayName": "Gemma-4-31B-IT",
+      "detailPath": "/models/amd/gemma-4-31b-it",
+      "score": 52,
+      "contextTokens": 262144,
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "rateLimitText": "Free: Token Factory daily points cap, resets 00:00 Beijing time (China site, phone verification, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-04-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/amd/minicpm-v-4-7-35b-a3b",
+      "providerSlug": "amd",
+      "providerName": "AMD Radeon Cloud",
+      "displayName": "MiniCPM-V-4.7-35B-A3B",
+      "detailPath": "/models/amd/minicpm-v-4-7-35b-a3b",
+      "score": 52,
+      "contextTokens": 262144,
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "rateLimitText": "Free: Token Factory daily points cap, resets 00:00 Beijing time (China site, phone verification, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-12-26T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/amd/muse-glimmer-1-5-30b",
+      "providerSlug": "amd",
+      "providerName": "AMD Radeon Cloud",
+      "displayName": "Muse-Glimmer-1.5-30B",
+      "detailPath": "/models/amd/muse-glimmer-1-5-30b",
+      "score": 52,
+      "contextTokens": 262144,
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "rateLimitText": "Free: Token Factory daily points cap, resets 00:00 Beijing time (China site, phone verification, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-12-26T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/amd/rocm-handbook-27b",
+      "providerSlug": "amd",
+      "providerName": "AMD Radeon Cloud",
+      "displayName": "ROCm-Handbook-27B",
+      "detailPath": "/models/amd/rocm-handbook-27b",
+      "score": 52,
+      "contextTokens": 262144,
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "rateLimitText": "Free: Token Factory daily points cap, resets 00:00 Beijing time (China site, phone verification, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-12-26T00:00:00.000Z",
       "statusText": "Online"
     },
     {
@@ -4615,6 +4871,25 @@
       "statusText": "Online"
     },
     {
+      "rowId": "/models/amd/minicpm-v-4-7-1b",
+      "providerSlug": "amd",
+      "providerName": "AMD Radeon Cloud",
+      "displayName": "MiniCPM-V-4.7-1B",
+      "detailPath": "/models/amd/minicpm-v-4-7-1b",
+      "score": 45,
+      "contextTokens": 262144,
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "rateLimitText": "Free: Token Factory daily points cap, resets 00:00 Beijing time (China site, phone verification, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-12-26T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
       "rowId": "/models/cloudflare-workers-ai/cf-baai-bge-m3",
       "providerSlug": "cloudflare-workers-ai",
       "providerName": "Cloudflare Workers AI",
@@ -5670,6 +5945,24 @@
       "verified": true,
       "free": true,
       "releasedAt": "2024-12-06T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/amd/qwen3-embedding-8b",
+      "providerSlug": "amd",
+      "providerName": "AMD Radeon Cloud",
+      "displayName": "Qwen3-Embedding-8B",
+      "detailPath": "/models/amd/qwen3-embedding-8b",
+      "score": 38,
+      "contextTokens": 32768,
+      "modalities": [
+        "embedding"
+      ],
+      "rateLimitText": "Free: Token Factory daily points cap, resets 00:00 Beijing time (China site, phone verification, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-12-26T00:00:00.000Z",
       "statusText": "Online"
     },
     {
