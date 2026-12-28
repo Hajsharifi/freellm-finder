@@ -54,7 +54,7 @@ jobs:
           dart run tool/make_provider_health.dart
 
       - name: Open a pull request when something changed
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           branch: chore/data-refresh
           title: 'chore(data): refresh catalogue snapshot, details and health'
