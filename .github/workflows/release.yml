@@ -74,7 +74,7 @@ jobs:
           ls -la "$out"
 
       - name: Upload the APKs as workflow artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: debug-signed-apks-do-not-release
           path: build/release-apks/*.apk
