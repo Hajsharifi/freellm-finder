@@ -1,5 +1,5 @@
 {
-  "sourceUpdatedAt": "2026-12-28T00:00:00.000Z",
+  "sourceUpdatedAt": "2026-12-29T00:00:00.000Z",
   "providers": [
     {
       "slug": "nvidia-nim",
@@ -280,6 +280,28 @@
       "freeModelsCount": 15,
       "verifiedProtocols": [
         "OpenAI-compatible (Chat Completions & Embeddings) and Anthropic-compatible"
+      ]
+    },
+    {
+      "slug": "dl-new",
+      "name": "dl.new",
+      "baseUrl": "https://api.dl.new/v1",
+      "apiKeyUrl": "https://dl.new/keys",
+      "status": "Operational",
+      "freeModelsCount": 1,
+      "verifiedProtocols": [
+        "OpenAI Chat Completions"
+      ]
+    },
+    {
+      "slug": "orcarouter",
+      "name": "OrcaRouter",
+      "baseUrl": "https://api.orcarouter.ai/v1",
+      "apiKeyUrl": "https://orcarouter.ai",
+      "status": "Operational",
+      "freeModelsCount": 2,
+      "verifiedProtocols": [
+        "OpenAI Chat Completions"
       ]
     }
   ],
@@ -579,6 +601,28 @@
       "statusText": "Online"
     },
     {
+      "rowId": "/models/orcarouter/z-ai-glm-5-3-flash-free",
+      "providerSlug": "orcarouter",
+      "providerName": "OrcaRouter",
+      "displayName": "z-ai/glm-5.3-flash-free",
+      "detailPath": "/models/orcarouter/z-ai-glm-5-3-flash-free",
+      "score": 80,
+      "contextTokens": 262144,
+      "modalities": [
+        "image",
+        "pdf",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "Free: 10 RPM, 50 requests/day, resets 00:00 UTC (GitHub-linked account, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-26T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
       "rowId": "/models/llm7-io/glm-5-3-flash",
       "providerSlug": "llm7-io",
       "providerName": "LLM7.io",
@@ -705,6 +749,46 @@
         "text"
       ],
       "rateLimitText": "Free: 200K tokens/day, 30 RPM (GitHub account 90+ days, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-12-14T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/dl-new/deepseek-deepseek-v4-1-flash-1214",
+      "providerSlug": "dl-new",
+      "providerName": "dl.new",
+      "displayName": "deepseek/deepseek-v4.1-flash-1214",
+      "detailPath": "/models/dl-new/deepseek-deepseek-v4-1-flash-1214",
+      "score": 77,
+      "contextTokens": 1048576,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Free: ~10M tokens/week, resets Mon 00:00 UTC (GitHub sign-in, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-12-14T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/orcarouter/deepseek-deepseek-v4-1-flash-1214-free",
+      "providerSlug": "orcarouter",
+      "providerName": "OrcaRouter",
+      "displayName": "deepseek/deepseek-v4.1-flash-1214-free",
+      "detailPath": "/models/orcarouter/deepseek-deepseek-v4-1-flash-1214-free",
+      "score": 77,
+      "contextTokens": 1048576,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Free: 10 RPM, 50 requests/day, resets 00:00 UTC (GitHub-linked account, no card)",
       "noCreditCard": true,
       "verified": true,
       "free": true,

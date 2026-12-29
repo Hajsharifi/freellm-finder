@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T00:00:00Z",
+  "updated": "2026-12-29T00:00:00Z",
   "details": {
     "/models/google-gemini/gemini-helium": {
       "modelId": "gemini-helium",
@@ -1584,6 +1584,21 @@
     "/models/amd/qwen3-embedding-8b": {
       "modelId": "Qwen3-Embedding-8B",
       "baseUrl": "https://developer.amd.com.cn/radeon/api/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/dl-new/deepseek-deepseek-v4-1-flash-1214": {
+      "modelId": "deepseek/deepseek-v4.1-flash-1214",
+      "baseUrl": "https://api.dl.new/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/orcarouter/deepseek-deepseek-v4-1-flash-1214-free": {
+      "modelId": "deepseek/deepseek-v4.1-flash-1214-free",
+      "baseUrl": "https://api.orcarouter.ai/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/orcarouter/z-ai-glm-5-3-flash-free": {
+      "modelId": "z-ai/glm-5.3-flash-free",
+      "baseUrl": "https://api.orcarouter.ai/v1",
       "apiFormat": "OpenAI Chat Completions"
     }
   }
