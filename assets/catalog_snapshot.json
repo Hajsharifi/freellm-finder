@@ -1,5 +1,5 @@
 {
-  "sourceUpdatedAt": "2026-12-29T00:00:00.000Z",
+  "sourceUpdatedAt": "2026-12-30T00:00:00.000Z",
   "providers": [
     {
       "slug": "nvidia-nim",
@@ -300,6 +300,17 @@
       "apiKeyUrl": "https://orcarouter.ai",
       "status": "Operational",
       "freeModelsCount": 2,
+      "verifiedProtocols": [
+        "OpenAI Chat Completions"
+      ]
+    },
+    {
+      "slug": "beatapi",
+      "name": "BeatAPI",
+      "baseUrl": "https://direct.beatapi.io/v1",
+      "apiKeyUrl": "https://beatapi.io",
+      "status": "Operational",
+      "freeModelsCount": 4,
       "verifiedProtocols": [
         "OpenAI Chat Completions"
       ]
@@ -623,6 +634,28 @@
       "statusText": "Online"
     },
     {
+      "rowId": "/models/beatapi/glm-5-3-flash-free",
+      "providerSlug": "beatapi",
+      "providerName": "BeatAPI",
+      "displayName": "glm-5.3-flash-free",
+      "detailPath": "/models/beatapi/glm-5-3-flash-free",
+      "score": 80,
+      "contextTokens": 262144,
+      "modalities": [
+        "image",
+        "pdf",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "Free: 1 successful request/minute before first top-up (account + key, no card, zero balance OK)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-26T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
       "rowId": "/models/llm7-io/glm-5-3-flash",
       "providerSlug": "llm7-io",
       "providerName": "LLM7.io",
@@ -789,6 +822,26 @@
         "text"
       ],
       "rateLimitText": "Free: 10 RPM, 50 requests/day, resets 00:00 UTC (GitHub-linked account, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-12-14T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/beatapi/deepseek-v4-1-flash-free",
+      "providerSlug": "beatapi",
+      "providerName": "BeatAPI",
+      "displayName": "deepseek-v4.1-flash-free",
+      "detailPath": "/models/beatapi/deepseek-v4-1-flash-free",
+      "score": 77,
+      "contextTokens": 1048576,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Free: 1 successful request/minute before first top-up (account + key, no card, zero balance OK)",
       "noCreditCard": true,
       "verified": true,
       "free": true,
@@ -1192,6 +1245,26 @@
       "statusText": "Online"
     },
     {
+      "rowId": "/models/beatapi/kimi-k3-2-flash-free",
+      "providerSlug": "beatapi",
+      "providerName": "BeatAPI",
+      "displayName": "kimi-k3.2-flash-free",
+      "detailPath": "/models/beatapi/kimi-k3-2-flash-free",
+      "score": 70,
+      "contextTokens": 262144,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Free: 1 successful request/minute before first top-up (account + key, no card, zero balance OK)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
       "rowId": "/models/openrouter/stealth-crouton-alpha",
       "providerSlug": "openrouter",
       "providerName": "OpenRouter",
@@ -1285,6 +1358,25 @@
         "text"
       ],
       "rateLimitText": "Free: Token Factory daily points cap, resets 00:00 Beijing time (China site, phone verification, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-12-24T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/beatapi/hy4-1-flash-free",
+      "providerSlug": "beatapi",
+      "providerName": "BeatAPI",
+      "displayName": "hy4.1-flash-free",
+      "detailPath": "/models/beatapi/hy4-1-flash-free",
+      "score": 69,
+      "contextTokens": 262144,
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "rateLimitText": "Free: 1 successful request/minute before first top-up (account + key, no card, zero balance OK)",
       "noCreditCard": true,
       "verified": true,
       "free": true,

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T00:00:00Z",
+  "updated": "2026-12-30T00:00:00Z",
   "details": {
     "/models/google-gemini/gemini-helium": {
       "modelId": "gemini-helium",
@@ -1599,6 +1599,26 @@
     "/models/orcarouter/z-ai-glm-5-3-flash-free": {
       "modelId": "z-ai/glm-5.3-flash-free",
       "baseUrl": "https://api.orcarouter.ai/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/beatapi/glm-5-3-flash-free": {
+      "modelId": "glm-5.3-flash-free",
+      "baseUrl": "https://direct.beatapi.io/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/beatapi/deepseek-v4-1-flash-free": {
+      "modelId": "deepseek-v4.1-flash-free",
+      "baseUrl": "https://direct.beatapi.io/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/beatapi/hy4-1-flash-free": {
+      "modelId": "hy4.1-flash-free",
+      "baseUrl": "https://direct.beatapi.io/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/beatapi/kimi-k3-2-flash-free": {
+      "modelId": "kimi-k3.2-flash-free",
+      "baseUrl": "https://direct.beatapi.io/v1",
       "apiFormat": "OpenAI Chat Completions"
     }
   }
