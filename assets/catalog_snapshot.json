@@ -1,5 +1,5 @@
 {
-  "sourceUpdatedAt": "2026-12-30T00:00:00.000Z",
+  "sourceUpdatedAt": "2026-12-31T00:00:00.000Z",
   "providers": [
     {
       "slug": "nvidia-nim",
@@ -314,6 +314,17 @@
       "verifiedProtocols": [
         "OpenAI Chat Completions"
       ]
+    },
+    {
+      "slug": "heli",
+      "name": "Heli",
+      "baseUrl": "https://getheli.ru/v1",
+      "apiKeyUrl": "https://getheli.ru/register",
+      "status": "Degraded",
+      "freeModelsCount": 12,
+      "verifiedProtocols": [
+        "OpenAI Chat Completions"
+      ]
     }
   ],
   "models": [
@@ -376,6 +387,25 @@
         "text"
       ],
       "rateLimitText": "200 req/day (free tier)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-18T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/heli/z-ai-glm-5-3-free",
+      "providerSlug": "heli",
+      "providerName": "Heli",
+      "displayName": "z-ai/glm-5.3:free",
+      "detailPath": "/models/heli/z-ai-glm-5-3-free",
+      "score": 90,
+      "contextTokens": 1048576,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Free: 10 requests/minute, 100 requests/day per account (email signup, no card; :free models may return 429 at peak load)",
       "noCreditCard": true,
       "verified": true,
       "free": true,
@@ -1189,6 +1219,43 @@
       "statusText": "Online"
     },
     {
+      "rowId": "/models/heli/prime-intellect-intellect-4-free",
+      "providerSlug": "heli",
+      "providerName": "Heli",
+      "displayName": "prime-intellect/intellect-4:free",
+      "detailPath": "/models/heli/prime-intellect-intellect-4-free",
+      "score": 71,
+      "contextTokens": 1048576,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Free: 10 requests/minute, 100 requests/day per account (email signup, no card; :free models may return 429 at peak load)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-12-19T02:07:52.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/heli/scaledown-toolcall-free",
+      "providerSlug": "heli",
+      "providerName": "Heli",
+      "displayName": "scaledown/toolcall:free",
+      "detailPath": "/models/heli/scaledown-toolcall-free",
+      "score": 71,
+      "contextTokens": 1000000,
+      "modalities": [
+        "text"
+      ],
+      "rateLimitText": "Free: 10 requests/minute, 100 requests/day per account (email signup, no card; :free models may return 429 at peak load)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-12-01T14:04:25.000Z",
+      "statusText": "Online"
+    },
+    {
       "rowId": "/models/openrouter/recursive-flint-latest",
       "providerSlug": "openrouter",
       "providerName": "OpenRouter",
@@ -1262,6 +1329,25 @@
       "verified": true,
       "free": true,
       "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/heli/recursive-flint-v1-1-free",
+      "providerSlug": "heli",
+      "providerName": "Heli",
+      "displayName": "recursive/flint-v1.1:free",
+      "detailPath": "/models/heli/recursive-flint-v1-1-free",
+      "score": 70,
+      "contextTokens": 262144,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Free: 10 requests/minute, 100 requests/day per account (email signup, no card; :free models may return 429 at peak load)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-12-02T21:54:25.000Z",
       "statusText": "Online"
     },
     {
@@ -1381,6 +1467,26 @@
       "verified": true,
       "free": true,
       "releasedAt": "2026-12-24T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/heli/particle-ai-particle-1-free",
+      "providerSlug": "heli",
+      "providerName": "Heli",
+      "displayName": "particle-ai/particle-1:free",
+      "detailPath": "/models/heli/particle-ai-particle-1-free",
+      "score": 69,
+      "contextTokens": 1048576,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Free: 10 requests/minute, 100 requests/day per account (email signup, no card; :free models may return 429 at peak load)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-10-28T17:18:13.000Z",
       "statusText": "Online"
     },
     {
@@ -1789,6 +1895,46 @@
       "statusText": "Online"
     },
     {
+      "rowId": "/models/heli/nvidia-nemotron-3-5-super-vl-free",
+      "providerSlug": "heli",
+      "providerName": "Heli",
+      "displayName": "nvidia/nemotron-3.5-super-vl:free",
+      "detailPath": "/models/heli/nvidia-nemotron-3-5-super-vl-free",
+      "score": 64,
+      "contextTokens": 1000000,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "Free: 10 requests/minute, 100 requests/day per account (email signup, no card; :free models may return 429 at peak load)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-10-15T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/heli/nvidia-nemotron-3-ultra-550b-a55b-free",
+      "providerSlug": "heli",
+      "providerName": "Heli",
+      "displayName": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "detailPath": "/models/heli/nvidia-nemotron-3-ultra-550b-a55b-free",
+      "score": 64,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Free: 10 requests/minute, 100 requests/day per account (email signup, no card; :free models may return 429 at peak load)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-06-04T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
       "rowId": "/models/ovhcloud-ai-endpoints/qwen3-6-27b",
       "providerSlug": "ovhcloud-ai-endpoints",
       "providerName": "OVHcloud AI Endpoints",
@@ -1968,6 +2114,25 @@
       "verified": true,
       "free": true,
       "releasedAt": "2026-08-26T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/heli/liquid-lfm-3-1-7b-free",
+      "providerSlug": "heli",
+      "providerName": "Heli",
+      "displayName": "liquid/lfm-3-1.7b:free",
+      "detailPath": "/models/heli/liquid-lfm-3-1-7b-free",
+      "score": 61,
+      "contextTokens": 262144,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Free: 10 requests/minute, 100 requests/day per account (email signup, no card; :free models may return 429 at peak load)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-10-27T00:00:00.000Z",
       "statusText": "Online"
     },
     {
@@ -2406,6 +2571,25 @@
       "statusText": "Online"
     },
     {
+      "rowId": "/models/heli/nvidia-nemotron-3-5-lightning-free",
+      "providerSlug": "heli",
+      "providerName": "Heli",
+      "displayName": "nvidia/nemotron-3.5-lightning:free",
+      "detailPath": "/models/heli/nvidia-nemotron-3-5-lightning-free",
+      "score": 58,
+      "contextTokens": 1000000,
+      "modalities": [
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Free: 10 requests/minute, 100 requests/day per account (email signup, no card; :free models may return 429 at peak load)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-08-11T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
       "rowId": "/models/modelscope/stepfun-ai-step-3-7-flash",
       "providerSlug": "modelscope",
       "providerName": "ModelScope",
@@ -2612,6 +2796,27 @@
         "video"
       ],
       "rateLimitText": "Free: 50 requests/day, 200K tokens/day (no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-04-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/heli/google-gemma-4-31b-it-free",
+      "providerSlug": "heli",
+      "providerName": "Heli",
+      "displayName": "google/gemma-4-31b-it:free",
+      "detailPath": "/models/heli/google-gemma-4-31b-it-free",
+      "score": 57,
+      "contextTokens": 262144,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "Free: 10 requests/minute, 100 requests/day per account (email signup, no card; :free models may return 429 at peak load)",
       "noCreditCard": true,
       "verified": true,
       "free": true,
@@ -3061,6 +3266,28 @@
         "video"
       ],
       "rateLimitText": "Free plan: 200 requests/day, 20 RPM (free models)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-04-28T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/heli/nvidia-nemotron-3-nano-omni-30b-a3b-reasoning-free",
+      "providerSlug": "heli",
+      "providerName": "Heli",
+      "displayName": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "detailPath": "/models/heli/nvidia-nemotron-3-nano-omni-30b-a3b-reasoning-free",
+      "score": 54,
+      "contextTokens": 256000,
+      "modalities": [
+        "audio",
+        "image",
+        "reasoning",
+        "text",
+        "video"
+      ],
+      "rateLimitText": "Free: 10 requests/minute, 100 requests/day per account (email signup, no card; :free models may return 429 at peak load)",
       "noCreditCard": true,
       "verified": true,
       "free": true,
@@ -4268,6 +4495,26 @@
         "text"
       ],
       "rateLimitText": "Free: 200K tokens/day, 30 RPM (GitHub account 90+ days, no card)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-04-02T00:00:00.000Z",
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/heli/google-gemma-4-26b-a4b-it-free",
+      "providerSlug": "heli",
+      "providerName": "Heli",
+      "displayName": "google/gemma-4-26b-a4b-it:free",
+      "detailPath": "/models/heli/google-gemma-4-26b-a4b-it-free",
+      "score": 49,
+      "contextTokens": 262144,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Free: 10 requests/minute, 100 requests/day per account (email signup, no card; :free models may return 429 at peak load)",
       "noCreditCard": true,
       "verified": true,
       "free": true,

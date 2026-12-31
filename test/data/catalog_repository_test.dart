@@ -81,8 +81,8 @@ void main() {
       expect(snapshot.staleReason, isNotNull);
       expect(snapshot.models, isNotEmpty);
       expect(snapshot.providers, isNotEmpty);
-      expect(snapshot.models.length, equals(329));
-      expect(snapshot.providers.length, equals(28));
+      expect(snapshot.models.length, equals(341));
+      expect(snapshot.providers.length, equals(29));
     },
   );
 
@@ -355,10 +355,10 @@ void main() {
 
       expect(upstreamHit, isFalse);
       expect(snapshot.isStale, isFalse);
-      expect(snapshot.models.length, equals(329));
-      expect(snapshot.providers.length, equals(28));
+      expect(snapshot.models.length, equals(341));
+      expect(snapshot.providers.length, equals(29));
       // Freshness is the catalog's own date from the payload.
-      expect(snapshot.sourceUpdatedAt, equals(DateTime.utc(2026, 12, 30)));
+      expect(snapshot.sourceUpdatedAt, equals(DateTime.utc(2026, 12, 31)));
     });
 
     test('second refresh sends If-None-Match and keeps data on 304', () async {
@@ -385,9 +385,9 @@ void main() {
 
       expect(seenIfNoneMatch, equals('"api-v1"'));
       expect(snapshot.isStale, isFalse);
-      expect(snapshot.models.length, equals(329));
-      expect(snapshot.providers.length, equals(28));
-      expect(snapshot.sourceUpdatedAt, equals(DateTime.utc(2026, 12, 30)));
+      expect(snapshot.models.length, equals(341));
+      expect(snapshot.providers.length, equals(29));
+      expect(snapshot.sourceUpdatedAt, equals(DateTime.utc(2026, 12, 31)));
     });
 
     test('API failure falls back to the live upstream sources', () async {
@@ -427,8 +427,8 @@ void main() {
       final snapshot = await repository.refresh();
 
       expect(snapshot.isStale, isTrue);
-      expect(snapshot.models.length, equals(329));
-      expect(snapshot.providers.length, equals(28));
+      expect(snapshot.models.length, equals(341));
+      expect(snapshot.providers.length, equals(29));
     });
   });
 }

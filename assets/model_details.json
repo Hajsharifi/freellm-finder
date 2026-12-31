@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T00:00:00Z",
+  "updated": "2026-12-31T00:00:00Z",
   "details": {
     "/models/google-gemini/gemini-helium": {
       "modelId": "gemini-helium",
@@ -1619,6 +1619,66 @@
     "/models/beatapi/kimi-k3-2-flash-free": {
       "modelId": "kimi-k3.2-flash-free",
       "baseUrl": "https://direct.beatapi.io/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/heli/z-ai-glm-5-3-free": {
+      "modelId": "z-ai/glm-5.3:free",
+      "baseUrl": "https://getheli.ru/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/heli/prime-intellect-intellect-4-free": {
+      "modelId": "prime-intellect/intellect-4:free",
+      "baseUrl": "https://getheli.ru/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/heli/scaledown-toolcall-free": {
+      "modelId": "scaledown/toolcall:free",
+      "baseUrl": "https://getheli.ru/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/heli/recursive-flint-v1-1-free": {
+      "modelId": "recursive/flint-v1.1:free",
+      "baseUrl": "https://getheli.ru/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/heli/particle-ai-particle-1-free": {
+      "modelId": "particle-ai/particle-1:free",
+      "baseUrl": "https://getheli.ru/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/heli/nvidia-nemotron-3-5-super-vl-free": {
+      "modelId": "nvidia/nemotron-3.5-super-vl:free",
+      "baseUrl": "https://getheli.ru/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/heli/nvidia-nemotron-3-ultra-550b-a55b-free": {
+      "modelId": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "baseUrl": "https://getheli.ru/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/heli/liquid-lfm-3-1-7b-free": {
+      "modelId": "liquid/lfm-3-1.7b:free",
+      "baseUrl": "https://getheli.ru/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/heli/nvidia-nemotron-3-5-lightning-free": {
+      "modelId": "nvidia/nemotron-3.5-lightning:free",
+      "baseUrl": "https://getheli.ru/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/heli/google-gemma-4-31b-it-free": {
+      "modelId": "google/gemma-4-31b-it:free",
+      "baseUrl": "https://getheli.ru/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/heli/nvidia-nemotron-3-nano-omni-30b-a3b-reasoning-free": {
+      "modelId": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "baseUrl": "https://getheli.ru/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/heli/google-gemma-4-26b-a4b-it-free": {
+      "modelId": "google/gemma-4-26b-a4b-it:free",
+      "baseUrl": "https://getheli.ru/v1",
       "apiFormat": "OpenAI Chat Completions"
     }
   }
