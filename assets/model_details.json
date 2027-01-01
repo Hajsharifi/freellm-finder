@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T00:00:00Z",
+  "updated": "2027-01-01T00:00:00Z",
   "details": {
     "/models/google-gemini/gemini-helium": {
       "modelId": "gemini-helium",
@@ -1679,6 +1679,11 @@
     "/models/heli/google-gemma-4-26b-a4b-it-free": {
       "modelId": "google/gemma-4-26b-a4b-it:free",
       "baseUrl": "https://getheli.ru/v1",
+      "apiFormat": "OpenAI Chat Completions"
+    },
+    "/models/tokenrouter/deepseek-deepseek-v4-1-flash-1214-free": {
+      "modelId": "deepseek/deepseek-v4.1-flash-1214-free",
+      "baseUrl": "https://api.tokenrouter.com/v1",
       "apiFormat": "OpenAI Chat Completions"
     }
   }
