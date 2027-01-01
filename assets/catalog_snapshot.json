@@ -1,5 +1,5 @@
 {
-  "sourceUpdatedAt": "2026-12-31T00:00:00.000Z",
+  "sourceUpdatedAt": "2027-01-01T00:00:00.000Z",
   "providers": [
     {
       "slug": "nvidia-nim",
@@ -322,6 +322,17 @@
       "apiKeyUrl": "https://getheli.ru/register",
       "status": "Degraded",
       "freeModelsCount": 12,
+      "verifiedProtocols": [
+        "OpenAI Chat Completions"
+      ]
+    },
+    {
+      "slug": "tokenrouter",
+      "name": "TokenRouter",
+      "baseUrl": "https://api.tokenrouter.com/v1",
+      "apiKeyUrl": "https://www.tokenrouter.com/console/token",
+      "status": "Degraded",
+      "freeModelsCount": 1,
       "verifiedProtocols": [
         "OpenAI Chat Completions"
       ]
@@ -6726,6 +6737,26 @@
       "verified": true,
       "free": true,
       "releasedAt": null,
+      "statusText": "Online"
+    },
+    {
+      "rowId": "/models/tokenrouter/deepseek-deepseek-v4-1-flash-1214-free",
+      "providerSlug": "tokenrouter",
+      "providerName": "TokenRouter",
+      "displayName": "deepseek/deepseek-v4.1-flash-1214-free",
+      "detailPath": "/models/tokenrouter/deepseek-deepseek-v4-1-flash-1214-free",
+      "score": 77,
+      "contextTokens": 1048576,
+      "modalities": [
+        "image",
+        "reasoning",
+        "text"
+      ],
+      "rateLimitText": "Free: bash model, quota unpublished, capacity limited; API keys valid max 30 days (email signup, no card; new signups not accepted from Iran)",
+      "noCreditCard": true,
+      "verified": true,
+      "free": true,
+      "releasedAt": "2026-12-14T00:00:00.000Z",
       "statusText": "Online"
     }
   ]
